@@ -1,0 +1,65 @@
+# =============================================================================
+# AksharaMitra (అక్షరమిత్ర) – Isolated Production Docker Compose
+# Target Host Directory: /opt/shrtrinity/aksharamitra
+# Internal Container Port: 8501  |  VPS Host Port: 127.0.0.1:8510
+#
+# SAFETY & ISOLATION:
+# - Bound exclusively to 127.0.0.1:8510 (never conflicts with FinPilot AI)
+# - Secrets mounted read-only from host (.streamlit/) outside the image
+# - SQLite database, uploads (pdfs/), and RAG indexes (kb_cache/) persisted
+# =============================================================================
+
+services:
+  aksharamitra:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shr_aksharamitra_app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8510:8501"
+    environment:
+      - STREAMLIT_SERVER_HEADLESS=true
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+      - STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+    volumes:
+      # Persist SQLite database & student/application data in writable /app/data directory
+      - ./auth_guard.py:/app/auth_guard.py:ro
+      - ./aksharamitra_engine.py:/app/aksharamitra_engine.py:ro
+      - ./akshara_curriculum_data.py:/app/akshara_curriculum_data.py:ro
+      - ./akshara_curriculum_library.py:/app/akshara_curriculum_library.py:ro
+      - ./akshara_adaptive_engine.py:/app/akshara_adaptive_engine.py:ro
+      - ./akshara_topic_catalog.py:/app/akshara_topic_catalog.py:ro
+      - ./akshara_enrollment_engine.py:/app/akshara_enrollment_engine.py:ro
+      - ./akshara_relationships.py:/app/akshara_relationships.py:ro
+      - ./akshara_music_engine.py:/app/akshara_music_engine.py:ro
+      - ./akshara_mastery_engine.py:/app/akshara_mastery_engine.py:ro
+      - ./akshara_design_system.py:/app/akshara_design_system.py:ro
+      - ./akshara_learning_engine.py:/app/akshara_learning_engine.py:ro
+      - ./akshara_ui_components.py:/app/akshara_ui_components.py:ro
+      - ./akshara_voice_config.py:/app/akshara_voice_config.py:ro
+      - ./voicebox_client.py:/app/voicebox_client.py:ro
+      - ./audio_service.py:/app/audio_service.py:ro
+      - ./llm_client.py:/app/llm_client.py:ro
+      - ./telugu_reading_app.py:/app/telugu_reading_app.py:ro
+      - ./telugu_reading_data.py:/app/telugu_reading_data.py:ro
+      - ./pages/AksharaMitra.py:/app/pages/AksharaMitra.py:ro
+      - ./static:/app/static:ro
+      - ./data:/app/data
+      # Preserve uploaded files & RAG indexes
+      - ./kb_cache:/app/kb_cache
+      - ./pdfs:/app/pdfs
+      # Mount Streamlit config & host-only secrets.toml read-only
+      - ./.streamlit:/app/.streamlit:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
