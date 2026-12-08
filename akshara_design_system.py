@@ -54,6 +54,20 @@ def is_young_class(class_level: str) -> bool:
 
 def inject_age_adaptive_theme(class_level: str) -> None:
     """Apply colorful playful 3D-card theme for <= Class 5, or clean professional scholar theme for > Class 5."""
+    st.markdown(
+        """
+        <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Telugu:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        html, body, .stApp, .stMarkdown, p, div, span, button, input, select {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif;
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Fredoka', 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
     young = is_young_class(class_level)
     if young:
         css = """

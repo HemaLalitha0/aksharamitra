@@ -1363,19 +1363,36 @@ def render_voice_player_box(section_key: str, text_to_speak: str, lang_code: str
 # PRIORITY 1 — MULTI-PAGE ILLUSTRATED PICTURE BOOK READER
 # ============================================================================
 
+def _story_image_uri(book_id: str) -> str:
+    """Load real colorful storybook illustration from static/stories/ as base64 data URI."""
+    import base64
+    img_map = {
+        "pb_lion_mouse_te": "lion_mouse.png",
+        "pb_monkey_croc_te": "monkey_croc.png",
+        "pb_thirsty_crow_en": "thirsty_crow.png",
+        "pb_wise_tortoise_en": "tortoise_hare.png",
+    }
+    fname = img_map.get(book_id, "thirsty_crow.png")
+    fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "stories", fname)
+    if os.path.exists(fp):
+        with open(fp, "rb") as fh:
+            return "data:image/png;base64," + base64.b64encode(fh.read()).decode("utf-8")
+    return ""
+
+
 def render_picture_book_reader(student: Dict[str, Any]) -> None:
-    """Render StoryWeaver/TeluguKids-inspired Multi-Page Picture Book Reader with unique per-page SVGs."""
+    """Render colorful Illustrated Picture Book Reader with real images, crisp Telugu font, and Hema Voicebox narration."""
     ds.render_module_hero(
-        "📚 Multi-Page Illustrated Picture Books (కథల పుస్తకాలు)",
-        "Turn pages, explore custom illustrations on every page, listen with Hema's Voicebox narration, and earn Stars!",
-        badge_text="CONCEPT 2 ACADEMY • STORY WORLD",
+        "📚 Illustrated Story World (కథల ప్రపంచం)",
+        "Tap any storybook, enjoy real colorful illustrations, and listen with Hema's Voicebox narration.",
+        badge_text="STORY STUDIO • TELUGU & ENGLISH",
         icon="📖",
     )
     render_voice_badge("stories")
 
     f1, f2 = st.columns(2)
     with f1:
-        s_lang = st.radio("Book Language:", ["All", "Telugu", "English"], horizontal=True, key="pb_lang_f")
+        s_lang = st.radio("Story Language:", ["All", "Telugu", "English"], horizontal=True, key="pb_lang_f")
     with f2:
         s_cat = st.selectbox("Category:", ["All", "Moral Stories", "Panchatantra", "Folk Tales"], key="pb_cat_f")
 
@@ -1391,22 +1408,35 @@ def render_picture_book_reader(student: Dict[str, Any]) -> None:
     if "active_pb_id" not in st.session_state:
         st.session_state["active_pb_id"] = books[0]["id"]
 
-    cols = st.columns(len(books))
+    card_palettes = [
+        ("#fef3c7", "#fbbf24"),
+        ("#e0f2fe", "#38bdf8"),
+        ("#fce7f3", "#f472b6"),
+        ("#dcfce7", "#4ade80"),
+    ]
+    cols = st.columns(len(books), gap="medium")
     for i, bk in enumerate(books):
         prog = learn_engine.get_story_progress(student["student_id"], bk["id"])
+        c_bg, c_bd = card_palettes[i % len(card_palettes)]
+        cover_uri = _story_image_uri(bk["id"])
+        cover_html = (
+            f'<img src="{cover_uri}" alt="{_html.escape(bk["title"])}" style="width:100%; height:135px; object-fit:cover; border-radius:14px; margin-bottom:8px;" />'
+            if cover_uri
+            else f'<div style="font-size:2.8rem; margin:16px 0;">{bk["cover_emoji"]}</div>'
+        )
         with cols[i]:
-            done_tag = "✅ Done" if prog["completed"] else f"Pg {prog['current_page']}/{len(bk['pages'])}"
+            done_tag = "✅ Completed" if prog["completed"] else f"Page {prog['current_page']}/{len(bk['pages'])}"
             st.markdown(
                 f"""
-                <div style="background:#fff; border:2px solid #fbcfe8; border-radius:18px; padding:12px; text-align:center; margin-bottom:6px;">
-                  <div style="font-size:2.3rem;">{bk['cover_emoji']}</div>
-                  <div style="font-weight:800; color:#1e3a8a; font-size:0.92rem;">{_html.escape(bk['title'])}</div>
-                  <div style="font-size:0.74rem; color:#64748b;">{bk['language']} • {bk['grade_band']} • <b>{done_tag}</b></div>
+                <div style="background:{c_bg}; border:2px solid {c_bd}; border-radius:20px; padding:12px; text-align:center; margin-bottom:8px; box-shadow:0 8px 18px rgba(15,23,42,0.06);">
+                  {cover_html}
+                  <div style="font-family:'Noto Sans Telugu','Fredoka',sans-serif; font-weight:800; color:#0f172a; font-size:0.96rem; line-height:1.35;">{_html.escape(bk['title'])}</div>
+                  <div style="font-size:0.74rem; color:#475569; margin-top:4px;">{bk['language']} • {bk['grade_band']} • <b>{done_tag}</b></div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-            if st.button("📖 Open Book", key=f"open_pb_{bk['id']}", use_container_width=True):
+            if st.button("📖 Read Story", key=f"open_pb_{bk['id']}", use_container_width=True):
                 st.session_state["active_pb_id"] = bk["id"]
                 st.session_state[f"pb_page_{bk['id']}"] = 1
                 st.rerun()
@@ -1420,25 +1450,47 @@ def render_picture_book_reader(student: Dict[str, Any]) -> None:
     learn_engine.save_story_page_progress(student["student_id"], book["id"], curr_pg, len(book["pages"]), completed=(curr_pg == len(book["pages"])))
 
     st.markdown("---")
-    st.markdown(f"### {book['cover_emoji']} {_html.escape(book['title'])} — Page {curr_pg} of {len(book['pages'])}")
-    st.progress(curr_pg / len(book["pages"]))
-
-    # Custom per-page SVG illustration
-    components.html(pg_obj["svg"], height=225)
-
-    # Page text + Word highlight + Vocabulary
     st.markdown(
-        f"""
-        <div style="background:#fffbeb; border:2px solid #fde047; border-radius:18px; padding:18px 22px; margin:10px 0;">
-          <div style="font-size:1.35rem; font-weight:700; color:#1e293b; line-height:1.9;">{_html.escape(pg_obj['text'])}</div>
-          <div style="font-size:0.86rem; color:#0d9488; font-weight:700; margin-top:8px;">📘 Vocabulary: {_html.escape(pg_obj['vocab'])}</div>
-        </div>
-        """,
+        f"<h3 style=\"font-family:'Noto Sans Telugu','Fredoka',sans-serif; color:#1e3a8a; margin-bottom:6px;\">{book['cover_emoji']} {_html.escape(book['title'])} — Page {curr_pg} of {len(book['pages'])}</h3>",
         unsafe_allow_html=True,
     )
+    st.progress(curr_pg / len(book["pages"]))
 
-    tts_lang = "te-IN" if book["language"] == "Telugu" else "en-IN"
-    render_voice_player_box("stories", pg_obj["text"], lang_code=tts_lang, key_suffix=f"{book['id']}_{curr_pg}")
+    # Clean 2-Column Picture Book Layout: Real Illustration Left + Crisp Telugu/English Story Text Right
+    pb_img_col, pb_txt_col = st.columns([1.05, 1.35], gap="large")
+    with pb_img_col:
+        pg_uri = _story_image_uri(book["id"])
+        if pg_uri:
+            st.markdown(
+                f"""
+                <div style="background:#ffffff; border:3px solid #fde68a; border-radius:24px; padding:10px; box-shadow:0 12px 26px rgba(15,23,42,0.10);">
+                    <img src="{pg_uri}" alt="Story Scene" style="width:100%; border-radius:18px; object-fit:cover; max-height:310px;" />
+                    <div style="text-align:center; font-size:0.78rem; color:#64748b; font-weight:700; margin-top:6px;">
+                        Scene {curr_pg} of {len(book['pages'])}
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        else:
+            components.html(pg_obj["svg"], height=225)
+
+    with pb_txt_col:
+        st.markdown(
+            f"""
+            <div style="background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%); border:2px solid #fcd34d; border-radius:22px; padding:22px 24px; box-shadow:0 8px 20px rgba(245,158,11,0.10);">
+              <div style="font-family:'Noto Sans Telugu','Plus Jakarta Sans',sans-serif; font-size:1.42rem; font-weight:700; color:#0f172a; line-height:2.05;">
+                {_html.escape(pg_obj['text'])}
+              </div>
+              <div style="display:inline-block; background:#ffffff; border:1px solid #a7f3d0; border-radius:999px; padding:5px 14px; font-size:0.86rem; color:#047857; font-weight:700; margin-top:12px;">
+                📘 {_html.escape(pg_obj['vocab'])}
+              </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        tts_lang = "te-IN" if book["language"] == "Telugu" else "en-IN"
+        render_voice_player_box("stories", pg_obj["text"], lang_code=tts_lang, key_suffix=f"{book['id']}_{curr_pg}")
 
     nav1, nav2, nav3 = st.columns([1, 2, 1])
     with nav1:
