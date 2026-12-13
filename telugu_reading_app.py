@@ -114,6 +114,21 @@ def inject_custom_styles():
             border-color: #0099e5 !important;
             box-shadow: 0 4px 0 #0284c7 !important;
         }
+        section[data-testid="stSidebar"] .st-key-sb_menu_hamburger button {
+            background: #0f172a !important;
+            color: #ffffff !important;
+            border: 2px solid #38bdf8 !important;
+            font-size: 0.96rem !important;
+            font-weight: 800 !important;
+            box-shadow: 0 3px 0 #0284c7 !important;
+        }
+        section[data-testid="stSidebar"] .st-key-sb_menu_drawer {
+            background: #f0f9ff !important;
+            border: 1.5px solid #7dd3fc !important;
+            border-radius: 14px !important;
+            padding: 10px 10px 6px 10px !important;
+            margin: 6px 0 12px 0 !important;
+        }
         /* Berry Blue Top Navigation Bar (#0099e5) — crisp contrast on every heading */
         .st-key-c1_pill_nav {
             background: #0099e5;
@@ -135,13 +150,6 @@ def inject_custom_styles():
             min-height: 38px !important;
             box-shadow: 0 3px 0 rgba(15,23,42,0.22) !important;
         }
-        .st-key-top_menu_hamburger button {
-            background: #0f172a !important;
-            color: #ffffff !important;
-            font-size: 1.15rem !important;
-            padding: 6px 10px !important;
-            min-width: 40px !important;
-        }
         .st-key-top_pill_student_dashboard button { background: #0284c7 !important; color: #ffffff !important; }
         .st-key-top_pill_class_dashboard button { background: #7c3aed !important; color: #ffffff !important; }
         .st-key-top_pill_class_picker button { background: #ffd43b !important; color: #0f172a !important; border-color: #eab308 !important; }
@@ -156,8 +164,8 @@ def inject_custom_styles():
         .st-key-top_pill_parent_dashboard button { background: #14b8a6 !important; color: #ffffff !important; }
         .st-key-top_pill_help_guide button { background: #f43f5e !important; color: #ffffff !important; }
 
-        /* Left Slide-Out 3-Line Menu Drawer & Class Picker Panel */
-        .st-key-left_drawer_panel, .st-key-class_picker_panel {
+        /* Quick Class Picker Panel */
+        .st-key-class_picker_panel {
             background: #ffffff !important;
             border: 2px solid #7dd3fc !important;
             border-radius: 20px !important;
@@ -165,7 +173,7 @@ def inject_custom_styles():
             margin-bottom: 14px !important;
             box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12) !important;
         }
-        .st-key-left_drawer_panel button, .st-key-class_picker_panel button {
+        .st-key-class_picker_panel button {
             font-weight: 800 !important;
         }
 
@@ -725,7 +733,7 @@ def _activate_class_and_open_dashboard(chosen_cls: str, chosen_lang: str, target
 
 
 def render_header():
-    """Render high-contrast Concept 1 top pill navigation with Left 3-Line (☰) Menu & Class Selector."""
+    """Render high-contrast Concept 1 top pill navigation bar (without left drawer on main screen)."""
     import akshara_class_content as cc
 
     robot_uri = get_aksharamitra_robot_logo_b64() or get_shr_trinity_logo_b64()
@@ -743,13 +751,8 @@ def render_header():
     cur_scr = st.session_state.get("active_screen", "student_dashboard")
 
     with st.container(key="c1_pill_nav"):
-        nav_cols = st.columns([0.54, 1.95, 0.86, 1.04, 0.96, 0.94, 0.88, 0.88, 0.92])
+        nav_cols = st.columns([2.1, 0.88, 1.06, 0.96, 0.96, 0.90, 0.90, 0.92])
         with nav_cols[0]:
-            if st.button("☰", key="top_menu_hamburger", help="Open Navigation & Settings Menu", use_container_width=True):
-                st.session_state["left_menu_open"] = not st.session_state.get("left_menu_open", False)
-                st.session_state["class_picker_open"] = False
-                st.rerun()
-        with nav_cols[1]:
             st.markdown(
                 f"""
                 <div style="display:flex; align-items:center; gap:10px; padding:2px 0;">
@@ -772,7 +775,7 @@ def render_header():
             ("Stories", "stories_world"),
             ("Rhymes", "music_rhymes"),
         ]
-        for idx, (lbl, scr) in enumerate(pill_targets, start=2):
+        for idx, (lbl, scr) in enumerate(pill_targets, start=1):
             is_cur = (scr == cur_scr) or (scr == "class_picker" and st.session_state.get("class_picker_open", False))
             disp_lbl = f"● {lbl}" if is_cur else lbl
             with nav_cols[idx]:
@@ -786,75 +789,6 @@ def render_header():
                         st.session_state["left_menu_open"] = False
                         st.session_state["class_picker_open"] = False
                         st.session_state["active_screen"] = scr
-                        st.rerun()
-
-    # Left Three-Line (☰) Slide-Out Navigation & Settings Menu
-    if st.session_state.get("left_menu_open", False):
-        with st.container(key="left_drawer_panel"):
-            st.markdown("#### ☰ Navigation & Settings (మెనూ మరియు సెట్టింగ్స్)")
-            d_nav, d_set = st.columns([1.45, 1.0], gap="large")
-            with d_nav:
-                st.markdown("**All Learning Screens**")
-                drawer_links = [
-                    ("🏠 Home", "student_dashboard", "Student"),
-                    (f"🎯 Class Dashboard ({active_cls})", "class_dashboard", "Student"),
-                    ("🔤 Phonics & Letters", "akshara_phonics_lab", "Student"),
-                    ("📚 Reading Topics (1,120+)", "reading_topics", "Student"),
-                    ("🎙️ Reading Assessment", "reading_assessment", "Student"),
-                    ("✏️ Spelling Studio", "spelling_practice", "Student"),
-                    ("📖 Stories World", "stories_world", "Student"),
-                    ("🎵 Music & Rhymes", "music_rhymes", "Student"),
-                    ("🎮 Learning Games", "learning_games", "Student"),
-                    ("📅 Daily Challenges", "daily_challenges", "Student"),
-                    ("🛍️ Reward Shop", "reward_shop", "Student"),
-                    ("👩‍🏫 Teacher Portal", "teacher_dashboard", "Teacher"),
-                    ("👪 Parent Portal", "parent_dashboard", "Parent"),
-                    ("❓ Help Guide", "help_guide", "Student"),
-                ]
-                for row_i in range(0, len(drawer_links), 2):
-                    rc1, rc2 = st.columns(2, gap="small")
-                    for col_j, rcol in enumerate((rc1, rc2)):
-                        if row_i + col_j >= len(drawer_links):
-                            continue
-                        dlbl, dscr, drole = drawer_links[row_i + col_j]
-                        with rcol:
-                            if st.button(
-                                dlbl,
-                                key=f"drawer_nav_{dscr}",
-                                type="primary" if cur_scr == dscr else "secondary",
-                                use_container_width=True,
-                            ):
-                                st.session_state["active_user_role"] = drole
-                                st.session_state["left_menu_open"] = False
-                                st.session_state["active_screen"] = dscr
-                                st.rerun()
-            with d_set:
-                st.markdown("**⚙️ Settings**")
-                set_lang = st.radio("Language (భాష):", ["Telugu", "English"], index=(0 if active_lang == "Telugu" else 1), horizontal=True, key="drawer_set_lang")
-                set_cls = st.selectbox("Class Selection (తరగతి):", cc.ALL_CLASSES, index=cc.ALL_CLASSES.index(active_cls), key="drawer_set_cls")
-                role_opts = ["Student", "Teacher", "Parent"]
-                cur_role = st.session_state.get("active_user_role", "Student")
-                if cur_role not in role_opts:
-                    cur_role = "Student"
-                set_role = st.selectbox("Active Role:", role_opts, index=role_opts.index(cur_role), key="drawer_set_role")
-                s_b1, s_b2 = st.columns(2, gap="small")
-                with s_b1:
-                    if st.button("Apply & Open Dashboard ➜", key="drawer_apply_btn", type="primary", use_container_width=True):
-                        if set_role == "Teacher":
-                            st.session_state["active_user_role"] = "Teacher"
-                            st.session_state["left_menu_open"] = False
-                            st.session_state["active_screen"] = "teacher_dashboard"
-                            st.rerun()
-                        elif set_role == "Parent":
-                            st.session_state["active_user_role"] = "Parent"
-                            st.session_state["left_menu_open"] = False
-                            st.session_state["active_screen"] = "parent_dashboard"
-                            st.rerun()
-                        else:
-                            _activate_class_and_open_dashboard(set_cls, set_lang, "class_dashboard")
-                with s_b2:
-                    if st.button("✕ Close Menu", key="drawer_close_btn", use_container_width=True):
-                        st.session_state["left_menu_open"] = False
                         st.rerun()
 
     # Quick Class Picker Panel toggled from top 'Classes' pill
@@ -901,6 +835,55 @@ def render_sidebar():
             """,
             unsafe_allow_html=True,
         )
+
+        import akshara_class_content as cc_sb
+        sb_cls_cur = str(st.session_state.get("selected_grade") or "Class 4")
+        if sb_cls_cur not in cc_sb.ALL_CLASSES:
+            sb_cls_cur = "Class 4"
+        sb_lang_cur = str(st.session_state.get("selected_language") or "Telugu")
+        if sb_lang_cur not in ("Telugu", "English"):
+            sb_lang_cur = "Telugu"
+        sb_cur_scr = st.session_state.get("active_screen", "student_dashboard")
+
+        # Left Three-Line (☰) Menu placed cleanly in the Left Sidebar ABOVE Student/Teacher/Parent Role
+        menu_btn_lbl = "✕  Close Menu" if st.session_state.get("left_menu_open", False) else "☰  Menu (Home • Settings)"
+        if st.button(menu_btn_lbl, key="sb_menu_hamburger", use_container_width=True):
+            st.session_state["left_menu_open"] = not st.session_state.get("left_menu_open", False)
+            st.rerun()
+
+        if st.session_state.get("left_menu_open", False):
+            with st.container(key="sb_menu_drawer"):
+                st.markdown("**☰ Quick Menu**")
+                drawer_items = [
+                    ("🏠 Home", "student_dashboard"),
+                    (f"🎯 Class Dashboard ({sb_cls_cur})", "class_dashboard"),
+                    ("🔤 Phonics & Letters", "akshara_phonics_lab"),
+                    ("📚 Reading Topics (1,120+)", "reading_topics"),
+                    ("🎙️ Reading Assessment", "reading_assessment"),
+                    ("✏️ Spelling Studio", "spelling_practice"),
+                    ("📖 Stories World", "stories_world"),
+                    ("🎵 Music & Rhymes", "music_rhymes"),
+                    ("🎮 Learning Games", "learning_games"),
+                    ("❓ Help & Guide", "help_guide"),
+                ]
+                for dlbl, dscr in drawer_items:
+                    if st.button(
+                        dlbl,
+                        key=f"sb_drawer_{dscr}",
+                        type="primary" if sb_cur_scr == dscr else "secondary",
+                        use_container_width=True,
+                    ):
+                        st.session_state["active_user_role"] = "Student"
+                        st.session_state["left_menu_open"] = False
+                        st.session_state["active_screen"] = dscr
+                        st.rerun()
+
+                st.markdown("---")
+                st.markdown("**⚙️ Settings**")
+                sb_lang = st.radio("Language (భాష):", ["Telugu", "English"], index=(0 if sb_lang_cur == "Telugu" else 1), horizontal=True, key="sb_set_lang")
+                sb_cls = st.selectbox("Class (తరగతి):", cc_sb.ALL_CLASSES, index=cc_sb.ALL_CLASSES.index(sb_cls_cur), key="sb_set_cls")
+                if st.button("Apply & Open Dashboard ➜", key="sb_set_apply", type="primary", use_container_width=True):
+                    _activate_class_and_open_dashboard(sb_cls, sb_lang, "class_dashboard")
 
         st.markdown("### 📌 Navigation Flow")
 
@@ -988,20 +971,6 @@ def render_sidebar():
         if st.button(p_label, key="nav_parent_dashboard", use_container_width=True, type="primary" if is_parent_active else "secondary"):
             st.session_state["active_screen"] = "parent_dashboard"
             st.rerun()
-
-        st.markdown("---")
-        with st.expander("⚙️ Quick Settings (Class & Language)", expanded=False):
-            import akshara_class_content as cc_sb
-            sb_cls_cur = str(st.session_state.get("selected_grade") or "Class 4")
-            if sb_cls_cur not in cc_sb.ALL_CLASSES:
-                sb_cls_cur = "Class 4"
-            sb_lang_cur = str(st.session_state.get("selected_language") or "Telugu")
-            if sb_lang_cur not in ("Telugu", "English"):
-                sb_lang_cur = "Telugu"
-            sb_lang = st.radio("Language:", ["Telugu", "English"], index=(0 if sb_lang_cur == "Telugu" else 1), horizontal=True, key="sb_qs_lang")
-            sb_cls = st.selectbox("Class:", cc_sb.ALL_CLASSES, index=cc_sb.ALL_CLASSES.index(sb_cls_cur), key="sb_qs_cls")
-            if st.button("Open Class Dashboard ➜", key="sb_qs_apply", type="primary", use_container_width=True):
-                _activate_class_and_open_dashboard(sb_cls, sb_lang, "class_dashboard")
 
         st.markdown("---")
 
