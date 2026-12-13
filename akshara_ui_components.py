@@ -53,6 +53,8 @@ def render_flashcard_carousel(cards: List[Dict[str, str]], tts_lang: str = "te-I
             st.rerun()
     with c_mid:
         speak_js = json.dumps(card.get("speak", card["letter"]), ensure_ascii=False)
+        vb_lang = "te" if str(tts_lang).lower().startswith("te") else "en"
+        vb_js = voice_cfg.get_voicebox_client_js_snippet()
         html_fc = f"""
         <div style="font-family:'Fredoka','Nunito','Noto Sans Telugu',sans-serif; background:linear-gradient(135deg,#6d28d9 0%,#ec4899 100%); color:white; border-radius:24px; padding:20px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; box-shadow:0 8px 0 #312e81;">
           <div style="text-align:center; min-width:110px;">
@@ -61,23 +63,41 @@ def render_flashcard_carousel(cards: List[Dict[str, str]], tts_lang: str = "te-I
           </div>
           <div style="flex:1; min-width:170px; background:white; color:#0f172a; border-radius:18px; padding:14px; text-align:center;">
             <div style="font-size:1.35rem; font-weight:800; color:#312e81;">{_html.escape(card.get('example', ''))}</div>
-            <button onclick="playCardAudio()" style="margin-top:10px; background:#6d28d9; color:white; border:none; border-radius:999px; padding:8px 18px; font-weight:800; cursor:pointer; font-size:0.9rem;">
-              🔊 Listen Pronunciation
-            </button>
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px;">
+              <button onclick="playCardAudio('normal')" style="background:#6d28d9; color:white; border:none; border-radius:999px; padding:8px 18px; font-weight:800; cursor:pointer; font-size:0.9rem;">
+                🔊 Listen (Sushma)
+              </button>
+              <button onclick="playCardAudio('slow')" style="background:#0d9488; color:white; border:none; border-radius:999px; padding:8px 14px; font-weight:800; cursor:pointer; font-size:0.86rem;">
+                🐢 Slow
+              </button>
+            </div>
+            <div id="fc-status" style="font-size:0.78rem; color:#475569; margin-top:6px;"></div>
           </div>
         </div>
         <script>
-          function playCardAudio() {{
-            if (!window.speechSynthesis) return;
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance({speak_js});
-            u.lang = "{tts_lang}";
-            u.rate = 0.8;
-            window.speechSynthesis.speak(u);
+          {vb_js}
+          async function playCardAudio(rateMode) {{
+            const stEl = document.getElementById("fc-status");
+            stopAksharaAudio();
+            stEl.style.color = "#475569";
+            stEl.innerText = "⏳ Generating Sushma Voicebox audio...";
+            try {{
+              const item = await fetchVoiceboxWavUrl("aksharamala_phonics", {speak_js}, "{vb_lang}", rateMode || "normal");
+              const aud = new Audio(item.url);
+              _vbActiveAudio = aud;
+              aud.onplay = () => {{ _notifyBus("speech_start"); stEl.style.color = "#047857"; stEl.innerText = "🔊 Playing Sushma Voicebox voice"; }};
+              aud.onended = () => {{ _notifyBus("speech_end"); stEl.innerText = "✅ Tap Listen to replay"; }};
+              aud.onerror = () => {{ _notifyBus("speech_end"); stEl.style.color = "#b91c1c"; stEl.innerText = "⚠️ Audio playback failed."; }};
+              await aud.play();
+            }} catch (err) {{
+              _notifyBus("speech_end");
+              stEl.style.color = "#b91c1c";
+              stEl.innerText = "⚠️ Voicebox unavailable: " + (err && err.message ? err.message : err);
+            }}
           }}
         </script>
         """
-        components.html(html_fc, height=190)
+        components.html(html_fc, height=215)
         st.caption(f"Flashcard {curr_idx + 1} of {len(cards)}")
 
 
@@ -88,6 +108,8 @@ def _celebrate_reward(res: Dict[str, Any], label: str) -> None:
     unlocked = res.get("unlocked_now", [])
     star_str = "⭐" * max(1, stars)
     st.success(f"{star_str} **{label} Completed!** +{pts} XP & +{stars} Stars earned!")
+    if pts > 0 or stars > 0:
+        voice_cfg.render_celebration_chime_widget()
     if unlocked:
         st.balloons()
         st.info(f"🏅 **New Achievement Unlocked:** {', '.join(unlocked)}")
@@ -100,33 +122,62 @@ def _celebrate_reward(res: Dict[str, Any], label: str) -> None:
 def render_interactive_letter_cards(
     cards: List[Dict[str, str]],
     tts_lang: str = "te-IN",
-    height: int = 340,
+    height: int = 365,
 ) -> None:
-    """Render colorful tap-to-hear letter cards using browser Web Speech API."""
+    """Render colorful tap-to-hear letter cards powered by preserved Voicebox Sushma audio."""
     cards_json = json.dumps(cards, ensure_ascii=False)
+    vb_lang = "te" if str(tts_lang).lower().startswith("te") else "en"
+    vb_js = voice_cfg.get_voicebox_client_js_snippet()
     html_code = f"""
+    <div id="lc-bar" style="font-family:'Plus Jakarta Sans','Noto Sans Telugu',sans-serif; font-size:0.84rem; font-weight:700; color:#1e3a8a; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:6px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span id="lc-status">🎙️ Sushma Voicebox Ready — Tap any letter to hear clear pronunciation</span>
+      <button onclick="replayLastCard()" id="lc-replay-btn" style="display:none; background:#1e40af; color:#fff; border:none; border-radius:999px; padding:4px 12px; font-size:0.78rem; font-weight:700; cursor:pointer;">🔁 Replay</button>
+    </div>
     <div id="card-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(115px, 1fr)); gap:10px; font-family:'Plus Jakarta Sans','Noto Sans Telugu',sans-serif; padding:4px;"></div>
     <script>
       const CARDS = {cards_json};
-      const LANG = "{tts_lang}";
+      const VB_LANG = "{vb_lang}";
       const grid = document.getElementById("card-grid");
+      const statusEl = document.getElementById("lc-status");
+      const replayBtn = document.getElementById("lc-replay-btn");
+      let lastSpeak = null;
+      let lastCardEl = null;
+      {vb_js}
 
-      function speakCard(text, el) {{
+      async function speakCard(text, el) {{
+        lastSpeak = text;
+        lastCardEl = el;
+        replayBtn.style.display = "inline-block";
         document.querySelectorAll(".ak-card").forEach(c => {{
           c.style.transform = "scale(1)";
           c.style.boxShadow = "0 2px 6px rgba(15,23,42,0.08)";
           c.style.borderColor = "#cbd5e1";
         }});
-        el.style.transform = "scale(1.05)";
-        el.style.boxShadow = "0 6px 16px rgba(30,64,175,0.22)";
-        el.style.borderColor = "#2563eb";
-        if (window.speechSynthesis) {{
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = LANG;
-          u.rate = 0.82;
-          window.speechSynthesis.speak(u);
+        if (el) {{
+          el.style.transform = "scale(1.05)";
+          el.style.boxShadow = "0 6px 16px rgba(30,64,175,0.22)";
+          el.style.borderColor = "#2563eb";
         }}
+        stopAksharaAudio();
+        statusEl.style.color = "#1e3a8a";
+        statusEl.innerText = "⏳ Loading Sushma voice for '" + text + "'...";
+        try {{
+          const item = await fetchVoiceboxWavUrl("aksharamala_phonics", text, VB_LANG, "normal");
+          const aud = new Audio(item.url);
+          _vbActiveAudio = aud;
+          aud.onplay = () => {{ _notifyBus("speech_start"); statusEl.style.color = "#047857"; statusEl.innerText = "🔊 Playing Sushma: " + text; }};
+          aud.onended = () => {{ _notifyBus("speech_end"); statusEl.style.color = "#1e3a8a"; statusEl.innerText = "✅ Finished: " + text + " (Tap again or click Replay)"; }};
+          aud.onerror = () => {{ _notifyBus("speech_end"); statusEl.style.color = "#b91c1c"; statusEl.innerText = "⚠️ Playback error for " + text; }};
+          await aud.play();
+        }} catch (err) {{
+          _notifyBus("speech_end");
+          statusEl.style.color = "#b91c1c";
+          statusEl.innerText = "⚠️ Voicebox error: " + (err && err.message ? err.message : err) + " — click Replay to retry";
+        }}
+      }}
+
+      function replayLastCard() {{
+        if (lastSpeak) speakCard(lastSpeak, lastCardEl);
       }}
 
       CARDS.forEach((item) => {{
@@ -207,18 +258,30 @@ def render_writing_pad(letter: str, stroke_hint: str, pad_id: str = "pad1") -> N
     components.html(html_code, height=275)
 
 
-def _play_akshara_voicebox_clip(speak_text: str, label: str) -> None:
+def _play_akshara_voicebox_clip(speak_text: str, label: str, language: str = "auto", key_suffix: str = "ak") -> None:
     """Trigger authentic Voicebox audio using exact preserved Sushma ID (s8dz6e36-b84e-4e89-a29d-sushmavoice01)."""
-    res = voice_cfg.get_section_voicebox_audio("aksharamala_phonics", speak_text)
+    c_norm, c_slow = st.columns([3.5, 1])
+    rate_key = f"ak_vb_rate_{key_suffix}"
+    with c_slow:
+        slow_mode = st.checkbox("🐢 Slow", value=False, key=rate_key)
+    rate_arg = "slow" if slow_mode else "normal"
+    res = voice_cfg.get_section_voicebox_audio("aksharamala_phonics", speak_text, language=language, rate=rate_arg)
     if res.get("wav_bytes"):
-        st.success(f"🔊 Playing **{res['voice_name']}** (`{res['voice_id']}`): {label}")
+        with c_norm:
+            st.success(f"🔊 Playing **{res['voice_name']}** (`{res['voice_id']}`): {label}")
         st.audio(res["wav_bytes"], format="audio/wav", autoplay=True)
+        components.html(
+            "<script>try{new BroadcastChannel('akshara_audio_bus').postMessage({type:'speech_start'});setTimeout(()=>new BroadcastChannel('akshara_audio_bus').postMessage({type:'speech_end'}),4000);}catch(e){}</script>",
+            height=0,
+        )
     else:
-        st.info(f"🎙️ **Voicebox ({res['voice_name']} • `{res['voice_id']}`):** {res['message']}")
+        st.error(f"⚠️ **Voicebox ({res['voice_name']} • `{res['voice_id']}`):** {res['message']}")
+        if st.button("🔁 Retry Audio", key=f"retry_vb_{key_suffix}"):
+            st.rerun()
 
 
-def render_telugu_aksharamala_poster_grid() -> None:
-    """Render exact Telugu Aksharamala poster grid with Voicebox Sushma audio on every tile."""
+def render_telugu_aksharamala_poster_grid(max_items: int = 16) -> None:
+    """Render Telugu Aksharamala poster grid with Voicebox Sushma audio on every tile."""
     am_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "aksharamala")
     hdr_path = os.path.join(am_dir, "te_header.png")
     if os.path.exists(hdr_path):
@@ -231,6 +294,7 @@ def render_telugu_aksharamala_poster_grid() -> None:
         ("te_10.png", "ఐ", "ఐదు"), ("te_11.png", "ఒ", "ఒంటె"), ("te_12.png", "ఓ", "ఓడ"),
         ("te_13.png", "ఔ", "ఔషధము"), ("te_14.png", "అం", "అంగడి"), ("te_15.png", "అః", "అః"),
     ]
+    achulu_items = achulu_items[:max(1, min(len(achulu_items), max_items))]
     st.markdown('<div style="background:#fffdf2; border:2px solid #fde68a; border-radius:20px; padding:14px;">', unsafe_allow_html=True)
     for row_start in range(0, len(achulu_items), 5):
         cols = st.columns(5, gap="small")
@@ -240,17 +304,17 @@ def render_telugu_aksharamala_poster_grid() -> None:
                 if os.path.exists(fp):
                     st.image(fp, use_container_width=True)
                 if st.button(f"🔊 {letter}", key=f"te_poster_snd_{row_start + idx}", use_container_width=True):
-                    st.session_state["akshara_vb_last"] = (f"{letter} — {word}", f"{letter} {word}")
+                    st.session_state["akshara_vb_last"] = (f"{letter}, {word}", f"{letter} — {word}")
     st.markdown("</div>", unsafe_allow_html=True)
 
     last_vb = st.session_state.get("akshara_vb_last")
     if last_vb:
-        _play_akshara_voicebox_clip(last_vb[0], last_vb[1])
+        _play_akshara_voicebox_clip(last_vb[0], last_vb[1], language="te", key_suffix="te_ach")
 
 
-def render_english_alphabet_module(student: Dict[str, Any]) -> None:
-    """Render exact A-Z illustrated poster grid with Voicebox Sushma audio, tracing & quiz."""
-    st.markdown("#### 🔤 English A–Z Alphabet Explorer (Vowels, Consonants & Beginning Sounds)")
+def render_english_alphabet_module(student: Dict[str, Any], max_letters: int = 26) -> None:
+    """Render A-Z illustrated poster grid with Voicebox Sushma audio, tracing & quiz."""
+    st.markdown("#### 🔤 English Alphabet & Phonics Explorer (Letter Names vs. Sounds)")
     am_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "aksharamala")
     hdr_path = os.path.join(am_dir, "en_header.png")
     if os.path.exists(hdr_path):
@@ -262,7 +326,7 @@ def render_english_alphabet_module(student: Dict[str, Any]) -> None:
         horizontal=True,
         key="en_alpha_filter",
     )
-    alpha_list = curr_data.ENGLISH_ALPHABET
+    alpha_list = curr_data.ENGLISH_ALPHABET[:max(1, min(26, max_letters))]
     if "Vowels" in filt:
         alpha_list = [a for a in alpha_list if a["is_vowel"]]
     elif "Consonants" in filt:
@@ -277,12 +341,15 @@ def render_english_alphabet_module(student: Dict[str, Any]) -> None:
                 if os.path.exists(fp):
                     st.image(fp, use_container_width=True)
                 if st.button(f"🔊 {item['upper']}{item['lower']}", key=f"en_poster_snd_{item['upper']}", use_container_width=True):
-                    st.session_state["en_vb_last"] = (f"{item['upper']}. {item['upper']} is for {item['word']}", f"{item['upper']} — {item['word']}")
+                    spoken_prompt = voice_cfg.format_phonics_teacher_prompt(
+                        item["upper"], item["word"], item.get("sound", "")
+                    )
+                    st.session_state["en_vb_last"] = (spoken_prompt, f"{item['upper']} — {item['sound']} ({item['word']})")
     st.markdown("</div>", unsafe_allow_html=True)
 
     last_en_vb = st.session_state.get("en_vb_last")
     if last_en_vb:
-        _play_akshara_voicebox_clip(last_en_vb[0], last_en_vb[1])
+        _play_akshara_voicebox_clip(last_en_vb[0], last_en_vb[1], language="en", key_suffix="en_az")
 
     c_pad, c_quiz = st.columns([1.1, 1], gap="large")
     with c_pad:
@@ -343,38 +410,59 @@ def render_phonics_blending_and_quiz(student: Dict[str, Any]) -> None:
     sel_ex = st.selectbox("Choose a word to blend sounds:", ex_labels, key="phon_blend_sel")
     ex = exercises[ex_labels.index(sel_ex)]
 
-    parts_json = json.dumps(ex["parts"], ensure_ascii=False)
+    spoken_parts = [voice_cfg.format_phoneme_tile_prompt(p, p_lang) for p in ex["parts"]]
+    parts_json = json.dumps(list(zip(ex["parts"], spoken_parts)), ensure_ascii=False)
     word_json = json.dumps(ex["word"], ensure_ascii=False)
+    vb_lang = "te" if p_lang == "Telugu" else "en"
+    vb_js = voice_cfg.get_voicebox_client_js_snippet()
     blend_html = f"""
     <div style="font-family:'Plus Jakarta Sans','Noto Sans Telugu',sans-serif; background:#f0fdf4; border:2px solid #86efac; border-radius:14px; padding:16px;">
       <div style="font-size:0.9rem; color:#166534; font-weight:700; margin-bottom:10px;">
-        Step 1: Tap each sound tile &nbsp;➔&nbsp; Step 2: Tap "Blend Full Word!"
+        Step 1: Tap each sound tile (Sushma Voicebox) &nbsp;➔&nbsp; Step 2: Tap "Blend Full Word!"
       </div>
       <div id="tiles" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px;"></div>
-      <button onclick="speakWord()" style="background:#0d9488; color:white; border:none; border-radius:10px; padding:10px 18px; font-weight:800; font-size:1rem; cursor:pointer;">
-        🔊 Blend Full Word: {ex['emoji']} {_html.escape(ex['word'])}
-      </button>
-      <div style="font-size:0.84rem; color:#334155; margin-top:8px;">💡 {_html.escape(ex['tip'])}</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button onclick="speakWord('normal')" style="background:#0d9488; color:white; border:none; border-radius:10px; padding:10px 18px; font-weight:800; font-size:1rem; cursor:pointer;">
+          🔊 Blend Full Word: {ex['emoji']} {_html.escape(ex['word'])}
+        </button>
+        <button onclick="speakWord('slow')" style="background:#1e40af; color:white; border:none; border-radius:10px; padding:10px 14px; font-weight:800; font-size:0.9rem; cursor:pointer;">
+          🐢 Slow Blend
+        </button>
+      </div>
+      <div id="blend-status" style="font-size:0.82rem; color:#0f766e; font-weight:700; margin-top:8px;"></div>
+      <div style="font-size:0.84rem; color:#334155; margin-top:6px;">💡 {_html.escape(ex['tip'])}</div>
     </div>
     <script>
       const PARTS = {parts_json};
       const WORD = {word_json};
-      const LANG = "{tts_code}";
+      const VB_LANG = "{vb_lang}";
       const container = document.getElementById("tiles");
-      function speak(txt) {{
-        if (!window.speechSynthesis) return;
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(txt);
-        u.lang = LANG;
-        u.rate = 0.78;
-        window.speechSynthesis.speak(u);
+      const statusEl = document.getElementById("blend-status");
+      {vb_js}
+      async function speakVb(txt, label, rateMode) {{
+        stopAksharaAudio();
+        statusEl.style.color = "#0f766e";
+        statusEl.innerText = "⏳ Sushma speaking: " + label + "...";
+        try {{
+          const item = await fetchVoiceboxWavUrl("aksharamala_phonics", txt, VB_LANG, rateMode || "normal");
+          const aud = new Audio(item.url);
+          _vbActiveAudio = aud;
+          aud.onplay = () => {{ _notifyBus("speech_start"); statusEl.style.color = "#047857"; statusEl.innerText = "🔊 Playing Sushma: " + label; }};
+          aud.onended = () => {{ _notifyBus("speech_end"); statusEl.innerText = "✅ Finished: " + label + " (Tap again to repeat)"; }};
+          aud.onerror = () => {{ _notifyBus("speech_end"); statusEl.style.color = "#b91c1c"; statusEl.innerText = "⚠️ Playback error"; }};
+          await aud.play();
+        }} catch (err) {{
+          _notifyBus("speech_end");
+          statusEl.style.color = "#b91c1c";
+          statusEl.innerText = "⚠️ Voicebox unavailable: " + (err && err.message ? err.message : err);
+        }}
       }}
-      function speakWord() {{ speak(WORD); }}
-      PARTS.forEach((p, idx) => {{
+      function speakWord(rateMode) {{ speakVb(WORD, WORD, rateMode || "normal"); }}
+      PARTS.forEach(([displayTile, spokenTile], idx) => {{
         const btn = document.createElement("button");
-        btn.innerText = p;
+        btn.innerText = "🔊 " + displayTile;
         btn.style.cssText = "background:#ffffff; border:2px solid #10b981; border-radius:12px; padding:10px 18px; font-size:1.35rem; font-weight:800; color:#065f46; cursor:pointer;";
-        btn.onclick = () => speak(p);
+        btn.onclick = () => speakVb(spokenTile, displayTile, "slow");
         container.appendChild(btn);
         if (idx < PARTS.length - 1) {{
           const plus = document.createElement("span");
@@ -385,13 +473,18 @@ def render_phonics_blending_and_quiz(student: Dict[str, Any]) -> None:
       }});
     </script>
     """
-    components.html(blend_html, height=195)
+    components.html(blend_html, height=225)
 
     st.markdown("##### 🎧 Phoneme Listening & Recognition Challenge")
     q_pool = [q for q in curr_data.PHONEME_LISTENING_QUIZ if q["language"] == p_lang]
     user_q_ans = {}
     for qi, qobj in enumerate(q_pool):
-        st.markdown(f"**Q{qi + 1}:** {qobj['question']}")
+        q_c1, q_c2 = st.columns([3.2, 1])
+        with q_c1:
+            st.markdown(f"**Q{qi + 1}:** {qobj['question']}")
+        with q_c2:
+            if st.button("🔊 Hear Sound", key=f"phon_q_snd_{p_lang}_{qi}", use_container_width=True):
+                st.session_state["phon_q_audio_play"] = (qobj["prompt_audio"], p_lang, f"q_{qi}")
         user_q_ans[qi] = st.radio(
             f"phon_q_{qi}",
             qobj["options"],
@@ -399,6 +492,9 @@ def render_phonics_blending_and_quiz(student: Dict[str, Any]) -> None:
             horizontal=True,
             label_visibility="collapsed",
         )
+    if st.session_state.get("phon_q_audio_play"):
+        pq_txt, pq_lang, pq_suf = st.session_state["phon_q_audio_play"]
+        _play_akshara_voicebox_clip(pq_txt, pq_txt, language=("te" if pq_lang == "Telugu" else "en"), key_suffix=f"pq_{pq_suf}")
     if st.button("🎯 Submit Phonics Practice", key="btn_submit_phonics_quiz", type="primary"):
         correct = sum(1 for qi, qobj in enumerate(q_pool) if user_q_ans.get(qi) == qobj["answer"])
         weak = [qobj["prompt_audio"] for qi, qobj in enumerate(q_pool) if user_q_ans.get(qi) != qobj["answer"]]
@@ -421,6 +517,9 @@ def render_phonics_blending_and_quiz(student: Dict[str, Any]) -> None:
     st.markdown("---")
     st.markdown("##### 🎙️ Individual Phoneme & Akshara Pronunciation Check")
     target_ph = st.text_input("Target Phoneme / Akshara to Speak:", value="sh" if p_lang == "English" else "ఖ", key="ph_mic_target")
+    if st.button(f"🔊 Listen to '{target_ph}' First (Sushma)", key="btn_listen_target_ph"):
+        spoken_p = voice_cfg.format_phoneme_tile_prompt(target_ph, p_lang)
+        _play_akshara_voicebox_clip(spoken_p, target_ph, language=("te" if p_lang == "Telugu" else "en"), key_suffix="target_ph")
     ph_audio = st.audio_input("Record Phoneme Pronunciation:", key="ph_mic_audio") if hasattr(st, "audio_input") else None
     spoken_ph_in = st.text_input("Or enter / verify recognized phoneme:", value="", key="ph_mic_text")
     if st.button("🎯 Evaluate Phoneme Accuracy", key="btn_eval_phoneme"):
@@ -429,7 +528,7 @@ def render_phonics_blending_and_quiz(student: Dict[str, Any]) -> None:
             try:
                 import aksharamitra_engine as eng
                 stt_res = eng.transcribe_reading_audio(ph_audio.getvalue(), language=p_lang)
-                spoken_val = stt_res.get("transcript", "")
+                spoken_val = stt_res.get("text") or stt_res.get("transcript", "")
             except Exception:
                 spoken_val = ""
         ev = learn_engine.evaluate_phoneme_pronunciation(target_ph, spoken_val, language=p_lang)
@@ -454,64 +553,44 @@ def render_music_rhymes_studio(student: Dict[str, Any]) -> None:
     - 7 Interactive Musical Learning Activities with transactional, idempotent XP
     """
     import akshara_music_engine as music_eng
+    import akshara_class_content as class_content
 
     sid = str(student.get("student_id") or "")
     cls_lvl = str(st.session_state.get("selected_grade") or student.get("grade") or "Class 4")
+    if st.session_state.get("music_last_cls") != cls_lvl:
+        st.session_state["music_last_cls"] = cls_lvl
+        st.session_state["music_song_idx"] = 0
 
     ds.render_module_hero(
-        "🎵 Music, Rhymes & Interactive Singing Studio (పాటలు & పద్యాలు)",
-        "Learn Telugu, English & Bilingual Rhymes through Timing-Synced Melodies, Chirag Spoken Guides & 7 Musical Games!",
-        badge_text="CONCEPT 1 • PLAYFUL MUSIC STUDIO",
+        f"🎵 {cls_lvl} Rhymes, Poems & Singing Studio (పాటలు & పద్యాలు)",
+        f"Exclusive Telugu & English rhymes and poetry curated specifically for {cls_lvl}, with Chirag's spoken guides.",
+        badge_text=f"{cls_lvl.upper()} • MUSIC & RHYMES",
         icon="🎶",
     )
     render_voice_badge("music_rhymes")
 
-    # Personalized Recommendation Strip (Age + Proficiency aware)
-    rec_songs = music_eng.get_recommended_songs_for_student(sid, class_level=cls_lvl, language="All")
-    if rec_songs:
-        st.caption(f"🎯 Recommended for **{cls_lvl}**: {rec_songs[0]['title']} ({rec_songs[0]['age_band']})")
-
-    # 14 Discovery Shelves & Language Filter
-    f1, f2, f3 = st.columns([1.4, 1.0, 1.2])
+    f1, f2 = st.columns(2)
     with f1:
-        sel_shelf = st.selectbox("🎼 Discovery Shelf:", music_eng.MUSIC_DISCOVERY_SHELVES, key="music_shelf_f")
+        m_view = st.radio("View:", [f"{cls_lvl} Rhymes", "Favourites", "Recently Played"], horizontal=True, key="music_shelf_f")
     with f2:
-        m_lang = st.selectbox("🌐 Language:", ["All", "Telugu", "English"], key="music_lang_f")
-    with f3:
-        m_cat = st.selectbox(
-            "🏷️ Category:",
-            ["All", "Alphabet Song", "Phonics Song", "Educational Rhyme", "Vocabulary Song", "Numbers and Counting", "Animals and Nature", "Educational Story Songs"],
-            key="music_cat_f",
-        )
+        m_lang = st.radio("Language:", ["All", "Telugu", "English"], horizontal=True, key="music_lang_f")
 
     fav_ids = music_eng.get_favourite_song_ids(sid)
     recent_ids = music_eng.get_recently_played_song_ids(sid)
 
-    raw_songs = [music_eng.get_song_with_timing(s) for s in curr_data.MUSIC_RHYMES_CATALOG]
+    raw_songs = [music_eng.get_song_with_timing(s) for s in class_content.get_rhymes_for_class(cls_lvl, "All")]
     songs = list(raw_songs)
-    if sel_shelf == "Favourites":
-        songs = [s for s in songs if s["id"] in fav_ids]
-    elif sel_shelf == "Recently Played":
+    if m_view == "Favourites":
+        fav_matches = [s for s in songs if s["id"] in fav_ids]
+        songs = fav_matches
+    elif m_view == "Recently Played":
         songs = [s for s in songs if s["id"] in recent_ids]
-    elif sel_shelf == "Telugu Rhymes":
-        songs = [s for s in songs if s["language"] == "Telugu"]
-    elif sel_shelf == "English Rhymes":
-        songs = [s for s in songs if s["language"] == "English"]
-    elif sel_shelf != "Featured":
-        shelf_filtered = [s for s in songs if sel_shelf in s.get("shelf_tags", []) or sel_shelf == s.get("category")]
-        if shelf_filtered:
-            songs = shelf_filtered
 
     if m_lang != "All":
         songs = [s for s in songs if s["language"] == m_lang]
-    if m_cat != "All":
-        songs = [s for s in songs if s["category"] == m_cat]
 
     if not songs:
-        ds.render_branded_empty_state(
-            "No Songs in This Shelf Yet",
-            "Try switching the Discovery Shelf to 'Featured' or Favourite a song first!",
-        )
+        st.info(f"No songs in '{m_view}' yet — switch back to '{cls_lvl} Rhymes' to explore this class's songs.")
         return
 
     # Song Selector + Previous/Next Navigation + Separate Favourite Toggle
@@ -540,9 +619,14 @@ def render_music_rhymes_studio(student: Dict[str, Any]) -> None:
         if st.button("🎙️ Chirag Spoken Intro", key="music_chirag_intro_btn", use_container_width=True):
             intro_res = music_eng.get_chirag_spoken_intro(song)
             if intro_res.get("wav_bytes"):
-                st.audio(intro_res["wav_bytes"], format="audio/wav")
+                components.html(
+                    "<script>try{new BroadcastChannel('akshara_audio_bus').postMessage({type:'speech_start'});}catch(e){}</script>",
+                    height=0,
+                )
+                st.success(f"🔊 Playing **{intro_res['voice_name']}** (`{intro_res['voice_id']}`)")
+                st.audio(intro_res["wav_bytes"], format="audio/wav", autoplay=True)
             else:
-                st.info(f"🎙️ **Chirag Spoken Guide (`{intro_res['voice_id']}`):** {intro_res['message']}")
+                st.error(f"⚠️ **Chirag Spoken Guide (`{intro_res['voice_id']}`):** {intro_res['message']}")
 
     st.caption(
         f"**Learning Objective:** {song['learning_objective']}  •  "
@@ -550,7 +634,7 @@ def render_music_rhymes_studio(student: Dict[str, Any]) -> None:
     )
 
     lyrics_json = json.dumps(song["lyrics"], ensure_ascii=False)
-    melody_json = json.dumps(song["melody_hz"])
+    melody_json = json.dumps(song.get("melody_hz") or song.get("melody_notes") or [261.63, 293.66, 329.63, 392.00])
     total_ms = max(4000, int(song["total_duration_ms"]))
 
     # Timing-Synced Player (resilient to Pause, Resume, Speed & Loop via real elapsed media clock)
@@ -588,6 +672,13 @@ def render_music_rhymes_studio(student: Dict[str, Any]) -> None:
       let audioCtx = null;
       let timer = null;
       let playing = false;
+      const _musicBus = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("akshara_audio_bus") : null;
+      if (_musicBus) {{
+        _musicBus.onmessage = (ev) => {{
+          const d = ev.data || {{}};
+          if (d.type === "speech_start" || d.type === "mic_start") pauseSong();
+        }};
+      }}
       let mediaMs = 0;
       let lastTick = 0;
       let speed = 1.0;
@@ -751,6 +842,7 @@ def render_learning_games_arcade(student: Dict[str, Any]) -> None:
         timed_on = st.checkbox("⏱️ Timed Challenge (45s)", value=False, key="game_timed_toggle")
 
     st.info(f"🤖 **Adaptive AI Level:** {adapt['recommended']} — {adapt['reason']}")
+    voice_cfg.render_akshara_audio_bus_and_music_widget("games", theme="games", label="🎵 Playful Learning Activity Music")
     if timed_on:
         components.html(
             """
@@ -1211,10 +1303,12 @@ def _legacy_render_stories_world_unused(student: Dict[str, Any]) -> None:
     st.markdown("---")
     st.markdown(f"### {active_story['emojis']} {_html.escape(active_story['title'])}")
 
-    # Optional Voicebox Hema narration if cached/available (preserves exact Voicebox ID)
-    vb_wav = voice_cfg.try_synthesize_section_voicebox_wav("stories", active_story["story_text"][:220])
-    if vb_wav:
-        st.audio(vb_wav, format="audio/wav")
+    render_voice_player_box(
+        "stories",
+        active_story["story_text"],
+        lang_code=("te-IN" if active_story["language"] == "Telugu" else "en-IN"),
+        key_suffix=f"legacy_{active_story['id']}",
+    )
 
     # Word-highlighting Read-Along Karaoke Reader
     tts_lang = "te-IN" if active_story["language"] == "Telugu" else "en-IN"
@@ -1321,42 +1415,144 @@ def _legacy_render_stories_world_unused(student: Dict[str, Any]) -> None:
 
 def render_voice_player_box(section_key: str, text_to_speak: str, lang_code: str = "te-IN", key_suffix: str = "vp") -> None:
     """
-    Play preserved Voicebox audio for the given section.
-    If Voicebox is offline and no cached WAV exists, shows a clear Voicebox-unavailable notice
-    and an EXPLICIT user-controlled Browser Speech Assist checkbox (never silent substitution).
+    Instant-start pipelined Voicebox player for the given section & preserved Voicebox ID.
+    Prefetches sentence 1 immediately on mount so playback starts without delay.
     """
-    vb_res = voice_cfg.get_section_voicebox_audio(section_key, text_to_speak[:220])
-    if vb_res["status"] == "ok" and vb_res.get("wav_bytes"):
-        st.success(f"🔊 {vb_res['message']}")
-        st.audio(vb_res["wav_bytes"], format="audio/wav")
-        return
+    cfg = voice_cfg.get_section_voice_config(section_key)
+    vb_lang = "te" if str(lang_code).lower().startswith("te") else "en"
+    safe_txt = json.dumps(" ".join((text_to_speak or "").split()), ensure_ascii=False)
+    vb_js = voice_cfg.get_voicebox_client_js_snippet()
+    pid = f"vp_{section_key}_{key_suffix}".replace("-", "_")
 
-    st.warning(f"⚠️ {vb_res['message']}")
-    use_assist = st.checkbox(
-        "🔊 Enable Explicit Browser Speech Assist (Offline Preview Only)",
-        value=False,
-        key=f"explicit_speech_assist_{section_key}_{key_suffix}",
-    )
-    if use_assist:
-        safe_txt = json.dumps(text_to_speak, ensure_ascii=False)
-        components.html(
-            f"""
-            <button onclick="speakNow()" style="background:#0284c7;color:#fff;border:none;border-radius:999px;padding:7px 16px;font-weight:800;cursor:pointer;">
-              ▶️ Play Browser Speech Assist
-            </button>
-            <script>
-              function speakNow() {{
-                if (!window.speechSynthesis) return;
-                window.speechSynthesis.cancel();
-                const u = new SpeechSynthesisUtterance({safe_txt});
-                u.lang = "{lang_code}";
-                u.rate = 0.85;
-                window.speechSynthesis.speak(u);
+    player_html = f"""
+    <div style="font-family:'Plus Jakarta Sans','Noto Sans Telugu',sans-serif; background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:14px; padding:10px 14px; margin-top:8px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button id="{pid}_play" style="background:#1e40af; color:#fff; border:none; border-radius:999px; padding:7px 15px; font-weight:800; font-size:0.86rem; cursor:pointer;">▶️ Listen ({_html.escape(cfg['voice_name'])})</button>
+          <button id="{pid}_slow" style="background:#0d9488; color:#fff; border:none; border-radius:999px; padding:7px 13px; font-weight:800; font-size:0.84rem; cursor:pointer;">🐢 Slow</button>
+          <button id="{pid}_pause" style="background:#f59e0b; color:#fff; border:none; border-radius:999px; padding:7px 12px; font-weight:800; font-size:0.84rem; cursor:pointer; display:none;">⏸ Pause</button>
+          <button id="{pid}_replay" style="background:#7c3aed; color:#fff; border:none; border-radius:999px; padding:7px 12px; font-weight:800; font-size:0.84rem; cursor:pointer; display:none;">🔁 Replay</button>
+          <button id="{pid}_stop" style="background:#ef4444; color:#fff; border:none; border-radius:999px; padding:7px 12px; font-weight:800; font-size:0.84rem; cursor:pointer;">⏹ Stop</button>
+        </div>
+        <span style="font-size:0.75rem; color:#475569; font-weight:700;">🎙️ {_html.escape(cfg['voice_name'])}</span>
+      </div>
+      <div id="{pid}_status" style="font-size:0.8rem; color:#0369a1; font-weight:700; margin-top:7px;">⚡ Preparing instant Voicebox audio...</div>
+    </div>
+    <script>
+      (function() {{
+        {vb_js}
+        const _vpText = {safe_txt};
+        const _vpSentences = splitIntoSentences(_vpText);
+        const _vpStatus = document.getElementById("{pid}_status");
+        const _vpPauseBtn = document.getElementById("{pid}_pause");
+        const _vpReplayBtn = document.getElementById("{pid}_replay");
+        const _vpPlayBtn = document.getElementById("{pid}_play");
+        const _vpSlowBtn = document.getElementById("{pid}_slow");
+        const _vpStopBtn = document.getElementById("{pid}_stop");
+        const _sectionKey = {json.dumps(section_key)};
+        const _vbLang = {json.dumps(vb_lang)};
+        const _voiceName = {json.dumps(cfg['voice_name'])};
+        let _vpLastRate = "normal";
+
+        prefetchVoiceboxSentences(_sectionKey, _vpSentences, _vbLang, "normal").then(() => {{
+          if (_vpStatus.innerText.indexOf("Preparing") !== -1) {{
+            _vpStatus.innerText = "⚡ Instant audio ready — Press Listen!";
+          }}
+        }});
+
+        function showErr(msg) {{
+          _notifyBus("speech_end");
+          _vpStatus.style.color = "#b91c1c";
+          _vpStatus.textContent = "⚠️ Voicebox unavailable: " + msg + " ";
+          const rBtn = document.createElement("button");
+          rBtn.textContent = "Retry";
+          rBtn.style.cssText = "margin-left:8px;background:#b91c1c;color:#fff;border:none;border-radius:6px;padding:2px 8px;cursor:pointer;font-weight:700;";
+          rBtn.addEventListener("click", () => vpPlay(_vpLastRate));
+          _vpStatus.appendChild(rBtn);
+        }}
+
+        async function vpPlay(rateMode) {{
+          _vpLastRate = rateMode || "normal";
+          vpStop(true);
+          const myToken = _vbPlayToken;
+          _vpPauseBtn.style.display = "inline-block";
+          _vpReplayBtn.style.display = "inline-block";
+          _vpPauseBtn.innerText = "⏸ Pause";
+          try {{
+            for (let sIdx = 0; sIdx < _vpSentences.length; sIdx++) {{
+              if (myToken !== _vbPlayToken) return;
+              if (sIdx === 0) {{
+                _vpStatus.style.color = "#0369a1";
+                _vpStatus.innerText = "⏳ Starting " + _voiceName + " (" + _vpLastRate + ")...";
               }}
-            </script>
-            """,
-            height=48,
-        )
+              const item = await fetchVoiceboxWavUrl(_sectionKey, _vpSentences[sIdx], _vbLang, _vpLastRate);
+              if (myToken !== _vbPlayToken) return;
+              if (sIdx + 1 < _vpSentences.length) {{
+                fetchVoiceboxWavUrl(_sectionKey, _vpSentences[sIdx + 1], _vbLang, _vpLastRate).catch(() => {{}});
+              }}
+              await new Promise((resolve, reject) => {{
+                const aud = new Audio(item.url);
+                _vbActiveAudio = aud;
+                aud.onplay = () => {{
+                  _notifyBus("speech_start");
+                  _vpStatus.style.color = "#047857";
+                  _vpStatus.innerText = "🔊 Playing " + _voiceName + " (" + (sIdx + 1) + "/" + _vpSentences.length + ")";
+                }};
+                aud.onpause = () => {{
+                  if (!aud.ended && aud.currentTime > 0 && aud.currentTime < aud.duration && myToken === _vbPlayToken) {{
+                    _notifyBus("speech_end");
+                    _vpPauseBtn.innerText = "▶️ Resume";
+                    _vpStatus.style.color = "#92400e";
+                    _vpStatus.innerText = "⏸ Paused — click Resume to continue.";
+                  }}
+                }};
+                aud.onended = () => resolve();
+                aud.onerror = () => reject(new Error("Audio playback failed."));
+                aud.play().catch(reject);
+              }});
+            }}
+            if (myToken === _vbPlayToken) {{
+              _notifyBus("speech_end");
+              _vpPauseBtn.innerText = "⏸ Pause";
+              _vpStatus.style.color = "#0369a1";
+              _vpStatus.innerText = "✅ Finished! Click Replay to listen again.";
+            }}
+          }} catch (err) {{
+            if (myToken === _vbPlayToken) {{
+              showErr(err && err.message ? err.message : String(err));
+            }}
+          }}
+        }}
+
+        function vpPauseResume() {{
+          if (!_vbActiveAudio) return;
+          if (_vbActiveAudio.paused) {{
+            _vbActiveAudio.play();
+            _vpPauseBtn.innerText = "⏸ Pause";
+            _notifyBus("speech_start");
+          }} else {{
+            _vbActiveAudio.pause();
+          }}
+        }}
+
+        function vpStop(quiet) {{
+          stopAksharaAudio();
+          _vpPauseBtn.innerText = "⏸ Pause";
+          if (!quiet) {{
+            _vpStatus.style.color = "#475569";
+            _vpStatus.innerText = "⏹ Stopped.";
+          }}
+        }}
+
+        _vpPlayBtn.addEventListener("click", () => vpPlay("normal"));
+        _vpSlowBtn.addEventListener("click", () => vpPlay("slow"));
+        _vpPauseBtn.addEventListener("click", vpPauseResume);
+        _vpReplayBtn.addEventListener("click", () => vpPlay(_vpLastRate));
+        _vpStopBtn.addEventListener("click", () => vpStop(false));
+      }})();
+    </script>
+    """
+    components.html(player_html, height=112)
 
 
 # ============================================================================
@@ -1372,7 +1568,9 @@ def _story_image_uri(book_id: str) -> str:
         "pb_thirsty_crow_en": "thirsty_crow.png",
         "pb_wise_tortoise_en": "tortoise_hare.png",
     }
-    fname = img_map.get(book_id, "thirsty_crow.png")
+    fname = img_map.get(book_id)
+    if not fname:
+        return ""
     fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "stories", fname)
     if os.path.exists(fp):
         with open(fp, "rb") as fh:
@@ -1382,13 +1580,17 @@ def _story_image_uri(book_id: str) -> str:
 
 def render_picture_book_reader(student: Dict[str, Any]) -> None:
     """Render colorful Illustrated Picture Book Reader with real images, crisp Telugu font, and Hema Voicebox narration."""
+    import akshara_class_content as class_content
+    active_cls = str(st.session_state.get("selected_grade") or student.get("grade") or "Class 4")
+
     ds.render_module_hero(
-        "📚 Illustrated Story World (కథల ప్రపంచం)",
-        "Tap any storybook, enjoy real colorful illustrations, and listen with Hema's Voicebox narration.",
-        badge_text="STORY STUDIO • TELUGU & ENGLISH",
+        f"📚 {active_cls} Story World (కథల ప్రపంచం)",
+        f"Exclusive Telugu & English stories designed specifically for {active_cls}, narrated by Hema.",
+        badge_text=f"{active_cls.upper()} • STORIES BY HEMA",
         icon="📖",
     )
     render_voice_badge("stories")
+    voice_cfg.render_akshara_audio_bus_and_music_widget("stories", theme="stories", label="🎵 Soft Story Background Music")
 
     f1, f2 = st.columns(2)
     with f1:
@@ -1396,16 +1598,17 @@ def render_picture_book_reader(student: Dict[str, Any]) -> None:
     with f2:
         s_cat = st.selectbox("Category:", ["All", "Moral Stories", "Panchatantra", "Folk Tales"], key="pb_cat_f")
 
-    books = curr_data.PICTURE_BOOKS_CATALOG
+    books = class_content.get_stories_for_class(active_cls, "All")
     if s_lang != "All":
         books = [b for b in books if b["language"] == s_lang]
     if s_cat != "All":
         books = [b for b in books if b["category"] == s_cat]
     if not books:
-        st.info("No picture books match this filter.")
+        st.info(f"No {active_cls} stories match this filter — select 'All' category to see all 4 class stories.")
         return
 
-    if "active_pb_id" not in st.session_state:
+    if st.session_state.get("active_pb_cls") != active_cls or st.session_state.get("active_pb_id") not in [b["id"] for b in books]:
+        st.session_state["active_pb_cls"] = active_cls
         st.session_state["active_pb_id"] = books[0]["id"]
 
     card_palettes = [
@@ -1431,7 +1634,7 @@ def render_picture_book_reader(student: Dict[str, Any]) -> None:
                 <div style="background:{c_bg}; border:2px solid {c_bd}; border-radius:20px; padding:12px; text-align:center; margin-bottom:8px; box-shadow:0 8px 18px rgba(15,23,42,0.06);">
                   {cover_html}
                   <div style="font-family:'Noto Sans Telugu','Fredoka',sans-serif; font-weight:800; color:#0f172a; font-size:0.96rem; line-height:1.35;">{_html.escape(bk['title'])}</div>
-                  <div style="font-size:0.74rem; color:#475569; margin-top:4px;">{bk['language']} • {bk['grade_band']} • <b>{done_tag}</b></div>
+                  <div style="font-size:0.74rem; color:#475569; margin-top:4px;">{bk['language']} • {bk.get('class_level', bk.get('grade_band', active_cls))} • <b>{done_tag}</b></div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -1476,21 +1679,61 @@ def render_picture_book_reader(student: Dict[str, Any]) -> None:
             components.html(pg_obj["svg"], height=225)
 
     with pb_txt_col:
-        st.markdown(
-            f"""
-            <div style="background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%); border:2px solid #fcd34d; border-radius:22px; padding:22px 24px; box-shadow:0 8px 20px rgba(245,158,11,0.10);">
-              <div style="font-family:'Noto Sans Telugu','Plus Jakarta Sans',sans-serif; font-size:1.42rem; font-weight:700; color:#0f172a; line-height:2.05;">
-                {_html.escape(pg_obj['text'])}
-              </div>
-              <div style="display:inline-block; background:#ffffff; border:1px solid #a7f3d0; border-radius:999px; padding:5px 14px; font-size:0.86rem; color:#047857; font-weight:700; margin-top:12px;">
-                📘 {_html.escape(pg_obj['vocab'])}
-              </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
         tts_lang = "te-IN" if book["language"] == "Telugu" else "en-IN"
+        vb_lang = "te" if book["language"] == "Telugu" else "en"
+        vb_js = voice_cfg.get_voicebox_client_js_snippet()
+        pg_words = pg_obj["text"].split()
+        word_spans = " ".join(
+            f'<span class="pb-w-span" data-word="{_html.escape(w, quote=True)}" title="Click to hear Hema pronounce this word" style="padding:2px 5px; border-radius:6px; cursor:pointer; display:inline-block;">{_html.escape(w)}</span>'
+            for w in pg_words
+        )
+        pb_card_html = f"""
+        <div style="font-family:'Noto Sans Telugu','Plus Jakarta Sans',sans-serif; background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%); border:2px solid #fcd34d; border-radius:22px; padding:20px 22px; box-shadow:0 8px 20px rgba(245,158,11,0.10);">
+          <div style="font-size:1.38rem; font-weight:700; color:#0f172a; line-height:2.05;">
+            {word_spans}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px;">
+            <span style="display:inline-block; background:#ffffff; border:1px solid #a7f3d0; border-radius:999px; padding:5px 14px; font-size:0.86rem; color:#047857; font-weight:700;">
+              📘 {_html.escape(pg_obj['vocab'])}
+            </span>
+            <span id="pb-word-status" style="font-size:0.8rem; color:#92400e; font-weight:700;">💡 Tap any word above to hear Hema</span>
+          </div>
+        </div>
+        <script>
+          (function() {{
+            {vb_js}
+            const pbWStatus = document.getElementById("pb-word-status");
+            async function speakPgWord(rawWord) {{
+              const cleaned = (rawWord || "").replace(/^[\s"'.,!?;:()\[\]]+|[\s"'.,!?;:()\[\]]+$/g, "");
+              if (!cleaned) return;
+              stopAksharaAudio();
+              pbWStatus.style.color = "#0369a1";
+              pbWStatus.innerText = "⏳ Hema speaking: " + cleaned + "...";
+              try {{
+                const item = await fetchVoiceboxWavUrl("stories", cleaned, {json.dumps(vb_lang)}, "slow");
+                const aud = new Audio(item.url);
+                _vbActiveAudio = aud;
+                aud.onplay = () => {{ _notifyBus("speech_start"); pbWStatus.style.color = "#047857"; pbWStatus.innerText = "🔊 Hema: " + cleaned; }};
+                aud.onended = () => {{ _notifyBus("speech_end"); }};
+                aud.onerror = () => {{ _notifyBus("speech_end"); pbWStatus.style.color = "#b91c1c"; pbWStatus.innerText = "⚠️ Word playback error"; }};
+                await aud.play();
+              }} catch (err) {{
+                _notifyBus("speech_end");
+                pbWStatus.style.color = "#b91c1c";
+                pbWStatus.innerText = "⚠️ Voicebox error: " + (err && err.message ? err.message : err);
+              }}
+            }}
+            document.querySelectorAll(".pb-w-span").forEach((el) => {{
+              el.addEventListener("click", () => speakPgWord(el.dataset.word || el.innerText));
+            }});
+          }})();
+        </script>
+        """
+        components.html(pb_card_html, height=220, scrolling=True)
         render_voice_player_box("stories", pg_obj["text"], lang_code=tts_lang, key_suffix=f"{book['id']}_{curr_pg}")
+        with st.expander("📖 Listen to Complete Story (All Pages with Hema)", expanded=False):
+            full_story_text = " ".join(p["text"].strip() for p in book["pages"])
+            render_voice_player_box("stories", full_story_text, lang_code=tts_lang, key_suffix=f"{book['id']}_full")
 
     nav1, nav2, nav3 = st.columns([1, 2, 1])
     with nav1:
@@ -1787,7 +2030,7 @@ def render_help_guide() -> None:
                 <li><b>Aksharamala &amp; Phonics:</b> Sushma (<code>s8dz6e36-b84e-4e89-a29d-sushmavoice01</code>)</li>
                 <li><b>Music &amp; Rhymes:</b> Chirag (<code>c7112026-b84e-4e89-a29d-chiragvoice01</code>)</li>
                 <li><b>Reading Assessment:</b> Manideep (<code>m7112026-b84e-4e89-a29d-manideepvoice01</code>)</li>
-                <li>When the Voicebox server (<code>127.0.0.1:17493</code>) is offline, you can optionally tick <b>Enable Explicit Browser Speech Assist</b> on any audio card.</li>
+                <li>All four preserved Voicebox teacher voices run continuously on the server (<code>/api/akshara-voice</code>) with automatic background music ducking during narration and microphone recording.</li>
               </ul>
             </div>
             """,
@@ -2189,9 +2432,11 @@ def _activate_topic_for_reading(topic_obj: Dict[str, Any], navigate_to_reader: b
         "source": topic_obj.get("source", "AksharaMitra 1,400-Topic Library"),
         "topic_svg": ds.get_topic_illustration_svg(topic_obj["title"], topic_obj.get("concept", ""), size=74),
     }
+    st.session_state["active_topic_id"] = topic_obj.get("topic_id")
+    st.session_state["assessment_submitted"] = False
     if navigate_to_reader:
         st.session_state["active_screen"] = "reading_assessment"
-        st.rerun()
+    st.rerun()
 
 
 def render_100_topic_reading_studio(
@@ -2350,21 +2595,24 @@ def render_100_topic_reading_studio(
         concept=sel_concept,
         difficulty=sel_diff,
     )
-    st.caption(f"Showing **{len(topics)}** topics for **{sel_cls}** ({sel_lang}) — Click any topic to open its passage in the main reader.")
-
-    # Display topics in clean 2-column reference cards (paginated or full 100 list via quick range selector)
-    page_opts = ["All (1–100)", "1–25", "26–50", "51–75", "76–100"]
-    page_pick = st.radio("Topic Range:", page_opts, horizontal=True, key=f"{key_prefix}_range") if len(topics) > 25 else "All (1–100)"
-    if page_pick == "1–25":
-        shown = topics[:25]
-    elif page_pick == "26–50":
-        shown = topics[25:50]
-    elif page_pick == "51–75":
-        shown = topics[50:75]
-    elif page_pick == "76–100":
-        shown = topics[75:100]
-    else:
-        shown = topics
+    per_page = 10
+    total_pages = max(1, (len(topics) + per_page - 1) // per_page)
+    pg_key = f"{key_prefix}_pg_num"
+    if pg_key not in st.session_state or st.session_state[pg_key] > total_pages:
+        st.session_state[pg_key] = 1
+    p_c1, p_c2, p_c3 = st.columns([1.2, 2.2, 1.2])
+    with p_c1:
+        if st.button("◀ Prev Page", key=f"{key_prefix}_prev_pg", disabled=(st.session_state[pg_key] <= 1), use_container_width=True):
+            st.session_state[pg_key] -= 1
+            st.rerun()
+    with p_c2:
+        st.markdown(f"<div style='text-align:center;font-weight:800;color:#1e3a8a;padding-top:6px;'>Showing {len(topics)} topics • Page {st.session_state[pg_key]} of {total_pages}</div>", unsafe_allow_html=True)
+    with p_c3:
+        if st.button("Next Page ▶", key=f"{key_prefix}_next_pg", disabled=(st.session_state[pg_key] >= total_pages), use_container_width=True):
+            st.session_state[pg_key] += 1
+            st.rerun()
+    start_i = (st.session_state[pg_key] - 1) * per_page
+    shown = topics[start_i : start_i + per_page]
 
     for row_i in range(0, len(shown), 2):
         t_cols = st.columns(2, gap="medium")
@@ -2397,3 +2645,352 @@ def render_100_topic_reading_studio(
                 )
                 if st.button(f"▶ Read #{t['topic_num']}", key=f"{key_prefix}_open_{t['topic_id']}", use_container_width=True):
                     _activate_topic_for_reading(t, navigate_to_reader=navigate_on_select)
+
+
+
+# ============================================================================
+# DEDICATED CLASS DASHBOARD, 1,120-TOPIC BROWSER & SPELLING STUDIO
+# ============================================================================
+
+def render_class_dashboard_page(student: Dict[str, Any]) -> None:
+    """Clean, uncluttered class-specific dashboard showing ONLY relevant modules for the chosen class."""
+    import akshara_class_content as cc
+    import akshara_topic_catalog as catalog
+
+    cls = str(st.session_state.get("selected_grade") or student.get("grade") or "Class 4")
+    if cls not in cc.ALL_CLASSES:
+        cls = "Class 4"
+    prof = cc.get_class_profile(cls)
+    ds.inject_age_adaptive_theme(cls)
+
+    cur_lang = st.session_state.get("selected_language", "Telugu")
+    safe_name = _html.escape(student.get("name") or "Learner")
+
+    # Clean hero banner for the selected class
+    grad = "linear-gradient(135deg,#0284c7 0%,#6366f1 100%)" if prof["is_young"] else "linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%)"
+    st.markdown(
+        f"""
+        <div style="background:{grad}; color:#ffffff; border-radius:20px; padding:20px 26px; margin-bottom:16px; box-shadow:0 10px 24px rgba(15,23,42,0.12);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <span style="background:rgba(255,255,255,0.20); padding:4px 12px; border-radius:999px; font-size:0.78rem; font-weight:800;">
+                🎓 {_html.escape(cls.upper())} DASHBOARD • {_html.escape(prof['age'])}
+              </span>
+              <h2 style="margin:8px 0 4px 0; color:#ffffff; font-family:'Fredoka','Plus Jakarta Sans',sans-serif;">
+                Hello {safe_name}! Ready for { _html.escape(cls) } ({_html.escape(cur_lang)})
+              </h2>
+              <p style="margin:0; font-size:0.92rem; color:#e0f2fe;">
+                Focus: {_html.escape(prof['focus'])}
+              </p>
+            </div>
+            <div style="background:rgba(255,255,255,0.16); border-radius:14px; padding:10px 16px; text-align:center;">
+              <div style="font-size:1.35rem; font-weight:800;">80+ Topics</div>
+              <div style="font-size:0.74rem; color:#fef08a;">Target {prof['wpm_te'] if cur_lang=='Telugu' else prof['wpm_en']} WPM</div>
+            </div>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    bar_c1, bar_c2, bar_c3 = st.columns([1.2, 1.3, 1.5])
+    with bar_c1:
+        if st.button("🔄 Switch Class", key="cd_switch_cls_btn", use_container_width=True):
+            st.session_state["active_screen"] = "student_dashboard"
+            st.rerun()
+    with bar_c2:
+        new_lang = st.radio("Language:", ["Telugu", "English"], index=(0 if cur_lang == "Telugu" else 1), horizontal=True, key="cd_lang_radio")
+        if new_lang != cur_lang:
+            st.session_state["selected_language"] = new_lang
+            st.session_state["selected_lang"] = new_lang
+            topics_cls = catalog.get_topics_for_class(cls, new_lang)
+            if topics_cls:
+                _activate_topic_for_reading(topics_cls[0], navigate_to_reader=False)
+            st.rerun()
+    with bar_c3:
+        if st.button("🚀 Quick Start: Read Passage Now", key="cd_quick_read_btn", type="primary", use_container_width=True):
+            topics_cls = catalog.get_topics_for_class(cls, st.session_state.get("selected_language", "Telugu"))
+            if topics_cls:
+                _activate_topic_for_reading(topics_cls[0], navigate_to_reader=True)
+            else:
+                st.session_state["active_screen"] = "reading_assessment"
+                st.rerun()
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    mods = prof["dashboard_modules"]
+    for r_i in range(0, len(mods), 3):
+        cols = st.columns(3, gap="medium")
+        for c_j in range(3):
+            if r_i + c_j >= len(mods):
+                continue
+            m = mods[r_i + c_j]
+            with cols[c_j]:
+                st.markdown(
+                    f"""
+                    <div style="background:#ffffff; border-top:5px solid {m['color']}; border-radius:16px; padding:18px 16px; margin-bottom:8px; box-shadow:0 6px 18px rgba(15,23,42,0.06); min-height:140px;">
+                      <div style="font-size:2rem; line-height:1.1;">{m['icon']}</div>
+                      <div style="font-weight:800; font-size:1.06rem; color:#0f172a; margin-top:8px;">{_html.escape(m['title'])}</div>
+                      <div style="font-size:0.84rem; color:#475569; margin-top:4px; line-height:1.45;">{_html.escape(m['desc'])}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                if st.button(f"Open {m['icon']}", key=f"cd_mod_{cls}_{r_i}_{c_j}", use_container_width=True, type="primary" if m["screen"] == "reading_topics" else "secondary"):
+                    st.session_state["active_screen"] = m["screen"]
+                    st.rerun()
+
+
+def render_reading_topics_page(student: Dict[str, Any]) -> None:
+    """Dedicated, clean, paginated browser across 1,120+ distinct Telugu & English reading topics."""
+    import akshara_topic_catalog as catalog
+
+    cls = str(st.session_state.get("selected_grade") or student.get("grade") or "Class 4")
+    if cls not in catalog.ALL_CLASSES:
+        cls = "Class 4"
+    cur_lang = st.session_state.get("selected_language", "Telugu")
+
+    top_l, top_r = st.columns([1.1, 3])
+    with top_l:
+        if st.button("← Class Dashboard", key="rt_back_cd", use_container_width=True):
+            st.session_state["active_screen"] = "class_dashboard"
+            st.rerun()
+    with top_r:
+        st.caption(f"Active Class: **{cls}** • Click **▶ Read Passage** on any topic to open it with instant Manideep narration.")
+
+    ds.render_module_hero(
+        f"📚 Reading Topics Library — {cls} (1,120+ Topics)",
+        "Browse this class's 80 unique passages or explore all 1,120 topics across Classes Pre-Primary to 10.",
+        badge_text="READ-ALOUD TOPIC BANK • TELUGU & ENGLISH",
+        icon="📖",
+    )
+
+    f1, f2, f3, f4 = st.columns([1.2, 1.0, 1.2, 1.0])
+    with f1:
+        scope = st.radio("Topic Scope:", [f"{cls} Only (80)", "All Classes (1,120)"], horizontal=True, key="rt_scope")
+    with f2:
+        sel_lang = st.selectbox("Language:", ["Telugu", "English"], index=(0 if cur_lang == "Telugu" else 1), key="rt_lang")
+        st.session_state["selected_language"] = sel_lang
+        st.session_state["selected_lang"] = sel_lang
+    with f3:
+        sel_concept = st.selectbox("Concept:", catalog.READING_CONCEPTS, key="rt_concept")
+    with f4:
+        sel_diff = st.selectbox("Difficulty:", ["All", "Easy", "Medium", "Hard"], key="rt_diff")
+
+    s_c1, s_c2 = st.columns([3, 1])
+    with s_c1:
+        search_q = st.text_input("🔍 Search topics or generate custom passage:", placeholder="e.g., Solar System, Water Cycle, Vemana, Sparrow...", key="rt_search_q")
+    with s_c2:
+        st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+        gen_ai = st.button("✨ Generate Custom", key="rt_gen_ai", use_container_width=True)
+
+    if gen_ai and search_q.strip():
+        with st.spinner(f"Creating {cls} {sel_lang} passage for '{search_q.strip()}'..."):
+            st.session_state["rt_ai_res"] = catalog.smart_search_topics_or_llm(search_q.strip(), cls, sel_lang, force_llm=True)
+
+    ai_res = st.session_state.get("rt_ai_res") or {}
+    if ai_res.get("llm_passage"):
+        lp = ai_res["llm_passage"]
+        st.info(f"✨ **{lp['title']}** ({lp['source']})\n\n{lp['reference_text']}")
+        if st.button("▶ Open Custom Passage in Reader", key="rt_open_ai_btn", type="primary"):
+            _activate_topic_for_reading(lp, navigate_to_reader=True)
+
+    if scope.startswith("All Classes"):
+        topics = catalog.get_all_topics(language=sel_lang, concept=sel_concept, difficulty=sel_diff)
+    else:
+        topics = catalog.get_topics_for_class(cls, language=sel_lang, concept=sel_concept, difficulty=sel_diff)
+
+    if search_q.strip():
+        ql = search_q.strip().lower()
+        topics = [t for t in topics if ql in f"{t['title']} {t['subtitle']} {t['concept']} {t['reference_text']}".lower()]
+
+    if not topics:
+        st.info("No topics matched this filter — try clearing the search box or switching Difficulty to 'All'.")
+        return
+
+    per_page = 10
+    total_pages = max(1, (len(topics) + per_page - 1) // per_page)
+    pg_key = "rt_page_num"
+    if pg_key not in st.session_state or st.session_state[pg_key] > total_pages:
+        st.session_state[pg_key] = 1
+
+    nav1, nav2, nav3 = st.columns([1, 2.2, 1])
+    with nav1:
+        if st.button("◀ Prev 10", key="rt_prev_p", disabled=(st.session_state[pg_key] <= 1), use_container_width=True):
+            st.session_state[pg_key] -= 1
+            st.rerun()
+    with nav2:
+        st.markdown(f"<div style='text-align:center;font-weight:800;color:#1e3a8a;padding-top:6px;'>Showing {len(topics)} topics • Page {st.session_state[pg_key]} of {total_pages}</div>", unsafe_allow_html=True)
+    with nav3:
+        if st.button("Next 10 ▶", key="rt_next_p", disabled=(st.session_state[pg_key] >= total_pages), use_container_width=True):
+            st.session_state[pg_key] += 1
+            st.rerun()
+
+    start = (st.session_state[pg_key] - 1) * per_page
+    shown = topics[start : start + per_page]
+    young = catalog.is_young_learner_class(cls)
+
+    for row_i in range(0, len(shown), 2):
+        cols = st.columns(2, gap="medium")
+        for col_j in range(2):
+            if row_i + col_j >= len(shown):
+                continue
+            t = shown[row_i + col_j]
+            pal = ds.get_concept_card_palette(t["concept"], young=young)
+            preview = _html.escape(t["reference_text"][:105] + ("..." if len(t["reference_text"]) > 105 else ""))
+            with cols[col_j]:
+                st.markdown(
+                    f"""
+                    <div style="background:{pal['bg']}; border:1.8px solid {pal['border']}; border-radius:16px; padding:14px 16px; margin-bottom:6px;">
+                      <span style="display:inline-block; background:{pal['pill_bg']}; color:{pal['pill_fg']}; padding:2px 10px; border-radius:999px; font-size:0.74rem; font-weight:800;">
+                        {t['icon']} #{t['topic_num']} • {_html.escape(t['class_level'])} • {_html.escape(t['difficulty_level'])}
+                      </span>
+                      <div style="font-weight:800; font-size:1.02rem; color:#0f172a; margin-top:6px;">{_html.escape(t['title'])}</div>
+                      <div style="font-size:0.82rem; color:#475569; margin-top:4px; line-height:1.45;">{preview}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                if st.button(f"▶ Read Passage", key=f"rt_read_{t['topic_id']}", type="primary", use_container_width=True):
+                    _activate_topic_for_reading(t, navigate_to_reader=True)
+
+
+def render_spelling_practice_page(student: Dict[str, Any]) -> None:
+    """Dedicated, clean Spelling Practice Studio tailored to the selected class and language."""
+    import akshara_class_content as cc
+    import aksharamitra_engine as eng
+
+    cls = str(st.session_state.get("selected_grade") or student.get("grade") or "Class 4")
+    if cls not in cc.ALL_CLASSES:
+        cls = "Class 4"
+
+    top_l, top_r = st.columns([1.2, 3])
+    with top_l:
+        if st.button("← Class Dashboard", key="sp_back_cd", use_container_width=True):
+            st.session_state["active_screen"] = "class_dashboard"
+            st.rerun()
+    with top_r:
+        st.caption(f"Spelling Practice for **{cls}** • Listen to Manideep pronounce the word, then spell it!")
+
+    ds.render_module_hero(
+        f"✏️ {cls} Spelling Practice Studio",
+        "Listen carefully to each class word, view meaning or syllable clues if needed, and test your spelling.",
+        badge_text=f"{cls.upper()} • BILINGUAL SPELLING",
+        icon="✏️",
+    )
+
+    c1, c2 = st.columns([1.2, 2.2])
+    with c1:
+        cur_lang = st.session_state.get("selected_language", "English")
+        sp_lang = st.radio("Spelling Language:", ["English", "Telugu"], index=(1 if cur_lang == "Telugu" else 0), horizontal=True, key="sp_lang_sel")
+    words = cc.get_spelling_words_for_class(cls, sp_lang)
+    idx_key = f"sp_word_idx_{cls}_{sp_lang}"
+    if idx_key not in st.session_state:
+        st.session_state[idx_key] = 0
+    w_idx = int(st.session_state[idx_key]) % len(words)
+    with c2:
+        n1, n2, n3 = st.columns([1, 1.6, 1])
+        with n1:
+            if st.button("◀ Prev Word", key="sp_prev_w", use_container_width=True):
+                st.session_state[idx_key] = (w_idx - 1) % len(words)
+                st.session_state.pop("sp_last_eval", None)
+                st.rerun()
+        with n2:
+            st.markdown(f"<div style='text-align:center;font-weight:800;color:#1e3a8a;padding-top:6px;'>Word {w_idx + 1} of {len(words)}</div>", unsafe_allow_html=True)
+        with n3:
+            if st.button("Next Word ▶", key="sp_next_w", use_container_width=True):
+                st.session_state[idx_key] = (w_idx + 1) % len(words)
+                st.session_state.pop("sp_last_eval", None)
+                st.rerun()
+
+    item = words[w_idx]
+    target_w = item["word"]
+    vb_lang = "te" if sp_lang == "Telugu" else "en"
+    vb_js = voice_cfg.get_voicebox_client_js_snippet()
+
+    # Instant-prefetch Voicebox Spelling Player (Manideep)
+    sp_html = f"""
+    <div style="font-family:'Plus Jakarta Sans','Noto Sans Telugu',sans-serif; background:#f0f9ff; border:2px solid #7dd3fc; border-radius:16px; padding:16px 20px; margin:6px 0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div style="font-size:0.84rem; color:#0369a1; font-weight:800;">MEANING CLUE</div>
+          <div style="font-size:1.15rem; font-weight:800; color:#0f172a; margin-top:2px;">{_html.escape(item['meaning'])}</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="sp_hear_btn" style="background:#1e40af; color:#fff; border:none; border-radius:999px; padding:9px 18px; font-weight:800; cursor:pointer;">🔊 Hear Word (Manideep)</button>
+          <button id="sp_slow_btn" style="background:#0d9488; color:#fff; border:none; border-radius:999px; padding:9px 15px; font-weight:800; cursor:pointer;">🐢 Slow</button>
+        </div>
+      </div>
+      <div id="sp_vb_status" style="font-size:0.82rem; color:#0369a1; font-weight:700; margin-top:8px;">⚡ Preparing instant Voicebox word audio...</div>
+    </div>
+    <script>
+      (function() {{
+        {vb_js}
+        const wordTxt = {json.dumps(target_w, ensure_ascii=False)};
+        const lang = {json.dumps(vb_lang)};
+        const stEl = document.getElementById("sp_vb_status");
+        prefetchVoiceboxSentences("reading_assessment", [wordTxt], lang, "normal").then(() => {{
+          if (stEl.innerText.indexOf("Preparing") !== -1) {{
+            stEl.innerText = "⚡ Instant word ready — Click Hear Word!";
+          }}
+        }});
+        async function playSp(rateMode) {{
+          stopAksharaAudio();
+          stEl.style.color = "#0369a1";
+          stEl.innerText = "⏳ Manideep speaking word...";
+          try {{
+            const it = await fetchVoiceboxWavUrl("reading_assessment", wordTxt, lang, rateMode);
+            const aud = new Audio(it.url);
+            _vbActiveAudio = aud;
+            aud.onplay = () => {{ _notifyBus("speech_start"); stEl.style.color = "#047857"; stEl.innerText = "🔊 Listening... type the spelling below!"; }};
+            aud.onended = () => {{ _notifyBus("speech_end"); stEl.style.color = "#0369a1"; stEl.innerText = "✅ Tap Hear Word anytime to listen again."; }};
+            aud.onerror = () => {{ _notifyBus("speech_end"); stEl.style.color = "#b91c1c"; stEl.innerText = "⚠️ Playback failed."; }};
+            await aud.play();
+          }} catch (e) {{
+            _notifyBus("speech_end");
+            stEl.style.color = "#b91c1c";
+            stEl.innerText = "⚠️ Voicebox error: " + (e && e.message ? e.message : e);
+          }}
+        }}
+        document.getElementById("sp_hear_btn").addEventListener("click", () => playSp("normal"));
+        document.getElementById("sp_slow_btn").addEventListener("click", () => playSp("slow"));
+      }})();
+    </script>
+    """
+    components.html(sp_html, height=118)
+
+    h1, h2 = st.columns(2)
+    with h1:
+        if st.checkbox("💡 Show Syllable / Letter Hint", value=False, key=f"sp_hint_{cls}_{sp_lang}_{w_idx}"):
+            st.info(f"**Hint:** `{item['hint']}` • Length: `{len(target_w)}` characters")
+    with h2:
+        if st.checkbox("👀 Peek Correct Spelling", value=False, key=f"sp_peek_{cls}_{sp_lang}_{w_idx}"):
+            st.caption(f"Spelling: **{target_w}**")
+
+    typed = st.text_input("✏️ Type the spelling here:", value="", key=f"sp_in_{cls}_{sp_lang}_{w_idx}")
+    if st.button("✅ Check Spelling", key="sp_check_btn", type="primary"):
+        if not typed.strip():
+            st.warning("Type the spelling first, then click Check Spelling.")
+        else:
+            ev = eng.evaluate_spelling_and_decoding(target_w, typed.strip(), sp_lang)
+            if ev["is_correct"]:
+                res = learn_engine.record_learning_activity(
+                    student_id=student["student_id"],
+                    module_name="Phonics",
+                    activity_type=f"{cls} Spelling ({sp_lang})",
+                    language=sp_lang,
+                    difficulty="Adaptive",
+                    score_pct=100.0,
+                    student_name=student["name"],
+                    grade=cls,
+                    user_email=student.get("email", ""),
+                )
+                _celebrate_reward(res, f"Correct Spelling: {target_w}")
+            else:
+                miss = ", ".join(ev.get("missing_letters") or [])
+                extra = ", ".join(ev.get("extra_letters") or [])
+                msg = f"Expected **{target_w}**, you typed **{typed.strip()}** (Similarity: {ev['similarity_pct']}%)."
+                if miss:
+                    msg += f" Missing: `{miss}`."
+                if extra:
+                    msg += f" Extra: `{extra}`."
+                st.warning(msg)

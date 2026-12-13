@@ -706,6 +706,8 @@ def _bg_cache_voicebox_turn(text: str, profile_id: str) -> None:
 def synthesize_interviewer_turn_audio_detailed(
     text: str,
     voice_profile_id: Optional[str] = None,
+    language: str = "auto",
+    rate: str = "normal",
 ) -> Dict[str, Any]:
     """
     Interviewer speech synthesis locked strictly to the selected voice profile, returning
@@ -741,26 +743,30 @@ def synthesize_interviewer_turn_audio_detailed(
             "audio_size_bytes": 0,
         }
 
-    # 1. Fast path: check Voicebox disk cache and voicebox.db
-    cached_wav = client.get_cached_bytes(text=text, profile=resolved_id, engine="chatterbox")
+    # 1. Fast path: check isolated Voicebox disk cache
+    cached_wav = client.get_cached_bytes(
+        text=text, profile=resolved_id, engine="chatterbox", language=language, rate=rate
+    )
     if cached_wav and len(cached_wav) > 1000:
         return {
             "audio_bytes": cached_wav,
             "voice_id": resolved_id,
             "voice_name": prof_name,
             "duration_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-            "source": "voicebox_cache_or_db",
+            "source": "voicebox_cache",
             "audio_size_bytes": len(cached_wav),
         }
 
-    # 2. Live Voicebox generation using the profile's Chatterbox conditionals
+    # 2. Live Voicebox generation using the isolated HTTP API
     if not client.is_running():
         raise VoiceboxUnavailableError(
             f"Voicebox profile '{prof_name}' ({resolved_id}) is unavailable. "
-            f"Please ensure Voicebox and its profile conditionals are present."
+            f"Please ensure the shared Voicebox service is online."
         )
 
-    wav_bytes, gen_meta = client.generate_with_metadata(text=text, profile=resolved_id, engine="chatterbox")
+    wav_bytes, gen_meta = client.generate_with_metadata(
+        text=text, profile=resolved_id, engine="chatterbox", language=language, rate=rate
+    )
     actual_pid = (gen_meta or {}).get("profile_id") or resolved_id
     if actual_pid != resolved_id or (gen_meta or {}).get("engine") == "kokoro":
         raise VoiceboxUnavailableError(

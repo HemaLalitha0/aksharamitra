@@ -231,7 +231,11 @@
     return btoa(bin);
   }
 
+  const _micAudioBus = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("akshara_audio_bus") : null;
+  function _emitMicBus(t) { try { if (_micAudioBus) _micAudioBus.postMessage({ type: t }); } catch (e) {} }
+
   function stopTracksAndAudio() {
+    _emitMicBus("mic_end");
     if (timerId) { clearInterval(timerId); timerId = null; }
     if (recognition) {
       try { recognition.onend = null; recognition.stop(); } catch (e) {}
@@ -329,6 +333,7 @@
       zeroGain.connect(audioCtx.destination);
 
       recording = true;
+      _emitMicBus("mic_start");
       startMs = Date.now();
       timerEl.textContent = "00:00";
       btnStart.style.display = "none";
