@@ -589,9 +589,19 @@ def render_music_rhymes_studio(student: Dict[str, Any]) -> None:
     if m_lang != "All":
         songs = [s for s in songs if s["language"] == m_lang]
 
+    m_search = st.text_input("🔍 Search rhymes & poems:", placeholder="Search by title or line...", key="music_search_q")
+    if m_search.strip():
+        m_ql = m_search.strip().lower()
+        songs = [
+            s for s in songs
+            if m_ql in f"{s['title']} {s.get('category', '')} {s.get('learning_objective', '')} {' '.join(l.get('line', '') for l in s.get('lyrics', []))}".lower()
+        ]
+
     if not songs:
-        st.info(f"No songs in '{m_view}' yet — switch back to '{cls_lvl} Rhymes' to explore this class's songs.")
+        st.info(f"No songs matched '{m_search.strip()}' in '{m_view}' — clear search or switch back to '{cls_lvl} Rhymes'.")
         return
+
+    st.caption(f"Showing **{len(songs)}** rhymes & poems for **{cls_lvl}** ({m_lang}).")
 
     # Song Selector + Previous/Next Navigation + Separate Favourite Toggle
     song_ids = [s["id"] for s in songs]
@@ -1592,33 +1602,66 @@ def render_picture_book_reader(student: Dict[str, Any]) -> None:
     render_voice_badge("stories")
     voice_cfg.render_akshara_audio_bus_and_music_widget("stories", theme="stories", label="🎵 Soft Story Background Music")
 
-    f1, f2 = st.columns(2)
+    all_cls_books = class_content.get_stories_for_class(active_cls, "All")
+    cat_opts = ["All"] + sorted({str(b.get("category") or "Stories") for b in all_cls_books})
+    f1, f2, f3 = st.columns([1.1, 1.0, 1.3])
     with f1:
         s_lang = st.radio("Story Language:", ["All", "Telugu", "English"], horizontal=True, key="pb_lang_f")
     with f2:
-        s_cat = st.selectbox("Category:", ["All", "Moral Stories", "Panchatantra", "Folk Tales"], key="pb_cat_f")
+        s_cat = st.selectbox("Category:", cat_opts, key="pb_cat_f")
+    with f3:
+        s_search = st.text_input("🔍 Search stories:", placeholder="Search story title, hero, or moral...", key="pb_search_q")
 
-    books = class_content.get_stories_for_class(active_cls, "All")
+    books = list(all_cls_books)
     if s_lang != "All":
         books = [b for b in books if b["language"] == s_lang]
     if s_cat != "All":
         books = [b for b in books if b["category"] == s_cat]
+    if s_search.strip():
+        s_ql = s_search.strip().lower()
+        books = [
+            b for b in books
+            if s_ql in f"{b.get('title', '')} {b.get('category', '')} {b.get('moral', '')}".lower()
+        ]
     if not books:
-        st.info(f"No {active_cls} stories match this filter — select 'All' category to see all 4 class stories.")
+        st.info(f"No {active_cls} stories match this filter — select 'All' category or clear search to explore all class stories.")
         return
 
     if st.session_state.get("active_pb_cls") != active_cls or st.session_state.get("active_pb_id") not in [b["id"] for b in books]:
         st.session_state["active_pb_cls"] = active_cls
         st.session_state["active_pb_id"] = books[0]["id"]
 
+    per_page = 4
+    total_pgs = max(1, (len(books) + per_page - 1) // per_page)
+    pb_pg_key = "pb_page_num"
+    if pb_pg_key not in st.session_state or st.session_state[pb_pg_key] > total_pgs or st.session_state[pb_pg_key] < 1:
+        st.session_state[pb_pg_key] = 1
+    pg_now = int(st.session_state[pb_pg_key])
+
+    pnav1, pnav2, pnav3 = st.columns([1, 2.2, 1])
+    with pnav1:
+        if st.button("◀ Prev 4", key="pb_prev_4", disabled=(pg_now <= 1), use_container_width=True):
+            st.session_state[pb_pg_key] = pg_now - 1
+            st.rerun()
+    with pnav2:
+        st.markdown(
+            f"<div style='text-align:center;font-weight:800;color:#1e3a8a;padding-top:6px;'>Showing {len(books)} stories • Page {pg_now} of {total_pgs}</div>",
+            unsafe_allow_html=True,
+        )
+    with pnav3:
+        if st.button("Next 4 ▶", key="pb_next_4", disabled=(pg_now >= total_pgs), use_container_width=True):
+            st.session_state[pb_pg_key] = pg_now + 1
+            st.rerun()
+
+    shown_books = books[(pg_now - 1) * per_page : pg_now * per_page]
     card_palettes = [
         ("#fef3c7", "#fbbf24"),
         ("#e0f2fe", "#38bdf8"),
         ("#fce7f3", "#f472b6"),
         ("#dcfce7", "#4ade80"),
     ]
-    cols = st.columns(len(books), gap="medium")
-    for i, bk in enumerate(books):
+    cols = st.columns(min(4, len(shown_books)), gap="medium")
+    for i, bk in enumerate(shown_books):
         prog = learn_engine.get_story_progress(student["student_id"], bk["id"])
         c_bg, c_bd = card_palettes[i % len(card_palettes)]
         cover_uri = _story_image_uri(bk["id"])
@@ -2684,8 +2727,9 @@ def render_class_dashboard_page(student: Dict[str, Any]) -> None:
               </p>
             </div>
             <div style="background:rgba(255,255,255,0.16); border-radius:14px; padding:10px 16px; text-align:center;">
-              <div style="font-size:1.35rem; font-weight:800;">80+ Topics</div>
-              <div style="font-size:0.74rem; color:#fef08a;">Target {prof['wpm_te'] if cur_lang=='Telugu' else prof['wpm_en']} WPM</div>
+              <div style="font-size:1.35rem; font-weight:800;">500 Items</div>
+              <div style="font-size:0.72rem; color:#fef08a;">200 Passages • 100 Stories • 100 Poems • 100 Spelling</div>
+              <div style="font-size:0.72rem; color:#e0f2fe;">Target {prof['wpm_te'] if cur_lang=='Telugu' else prof['wpm_en']} WPM</div>
             </div>
           </div>
         </div>
@@ -2741,7 +2785,7 @@ def render_class_dashboard_page(student: Dict[str, Any]) -> None:
 
 
 def render_reading_topics_page(student: Dict[str, Any]) -> None:
-    """Dedicated, clean, paginated browser across 1,120+ distinct Telugu & English reading topics."""
+    """Dedicated, clean, paginated browser across 2,800 distinct Telugu & English reading topics."""
     import akshara_topic_catalog as catalog
 
     cls = str(st.session_state.get("selected_grade") or student.get("grade") or "Class 4")
@@ -2758,15 +2802,15 @@ def render_reading_topics_page(student: Dict[str, Any]) -> None:
         st.caption(f"Active Class: **{cls}** • Click **▶ Read Passage** on any topic to open it with instant Manideep narration.")
 
     ds.render_module_hero(
-        f"📚 Reading Topics Library — {cls} (1,120+ Topics)",
-        "Browse this class's 80 unique passages or explore all 1,120 topics across Classes Pre-Primary to 10.",
+        f"📚 Reading Topics Library — {cls} (2,800 Topics)",
+        "Browse this class's 200 unique passages (100 Telugu + 100 English) or explore all 2,800 topics across Pre-Primary to Class 10.",
         badge_text="READ-ALOUD TOPIC BANK • TELUGU & ENGLISH",
         icon="📖",
     )
 
     f1, f2, f3, f4 = st.columns([1.2, 1.0, 1.2, 1.0])
     with f1:
-        scope = st.radio("Topic Scope:", [f"{cls} Only (80)", "All Classes (1,120)"], horizontal=True, key="rt_scope")
+        scope = st.radio("Topic Scope:", [f"{cls} Only (100)", "All Classes (1,400)"], horizontal=True, key="rt_scope")
     with f2:
         sel_lang = st.selectbox("Language:", ["Telugu", "English"], index=(0 if cur_lang == "Telugu" else 1), key="rt_lang")
         st.session_state["selected_language"] = sel_lang
@@ -2878,7 +2922,7 @@ def render_spelling_practice_page(student: Dict[str, Any]) -> None:
         icon="✏️",
     )
 
-    c1, c2 = st.columns([1.2, 2.2])
+    c1, c2, c3 = st.columns([1.1, 1.9, 1.0])
     with c1:
         cur_lang = st.session_state.get("selected_language", "English")
         sp_lang = st.radio("Spelling Language:", ["English", "Telugu"], index=(1 if cur_lang == "Telugu" else 0), horizontal=True, key="sp_lang_sel")
@@ -2888,7 +2932,7 @@ def render_spelling_practice_page(student: Dict[str, Any]) -> None:
         st.session_state[idx_key] = 0
     w_idx = int(st.session_state[idx_key]) % len(words)
     with c2:
-        n1, n2, n3 = st.columns([1, 1.6, 1])
+        n1, n2, n3 = st.columns([1, 1.4, 1])
         with n1:
             if st.button("◀ Prev Word", key="sp_prev_w", use_container_width=True):
                 st.session_state[idx_key] = (w_idx - 1) % len(words)
@@ -2901,6 +2945,19 @@ def render_spelling_practice_page(student: Dict[str, Any]) -> None:
                 st.session_state[idx_key] = (w_idx + 1) % len(words)
                 st.session_state.pop("sp_last_eval", None)
                 st.rerun()
+    with c3:
+        jump_key = f"sp_jump_{cls}_{sp_lang}"
+        st.session_state[jump_key] = w_idx
+        def _on_sp_jump(_ik: str = idx_key, _jk: str = jump_key) -> None:
+            st.session_state[_ik] = int(st.session_state[_jk])
+            st.session_state.pop("sp_last_eval", None)
+        st.selectbox(
+            "Jump to Word:",
+            list(range(len(words))),
+            format_func=lambda idx: f"Word #{idx + 1}",
+            key=jump_key,
+            on_change=_on_sp_jump,
+        )
 
     item = words[w_idx]
     target_w = item["word"]

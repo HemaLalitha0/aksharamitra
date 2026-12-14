@@ -1,9 +1,9 @@
 """
-AksharaMitra (అక్షరమిత్ర) – 1,120+ Distinct Class-Wise Reading Catalog
+AksharaMitra (అక్షరమిత్ర) – 2,800+ Distinct Class-Wise Reading Catalog
 =========================================================================
 Provides:
-  - 80 unique named topics per class across all 14 classes (Pre-Primary to Class 10)
-    = 1,120 completely distinct topics (0 duplicate titles across classes) in BOTH Telugu and English.
+  - 100 unique English + 100 unique Telugu passages per class across all 14 classes (Pre-Primary to Class 10)
+    = 200 reading passages per class = 2,800 completely distinct bilingual topics (0 duplicate titles).
   - Organized cleanly across the 6 AksharaMitra Reading Concepts:
       * Lessons (పాఠాలు)
       * Poems & Rhymes (గేయాలు)
@@ -12,12 +12,13 @@ Provides:
       * Word Difficulty Levels (పద స్థాయిలు)
       * Science & Nature (విజ్ఞానం & ప్రకృతి)
   - Dual-Mode Search:
-      1. Instant search across all 1,120 built-in topics.
+      1. Instant cached search across all 2,800 built-in topics.
       2. Gemini / Groq LLM fallback via `llm_client.call_llm` for custom topics.
 """
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from functools import lru_cache
+from typing import Any, Dict, List, Optional, Tuple
 
 ALL_CLASSES: List[str] = [
     "Pre-Primary",
@@ -246,6 +247,82 @@ _THEME_BANK: List[Dict[str, Any]] = [
     {"concept": "Science & Nature (విజ్ఞానం & ప్రకృతి)", "en": "Microscopes & Cell World", "te": "సూక్ష్మదర్శిని & కణ ప్రపంచం", "en_act": "glass lenses reveal living cells invisible to bare eyes", "te_act": "కంటికి కనిపించని సూక్ష్మ కణాలను సూక్ష్మదర్శిని స్పష్టంగా చూపుతుంది"},
     {"concept": "Science & Nature (విజ్ఞానం & ప్రకృతి)", "en": "Wetlands & Groundwater Recharge", "te": "చెరువులు & భూగర్భ జల వృద్ధి", "en_act": "preserving village lakes keeps wells full through summer", "te_act": "చెరువులను రక్షించడం వల్ల వేసవిలోనూ బావులలో నీరు ఉంటుంది"},
     {"concept": "Science & Nature (విజ్ఞానం & ప్రకృతి)", "en": "Climate Stewardship Today", "te": "వాతావరణ సంరక్షణ బాధ్యత", "en_act": "planting trees and reducing waste cool our shared planet", "te_act": "మొక్కలు నాటడం ప్లాస్టిక్ తగ్గించడం భూమిని చల్లగా ఉంచుతాయి"},
+
+    # --- Expanded Bilingual Seeds (+63 -> 203 total; coprime with 3 for clean 100-topic class slices) ---
+    # +11 Lessons
+    {"concept": "Lessons (పాఠాలు)", "en": "Morning Newspaper Reading Habit", "te": "ఉదయం వార్తాపత్రిక చదివే అలవాటు", "en_act": "reading news headlines builds general awareness daily", "te_act": "రోజూ వార్తలు చదవడం వల్ల ప్రపంచ విషయాలు తెలుస్తాయి"},
+    {"concept": "Lessons (పాఠాలు)", "en": "Bicycle Riding Safety Rules", "te": "సైకిల్ తొక్కేటప్పుడు భద్రతా నియమాలు", "en_act": "wearing helmets and hand signals keep riders safe", "te_act": "హెల్మెట్ ధరించి ఎడమవైపు నడపడం సైకిల్ ప్రయాణానికి రక్ష"},
+    {"concept": "Lessons (పాఠాలు)", "en": "Listening Attentively in Class", "te": "తరగతి గదిలో శ్రద్ధగా వినడం", "en_act": "careful listening helps students ask thoughtful questions", "te_act": "గురువు చెప్పేది శ్రద్ధగా వింటే పాఠం సులభంగా అర్థమవుతుంది"},
+    {"concept": "Lessons (పాఠాలు)", "en": "Sharing Tiffin With Friends", "te": "స్నేహితులతో భోజనం పంచుకోవడం", "en_act": "sharing healthy snacks builds joyful school bonds", "te_act": "మిత్రులతో కలిసి పంచుకుని తినడం ప్రేమను పెంచుతుంది"},
+    {"concept": "Lessons (పాఠాలు)", "en": "Keeping Study Desk Organized", "te": "చదువుకునే బల్ల శుభ్రంగా ఉంచుకోవడం", "en_act": "neat notebooks help focus without distractions", "te_act": "పుస్తకాలు శుభ్రంగా సర్దుకుంటే చదువుపై ధ్యానం నిలుస్తుంది"},
+    {"concept": "Lessons (పాఠాలు)", "en": "Visiting a Botanical Garden", "te": "వృక్షశాస్త్ర ఉద్యానవన సందర్శన", "en_act": "labeled medicinal plants teach nature conservation", "te_act": "ఔషధ మొక్కలను చూడటం వల్ల ప్రకృతి విలువ తెలుస్తుంది"},
+    {"concept": "Lessons (పాఠాలు)", "en": "Respecting Time With a Timetable", "te": "సమయపాలన & రోజువారీ ప్రణాళిక", "en_act": "balancing homework rest and play lowers stress", "te_act": "ఆటకు చదువుకు విడివిడి సమయం కేటాయించడం మంచి అలవాటు"},
+    {"concept": "Lessons (పాఠాలు)", "en": "Flood Preparedness & Awareness", "te": "వరద జాగ్రత్తలు & విపత్తు అవగాహన", "en_act": "emergency kits and weather alerts protect families", "te_act": "వాతావరణ హెచ్చరికలు పాటించడం వల్ల ఆపద నుండి రక్షణ పొందవచ్చు"},
+    {"concept": "Lessons (పాఠాలు)", "en": "Local Heritage Museum Tour", "te": "స్థానిక చారిత్రక మ్యూజియం యాత్ర", "en_act": "ancient coins and sculptures preserve living history", "te_act": "పురాతన శిల్పాలు నాణేలు మన పూర్వీకుల చరిత్రను చెబుతాయి"},
+    {"concept": "Lessons (పాఠాలు)", "en": "Writing Thank-You Notes", "te": "కృతజ్ఞతా లేఖలు రాసే సంస్కారం", "en_act": "expressing gratitude brightens teachers and parents", "te_act": "సహాయం చేసినవారికి ధన్యవాదాలు చెప్పడం ఉత్తమ లక్షణం"},
+    {"concept": "Lessons (పాఠాలు)", "en": "Speaking Politely in Every Situation", "te": "అందరితో మర్యాదగా మాట్లాడటం", "en_act": "gentle tone solves disagreements calmly anywhere", "te_act": "తియ్యని మర్యాదపూర్వక మాటలు ఎక్కడైనా గౌరవాన్నిస్తాయి"},
+
+    # +11 Poems & Rhymes
+    {"concept": "Poems & Rhymes (గేయాలు)", "en": "Golden Kite Above the Meadow", "te": "పచ్చిక బయలుపై బంగారు గాలిపటం", "en_act": "paper kites glide smoothly across crisp blue breezes", "te_act": "రంగుల గాలిపటం నీలి ఆకాశంలో హాయిగా ఎగురుతుంది"},
+    {"concept": "Poems & Rhymes (గేయాలు)", "en": "Tiny Dewdrops on Spiderwebs", "te": "సాలెగూడుపై చిన్ని మంచు బిందువులు", "en_act": "morning sunlight sparkles through silver dew pearls", "te_act": "ఉదయపు ఎండలో మంచు చుక్కలు ముత్యాల్లా మెరుస్తాయి"},
+    {"concept": "Poems & Rhymes (గేయాలు)", "en": "Village Fair & Clay Toys", "te": "ఊరి జాతర & మట్టి బొమ్మలు", "en_act": "painted drums and whistles fill festive lanes with joy", "te_act": "జాతరలోని బొమ్మలు పిల్లల ముఖాల్లో నవ్వులు పూయిస్తాయి"},
+    {"concept": "Poems & Rhymes (గేయాలు)", "en": "Moonlight on Quiet Pond", "te": "ప్రశాంత కొలనులో వెన్నెల", "en_act": "lotus petals rest calmly beneath silver moonbeams", "te_act": "తెల్లని వెన్నెల నీటి అలలపై అందంగా నాట్యం చేస్తుంది"},
+    {"concept": "Poems & Rhymes (గేయాలు)", "en": "Bells of the Temple Courtyard", "te": "ఆలయ ప్రాంగణంలోని గంటల నాదం", "en_act": "bronze chimes echo peace through dawn breezes", "te_act": "తెల్లవారుజామున గంటల ధ్వని మనసుకు ప్రశాంతతనిస్తుంది"},
+    {"concept": "Poems & Rhymes (గేయాలు)", "en": "Bamboo Grove Singing Rain", "te": "వెదురు తోటలో వాన పాట", "en_act": "slender green stalks sway gently to monsoon beats", "te_act": "పచ్చని వెదురు పొదలు వర్షపు చినుకులతో ఊగుతాయి"},
+    {"concept": "Poems & Rhymes (గేయాలు)", "en": "Little Squirrel on Mango Branch", "te": "మామిడి కొమ్మపై చిన్ని ఉడుత", "en_act": "bushy tail balances lightly between golden fruits", "te_act": "మూడు చారల ఉడుత కొమ్మలపై చురుకుగా పరుగెడుతుంది"},
+    {"concept": "Poems & Rhymes (గేయాలు)", "en": "Cloud Shapes Across Sunset", "te": "సూర్యాస్తమయ మేఘాల చిత్రాలు", "en_act": "pink and gold clouds turn into ships and castles", "te_act": "సాయంత్రపు మబ్బులు ఎర్రని బంగారు వర్ణాలతో మెరుస్తాయి"},
+    {"concept": "Poems & Rhymes (గేయాలు)", "en": "Rhythm of the Potter's Clay", "te": "కుమ్మరి మట్టి గేయ లయ", "en_act": "patient hands shape soft earth into cooling vessels", "te_act": "చక్రం తిరిగేకొద్దీ మట్టి అందమైన రూపం దాల్చుతుంది"},
+    {"concept": "Poems & Rhymes (గేయాలు)", "en": "Steps Through Deccan Hills", "te": "దక్కన్ కొండల బాట గీతం", "en_act": "boulder trails overlook sunlit lakes and palms", "te_act": "పచ్చని కొండల మధ్య సూర్యోదయం ఎంతో రమణీయంగా ఉంటుంది"},
+    {"concept": "Poems & Rhymes (గేయాలు)", "en": "Lantern Boats on Riverbank", "te": "నదీ తీరాన దీపాల పడవలు", "en_act": "glowing lamps float quietly like falling stars", "te_act": "నదిపై వెలిగే దీపాలు నక్షత్రాల్లా కనిపిస్తాయి"},
+
+    # +10 Telugu Padyalu
+    {"concept": "Telugu Padyalu (తెలుగు పద్యాలు)", "en": "Vemana Verse on Peace of Mind", "te": "మనసులోని శాంతి పద్యం", "en_act": "contentment gives deeper joy than hoarded wealth", "te_act": "ఆశలకు అదుపు ఉన్నప్పుడే మనసుకు నిజమైన శాంతి దొరుకుతుంది"},
+    {"concept": "Telugu Padyalu (తెలుగు పద్యాలు)", "en": "Sumathi Verse on Wise Guests", "te": "మంచివారి సాంగత్యం", "en_act": "keeping virtuous company elevates character naturally", "te_act": "సజ్జనుల సహవాసం మన ప్రవర్తనను ఉన్నతంగా తీర్చిదిద్దుతుంది"},
+    {"concept": "Telugu Padyalu (తెలుగు పద్యాలు)", "en": "Bhaskara Verse on Humility", "te": "వినయ వివేక పద్యం", "en_act": "fruit-laden branches bow low while dry twigs stand stiff", "te_act": "పండ్లతో నిండిన చెట్టు కొమ్మలలా విద్యావంతులు వినయంగా వంగుతారు"},
+    {"concept": "Telugu Padyalu (తెలుగు పద్యాలు)", "en": "Dasarathi Verse on Gratitude", "te": "గురు భక్తి పద్యం", "en_act": "remembering teachers' lessons illuminates every path", "te_act": "విద్య నేర్పిన గురువులను గౌరవించడం మన సంప్రదాయం"},
+    {"concept": "Telugu Padyalu (తెలుగు పద్యాలు)", "en": "Kumara Verse on Gentle Help", "te": "పరోపకార పద్యం", "en_act": "trees clouds and rivers live wholly to help others", "te_act": "నదులు మేఘాలు చెట్లు పరోపకారం కోసమే జీవిస్తాయి"},
+    {"concept": "Telugu Padyalu (తెలుగు పద్యాలు)", "en": "Niti Verse on Truth & Trust", "te": "సత్య విశ్వాస పద్యం", "en_act": "keeping promises builds trust stronger than stone walls", "te_act": "ఇచ్చిన మాట నిలబెట్టుకోవడం మనిషికి గొప్ప కీర్తిని తెస్తుంది"},
+    {"concept": "Telugu Padyalu (తెలుగు పద్యాలు)", "en": "Vemana Verse on Steady Learning", "te": "సాధన శక్తి పద్యం", "en_act": "drops of rain slowly fill wide village ponds", "te_act": "చినుకు చినుకు కలిస్తేనే పెద్ద చెరువు నిండుతుంది"},
+    {"concept": "Telugu Padyalu (తెలుగు పద్యాలు)", "en": "Shataka Verse on Clean Habits", "te": "శుచి శుభ్రత పద్యం", "en_act": "pure thoughts and clean living nurture healthy families", "te_act": "శరీర శుభ్రతతో పాటు మనసు నిర్మలంగా ఉంచుకోవాలి"},
+    {"concept": "Telugu Padyalu (తెలుగు పద్యాలు)", "en": "Potana Verse on Compassion", "te": "భూతదయ పద్యం", "en_act": "showing kindness toward birds and beasts reflects wisdom", "te_act": "సమస్త జీవుల పట్ల దయ కలిగి ఉండటమే నిజమైన ధర్మం"},
+    {"concept": "Telugu Padyalu (తెలుగు పద్యాలు)", "en": "Telangana Verse on Courage", "te": "ధైర్య సాహస పద్యం", "en_act": "calm resolve turns obstacles into stepping stones", "te_act": "అడ్డంకులను చూసి భయపడకుండా ముందుకు సాగడమే విజయం"},
+
+    # +10 Moral Stories
+    {"concept": "Moral Stories (నీతి కథలు)", "en": "The Sparrow's Shared Grain", "te": "పిచుక పంచుకున్న ధాన్యం", "en_act": "sharing one handful during winter saved four nests", "te_act": "కష్టంలో ఉన్న తోటి పక్షులకు ఆహారం పంచడం వల్ల అందరూ బతికారు"},
+    {"concept": "Moral Stories (నీతి కథలు)", "en": "The Bridge Built by Ants", "te": "చీమలు కట్టిన వంతెన", "en_act": "tiny ants linked together crossed a wide puddle safely", "te_act": "చిన్న చీమలన్నీ ఐకమత్యంతో కలిసి పెద్ద ప్రవాహాన్ని దాటాయి"},
+    {"concept": "Moral Stories (నీతి కథలు)", "en": "The Boy Who Mended the Fence", "te": "కంచె బాగుచేసిన బాలుడు", "en_act": "fixing one loose plank early kept goats out of gardens", "te_act": "సమయానికి చేసిన చిన్న జాగ్రత్త పెద్ద నష్టాన్ని నివారించింది"},
+    {"concept": "Moral Stories (నీతి కథలు)", "en": "The Grateful Hedgehog", "te": "కృతజ్ఞత గల ముళ్ళపంది", "en_act": "removing a thorn earned a lifelong woodland helper", "te_act": "చేసిన ఉపకారాన్ని ఎప్పటికీ మరచిపోకుండా తిరిగి సహాయం చేసింది"},
+    {"concept": "Moral Stories (నీతి కథలు)", "en": "Two Neighbors & The Well", "te": "ఇద్దరు పొరుగువారు & బావి", "en_act": "cleaning the shared well kept water pure for all", "te_act": "సమాజ వనరులను అందరూ కలిసి కాపాడుకుంటే ఎప్పటికీ లోటు ఉండదు"},
+    {"concept": "Moral Stories (నీతి కథలు)", "en": "The Weaver's Golden Patience", "te": "నేతన్న ఓర్పు విజయం", "en_act": "untangling knotted silk patiently saved fine cloth", "te_act": "చిక్కుపడిన దారాన్ని కోపంతో తెంచకుండా ఓర్పుతో సరిచేశాడు"},
+    {"concept": "Moral Stories (నీతి కథలు)", "en": "The Crane Who Learned to Wait", "te": "వేచి చూసిన కొంగ పాఠం", "en_act": "waiting calmly brought steadier rewards than rushing", "te_act": "తొందరపాటు కంటే నిదానమే ఎల్లప్పుడూ మేలు చేస్తుంది"},
+    {"concept": "Moral Stories (నీతి కథలు)", "en": "Lost Compass in Pine Forest", "te": "అడవిలో దారి చూపిన దిక్సూచి", "en_act": "remembering north stars guided scouts smoothly home", "te_act": "సమయస్ఫూర్తి మరియు ప్రకృతి జ్ఞానం దారి తప్పకుండా కాపాడాయి"},
+    {"concept": "Moral Stories (నీతి కథలు)", "en": "The Baker's Extra Loaf", "te": "రొట్టెల వ్యాపారి అదనపు రొట్టె", "en_act": "giving spare bread warmly inspired village generosity", "te_act": "దానం చేసే మంచి మనసు ఊరందరికీ ఆదర్శంగా నిలిచింది"},
+    {"concept": "Moral Stories (నీతి కథలు)", "en": "The Silent Seed Beneath Snow", "te": "మంచు కింద నిద్రించిన విత్తనం", "en_act": "quiet patience through winter grows tall in spring", "te_act": "సరైన సమయం వచ్చేవరకు ఓర్పుతో శ్రమిస్తే తప్పక ఫలితం ఉంటుంది"},
+
+    # +10 Word Difficulty Levels
+    {"concept": "Word Difficulty Levels (పద స్థాయిలు)", "en": "Blends: bl cl fl gl pl sl", "te": "సంయుక్త ధ్వనుల ప్రారంభ పదాలు", "en_act": "black clap flag glad plan slow blend crisp consonants", "te_act": "క్ల బ్ల ఫ్ల వంటి శబ్దాలను స్పష్టంగా విడివిడిగా పలకాలి"},
+    {"concept": "Word Difficulty Levels (పద స్థాయిలు)", "en": "R-Controlled Vowel Sounds", "te": "ఆర్-నియంత్రిత అచ్చు పదాలు", "en_act": "car bird star fern corn carry smooth r vowels", "te_act": "ఆంగ్ల పదాల్లో ఆర్ అక్షరంతో వచ్చే ధ్వని భేదాలను గుర్తించాలి"},
+    {"concept": "Word Difficulty Levels (పద స్థాయిలు)", "en": "Synonyms & Rich Expressions", "te": "పర్యాయపదాలు & విస్తృత అర్థాలు", "en_act": "glad joyful cheerful happy add variety to writing", "te_act": "ఒకే అర్థాన్ని ఇచ్చే పలు తెలుగు పదాలను నేర్చుకోవడం మంచిది"},
+    {"concept": "Word Difficulty Levels (పద స్థాయిలు)", "en": "Telugu Pollu & Sunna Clarity", "te": "తెలుగు పొల్లు & సున్నా పదాలు", "en_act": "sunna sounds like andam chandam shape clear Telugu", "te_act": "నిండు సున్నా అరసున్నా పదాల్లో శబ్ద సౌందర్యం ఉంటుంది"},
+    {"concept": "Word Difficulty Levels (పద స్థాయిలు)", "en": "Plural & Singular Rules", "te": "ఏకవచనం & బహువచన రూపాలు", "en_act": "child children leaf leaves mouse mice follow patterns", "te_act": "పుస్తకం పుస్తకాలు చెట్టు చెట్లు వంటి రూపాలు గుర్తుంచుకోవాలి"},
+    {"concept": "Word Difficulty Levels (పద స్థాయిలు)", "en": "Punctuation Pause Markers", "te": "విరామ చిహ్నాల పఠన నియమాలు", "en_act": "commas question marks and exclamations guide expression", "te_act": "ప్రశ్నార్థకం ఆశ్చర్యార్థకం వద్ద స్వరాన్ని మార్చి చదవాలి"},
+    {"concept": "Word Difficulty Levels (పద స్థాయిలు)", "en": "Daily Idiomatic Phrases", "te": "రోజువారీ ఆంగ్ల జాతీయాలు", "en_act": "phrases like piece of cake brighten fluent speech", "te_act": "జాతీయాలను సందర్భోచితంగా వాడటం వల్ల భాష అందంగా ఉంటుంది"},
+    {"concept": "Word Difficulty Levels (పద స్థాయిలు)", "en": "Nature Descriptive Adjectives", "te": "ప్రకృతి వర్ణనాత్మక విశేషణాలు", "en_act": "crystal crisp verdant serene elevate descriptive prose", "te_act": "నిర్మలమైన పచ్చని సుందరమైన వంటి పదాలు వర్ణనకు బలం ఇస్తాయి"},
+    {"concept": "Word Difficulty Levels (పద స్థాయిలు)", "en": "Historical & Civic Vocabulary", "te": "చారిత్రక & పౌర పరిభాషా పదాలు", "en_act": "constitution democracy heritage freedom build civic clarity", "te_act": "రాజ్యాంగం ప్రజాస్వామ్యం పౌర హక్కుల పదాలు స్పష్టంగా చదవాలి"},
+    {"concept": "Word Difficulty Levels (పద స్థాయిలు)", "en": "Root Stems & Antonym Pairs", "te": "మూల ధాతువులు & విలోమ పదాలు", "en_act": "visible invisible possible impossible shift smoothly with prefixes", "te_act": "న్యాయం అన్యాయం సత్యం అసత్యం వంటి విలోమ జతలు నేర్చుకోవాలి"},
+
+    # +11 Science & Nature
+    {"concept": "Science & Nature (విజ్ఞానం & ప్రకృతి)", "en": "Cloud Types & Weather Forecasters", "te": "మేఘాల రకాలు & వాతావరణ అంచనా", "en_act": "cumulus cirrus and nimbus clouds signal changing skies", "te_act": "మేఘాల ఆకారాన్ని చూసి వర్షం గాలి మార్పులను అంచనా వేయవచ్చు"},
+    {"concept": "Science & Nature (విజ్ఞానం & ప్రకృతి)", "en": "Tides of Moon & Ocean", "te": "చంద్రుని ఆకర్షణ & సముద్రపు పోటుపాటులు", "en_act": "lunar gravity lifts coastal tides gently twice daily", "te_act": "చంద్రుని గురుత్వాకర్షణ వల్ల సముద్రపు నీరు పైకి కిందకు కదులుతుంది"},
+    {"concept": "Science & Nature (విజ్ఞానం & ప్రకృతి)", "en": "Rocks, Soil & Mineral Crystals", "te": "శిలలు, నేల రకాలు & ఖనిజాలు", "en_act": "granite basalt and red loam tell Earth's long history", "te_act": "ఎర్ర నేల నల్ల రేగడి భూమి వివిధ పంటలకు అనుకూలంగా ఉంటాయి"},
+    {"concept": "Science & Nature (విజ్ఞానం & ప్రకృతి)", "en": "Medicinal Herbs of Kitchen", "te": "వంటింటి ఔషధ మొక్కలు: తులసి & అల్లం", "en_act": "tulsi ginger and turmeric naturally support wellness", "te_act": "తులసి పసుపు అల్లం మనకు ప్రకృతి ప్రసాదించిన సహజ ఔషధాలు"},
+    {"concept": "Science & Nature (విజ్ఞానం & ప్రకృతి)", "en": "Day, Night & Earth's Spin", "te": "భూభ్రమణం & రాత్రింబగళ్ళు", "en_act": "earth rotates smoothly on its axis every twenty-four hours", "te_act": "భూమి తన చుట్టూ తాను తిరగడం వల్లే పగలు రాత్రి ఏర్పడతాయి"},
+    {"concept": "Science & Nature (విజ్ఞానం & ప్రకృతి)", "en": "Seasonal Orbit & Monsoon Winds", "te": "భూపరిభ్రమణం & రుతుపవన గాలులు", "en_act": "tilted orbit gives India bright summers and welcome rains", "te_act": "సూర్యుని చుట్టూ భూమి తిరగడం వల్ల ఋతువులు మారుతాయి"},
+    {"concept": "Science & Nature (విజ్ఞానం & ప్రకృతి)", "en": "Static Electricity & Lightning", "te": "స్థిర విద్యుత్తు & మెరుపుల రహస్యం", "en_act": "cloud friction creates electric charges in storm skies", "te_act": "మేఘాల ఘర్షణ వల్ల ఆకాశంలో మెరుపులు ఉరుములు పుడతాయి"},
+    {"concept": "Science & Nature (విజ్ఞానం & ప్రకృతి)", "en": "Food Chains in Grasslands", "te": "గడ్డి మైదానాల ఆహార గొలుసు", "en_act": "plants herbivores and carnivores keep ecosystems balanced", "te_act": "ప్రకృతిలోని ప్రతి జీవి ఆహార గొలుసు ద్వారా సమతుల్యతను కాపాడుతుంది"},
+    {"concept": "Science & Nature (విజ్ఞానం & ప్రకృతి)", "en": "Volcanoes & Hot Springs", "te": "అగ్నిపర్వతాలు & భూతాప శక్తి", "en_act": "deep underground heat warms water springs gently", "te_act": "భూమి లోపలి వేడి శక్తి సహజ వేడినీటి బుగ్గలను ఏర్పరుస్తుంది"},
+    {"concept": "Science & Nature (విజ్ఞానం & ప్రకృతి)", "en": "Rainwater Harvesting Pits", "te": "ఇంకుడు గుంతలు & వర్షపు నీటి నిల్వ", "en_act": "roof pipes recharge neighborhood wells cleanly every rain", "te_act": "వర్షపు నీటిని ఇంకుడు గుంతల్లోకి పంపితే భూగర్భ జలాలు పెరుగుతాయి"},
+    {"concept": "Science & Nature (విజ్ఞానం & ప్రకృతి)", "en": "Clean Air & Urban Trees", "te": "స్వచ్ఛమైన గాలి & నగర వృక్షాలు", "en_act": "roadside neem and peepal trees trap dust and cool streets", "te_act": "వేప రావి చెట్లు కాలుష్యాన్ని తగ్గించి స్వచ్ఛమైన ఆక్సిజన్ ఇస్తాయి"},
 ]
 
 # 14 distinct per-class angle qualifiers so EVERY class's 80 topics are 100% uniquely named
@@ -291,14 +368,14 @@ def _target_wpm_for(class_level: str, language: str) -> int:
 
 def _difficulty_for_class_and_idx(band: str, idx: int) -> str:
     if band == "foundational":
-        return "Easy" if idx < 64 else "Medium"
+        return "Easy" if idx < 80 else "Medium"
     if band == "primary_early":
-        return "Easy" if idx < 35 else ("Medium" if idx < 70 else "Hard")
+        return "Easy" if idx < 45 else ("Medium" if idx < 85 else "Hard")
     if band == "primary_upper":
-        return "Easy" if idx < 20 else ("Medium" if idx < 60 else "Hard")
+        return "Easy" if idx < 25 else ("Medium" if idx < 70 else "Hard")
     if band == "middle":
-        return "Easy" if idx < 12 else ("Medium" if idx < 50 else "Hard")
-    return "Medium" if idx < 35 else "Hard"
+        return "Easy" if idx < 15 else ("Medium" if idx < 60 else "Hard")
+    return "Medium" if idx < 40 else "Hard"
 
 
 def _build_rich_passage(
@@ -388,38 +465,22 @@ def _build_passage_text(class_level: str, language: str, title: str, concept: st
     )
 
 
-def get_topics_for_class(
-    class_level: str = "Class 4",
-    language: str = "English",
-    concept: str = "All",
-    difficulty: str = "All",
-) -> List[Dict[str, Any]]:
-    """
-    Return 80 unique, non-overlapping topics for the selected class & language.
-    14 classes x 80 topics = 1,120 distinct topics across AksharaMitra!
-    """
-    cls = class_level if class_level in ALL_CLASSES else "Class 4"
+@lru_cache(maxsize=32)
+def _cached_class_topics(cls: str, lang: str) -> Tuple[Dict[str, Any], ...]:
     cls_idx = ALL_CLASSES.index(cls)
-    lang = "Telugu" if language == "Telugu" else "English"
     wpm = _target_wpm_for(cls, lang)
     band = _class_band(cls)
     en_prefix, te_prefix = _CLASS_ANGLE[cls]
 
     items: List[Dict[str, Any]] = []
-    # Rotate deterministically across the 140-item _THEME_BANK so each class highlights varied order
     n_bank = len(_THEME_BANK)
     start_offset = (cls_idx * 17) % n_bank
 
-    for local_i in range(80):
+    for local_i in range(100):
         seed = _THEME_BANK[(start_offset + local_i * 3) % n_bank]
         c_name = seed["concept"]
         d_lvl = _difficulty_for_class_and_idx(band, local_i)
-        if concept != "All" and c_name != concept:
-            continue
-        if difficulty != "All" and d_lvl != difficulty:
-            continue
 
-        # Ensure 100% globally unique titles in both languages across all 1,120 topics
         en_unique = f"{en_prefix} {seed['en']}"
         te_unique = f"{te_prefix} {seed['te']}"
         title = te_unique if lang == "Telugu" else en_unique
@@ -440,10 +501,33 @@ def get_topics_for_class(
                 "reference_text": _build_rich_passage(
                     cls, lang, seed["en"], seed["te"], c_name, seed["en_act"], seed["te_act"]
                 ),
-                "source": "AksharaMitra 1,120-Topic Library",
+                "source": "AksharaMitra 2,800-Passage Library",
             }
         )
-    return items
+    return tuple(items)
+
+
+def get_topics_for_class(
+    class_level: str = "Class 4",
+    language: str = "English",
+    concept: str = "All",
+    difficulty: str = "All",
+) -> List[Dict[str, Any]]:
+    """
+    Return 100 unique topics per language (200 bilingual passages per class).
+    14 classes x 100 topics x 2 languages = 2,800 distinct passages across AksharaMitra!
+    """
+    cls = class_level if class_level in ALL_CLASSES else "Class 4"
+    lang = "Telugu" if language == "Telugu" else "English"
+    base_list = _cached_class_topics(cls, lang)
+    out: List[Dict[str, Any]] = []
+    for item in base_list:
+        if concept != "All" and item["concept"] != concept:
+            continue
+        if difficulty != "All" and item["difficulty_level"] != difficulty:
+            continue
+        out.append(dict(item))
+    return out
 
 
 def get_all_topics(
@@ -451,7 +535,7 @@ def get_all_topics(
     concept: str = "All",
     difficulty: str = "All",
 ) -> List[Dict[str, Any]]:
-    """Return all 1,120 topics across all 14 classes cleanly numbered."""
+    """Return all 1,400 topics per language (2,800 bilingual total) across all 14 classes."""
     all_items: List[Dict[str, Any]] = []
     for cls in ALL_CLASSES:
         all_items.extend(get_topics_for_class(cls, language=language, concept=concept, difficulty=difficulty))
