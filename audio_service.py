@@ -27,15 +27,12 @@ import time
 import wave
 from typing import Any, Dict, Optional, Tuple
 
-# Ensure discovered local ffmpeg is in PATH for local fallback tools
-KNOWN_FFMPEG_PATHS = [
-    r"C:\Users\lenovo\Downloads\SHR_AI_NEWS",
-    r"C:\Users\lenovo\anaconda3\envs\face_recognition\Library\bin",
-    r"C:\Users\lenovo\anaconda3\pkgs\ffmpeg-6.1.1-haa678a1_5\Library\bin",
-]
-for p in KNOWN_FFMPEG_PATHS:
-    if os.path.exists(p) and p not in os.environ.get("PATH", ""):
-        os.environ["PATH"] = p + os.pathsep + os.environ.get("PATH", "")
+# Optional operator-configured ffmpeg directory (never hardcode workstation user paths)
+_env_ffmpeg_dir = os.environ.get("AKSHARA_FFMPEG_DIR", "").strip()
+if _env_ffmpeg_dir and os.path.exists(_env_ffmpeg_dir) and _env_ffmpeg_dir not in os.environ.get("PATH", ""):
+    os.environ["PATH"] = _env_ffmpeg_dir + os.pathsep + os.environ.get("PATH", "")
+
+MAX_AUDIO_UPLOAD_BYTES = 25 * 1024 * 1024  # 25 MB hard cap for child audio safety & Groq API limit
 
 
 def get_secret(name: str) -> Optional[str]:
@@ -375,6 +372,7 @@ def _groq_whisper_rest_transcribe(
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": f"multipart/form-data; boundary={boundary}",
+            "User-Agent": "AksharaMitra/1.0 (+https://aksharamitra.shrtrinity.com)",
         },
         method="POST",
     )
@@ -410,6 +408,11 @@ def transcribe_audio_bytes_detailed(
         "rejected_reason": None,
         "error": None,
     }
+    if size_bytes > MAX_AUDIO_UPLOAD_BYTES:
+        result_meta["rejected_reason"] = f"Audio payload exceeds maximum allowed size ({MAX_AUDIO_UPLOAD_BYTES // (1024 * 1024)} MB)."
+        result_meta["error"] = result_meta["rejected_reason"]
+        result_meta["duration_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+        return result_meta
 
     if not audio_bytes or size_bytes < 400:
         result_meta["duration_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -474,15 +477,15 @@ def transcribe_audio_bytes_detailed(
     else:
         errors.append("Groq Whisper: Missing GROQ_API_KEY")
 
-    # Tier 2: Local openai-whisper (requires ffmpeg)
+    # Tier 2: Local openai-whisper (import before writing any temp file so audio never hits /tmp if absent)
     temp_path = None
     try:
+        import whisper
         suffix = os.path.splitext(filename_hint)[1] or ".wav"
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
             tmp.write(filtered_bytes)
             temp_path = tmp.name
 
-        import whisper
         model = whisper.load_model("base")
         trans_kwargs: Dict[str, Any] = {"fp16": False}
         if whisper_lang:
@@ -508,26 +511,29 @@ def transcribe_audio_bytes_detailed(
             except Exception:
                 pass
 
-    # Tier 3: SpeechRecognition fallback
-    try:
-        import speech_recognition as sr
-        r = sr.Recognizer()
-        sr_lang = "te-IN" if whisper_lang == "te" else "en-IN"
-        with sr.AudioFile(io.BytesIO(filtered_bytes)) as source:
-            audio_data = r.record(source)
-            text = (r.recognize_google(audio_data, language=sr_lang) or "").strip()
-            result_meta["provider"] = f"SpeechRecognition (Google, {sr_lang})"
-            result_meta["duration_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
-            if text and not is_whisper_hallucination_or_noise(text):
-                result_meta["text"] = text
+    # Tier 3: SpeechRecognition fallback (DISABLED by default for child-audio privacy unless explicitly approved)
+    if os.environ.get("AKSHARA_ALLOW_UNAPPROVED_GOOGLE_SR") == "1":
+        try:
+            import speech_recognition as sr
+            r = sr.Recognizer()
+            sr_lang = "te-IN" if whisper_lang == "te" else "en-IN"
+            with sr.AudioFile(io.BytesIO(filtered_bytes)) as source:
+                audio_data = r.record(source)
+                text = (r.recognize_google(audio_data, language=sr_lang) or "").strip()
+                result_meta["provider"] = f"SpeechRecognition (Google, {sr_lang})"
+                result_meta["duration_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+                if text and not is_whisper_hallucination_or_noise(text):
+                    result_meta["text"] = text
+                    return result_meta
+                if text:
+                    result_meta["rejected_reason"] = f"SpeechRecognition noise filtered: '{text}'"
+                else:
+                    result_meta["rejected_reason"] = "SpeechRecognition returned empty transcript"
                 return result_meta
-            if text:
-                result_meta["rejected_reason"] = f"SpeechRecognition noise filtered: '{text}'"
-            else:
-                result_meta["rejected_reason"] = "SpeechRecognition returned empty transcript"
-            return result_meta
-    except Exception as e:
-        errors.append(f"SpeechRecognition: {type(e).__name__}")
+        except Exception as e:
+            errors.append(f"SpeechRecognition: {type(e).__name__}")
+    else:
+        errors.append("SpeechRecognition (Google): Disabled by child-privacy policy")
 
     result_meta["duration_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
     result_meta["error"] = "; ".join(errors) if errors else "All STT tiers unavailable"
@@ -585,21 +591,10 @@ def get_voice_profile_name(profile_id_or_name: Optional[str]) -> str:
 def get_configured_voice_profile_id() -> str:
     """
     Retrieve the active persistent voice profile ID strictly from:
-      1. Active live interview session (`sys._interview_bridge_live_session`) when running
-      2. Streamlit session_state (`selected_voice_id` / `selected_voice_name`)
-      3. Configured secrets/environment (`VOICE_PROFILE_ID` / `VOICE_PROFILE`)
-      4. Default setup persona (`Manideep`) ONLY when no active session/selection exists.
+      1. Streamlit session_state (`selected_voice_id` / `selected_voice_name`)
+      2. Configured secrets/environment (`VOICE_PROFILE_ID` / `VOICE_PROFILE`)
+      3. Default setup persona (`Manideep`) ONLY when no active session/selection exists.
     """
-    try:
-        import sys
-        live = getattr(sys, "_interview_bridge_live_session", None)
-        if isinstance(live, dict) and live.get("active") and live.get("voice_profile_id"):
-            vid = str(live["voice_profile_id"]).strip()
-            if vid in VOICEBOX_PROFILE_NAMES:
-                return vid
-    except Exception:
-        pass
-
     try:
         import streamlit as st
         if hasattr(st, "session_state"):

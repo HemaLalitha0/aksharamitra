@@ -19,6 +19,7 @@ import secrets
 import smtplib
 import sqlite3
 import ssl
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -62,6 +63,24 @@ GOOGLE_G_SVG = (
 # Database Setup & Migrations
 # ---------------------------------------------------------------------------
 
+def _harden_db_permissions(db_path: str) -> None:
+    """Restrict SQLite database directory (0700) and file (0600) permissions on POSIX hosts."""
+    if os.name != "posix" or not db_path:
+        return
+    try:
+        parent = os.path.dirname(os.path.abspath(db_path))
+        if parent and os.path.isdir(parent):
+            os.chmod(parent, 0o700)
+        if os.path.exists(db_path):
+            os.chmod(db_path, 0o600)
+        for suffix in ("-wal", "-shm", "-journal"):
+            side = db_path + suffix
+            if os.path.exists(side):
+                os.chmod(side, 0o600)
+    except OSError:
+        pass
+
+
 def _resolve_writable_db_path() -> str:
     """Selects a writable SQLite path (respecting optional SHR_AUTH_DB_PATH override)."""
     env_override = os.environ.get("SHR_AUTH_DB_PATH", "").strip()
@@ -78,6 +97,7 @@ def _resolve_writable_db_path() -> str:
             conn.execute("CREATE TABLE IF NOT EXISTS _write_probe (id INT)")
             conn.commit()
             conn.close()
+            _harden_db_permissions(path)
             return path
         except Exception:
             continue
@@ -85,17 +105,58 @@ def _resolve_writable_db_path() -> str:
 
 
 DB_PATH = _resolve_writable_db_path()
+_SCHEMA_INIT_LOCK = threading.Lock()
+_SCHEMA_INITIALIZED_PATHS: set = set()
 
 
 def get_db_connection():
-    conn = sqlite3.connect(DB_PATH, timeout=10.0)
+    conn = sqlite3.connect(DB_PATH, timeout=15.0)
     conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("PRAGMA busy_timeout=15000")
+        conn.execute("PRAGMA synchronous=NORMAL")
+        conn.execute("PRAGMA temp_store=MEMORY")
+        conn.execute("PRAGMA cache_size=-16000")
+    except Exception:
+        pass
     return conn
 
 
-def init_auth_tables():
-    """Ensure users, password reset tokens, and application tables exist cleanly."""
+def prune_expired_sessions() -> int:
+    """Remove expired or revoked session tokens from akshara_sessions to keep table compact."""
+    init_auth_tables()
+    now_ts = int(time.time())
     conn = get_db_connection()
+    try:
+        cur = conn.execute(
+            "DELETE FROM akshara_sessions WHERE revoked = 1 OR expires_at < ?",
+            (now_ts,),
+        )
+        conn.commit()
+        return int(cur.rowcount or 0)
+    finally:
+        conn.close()
+
+
+def init_auth_tables(force: bool = False):
+    """Ensure users, password reset tokens, and application tables exist cleanly (cached per DB_PATH)."""
+    db_key = os.path.abspath(DB_PATH)
+    if not force and db_key in _SCHEMA_INITIALIZED_PATHS and os.path.exists(db_key):
+        return
+    with _SCHEMA_INIT_LOCK:
+        if not force and db_key in _SCHEMA_INITIALIZED_PATHS and os.path.exists(db_key):
+            return
+        _init_auth_tables_locked()
+        _SCHEMA_INITIALIZED_PATHS.add(db_key)
+
+
+def _init_auth_tables_locked():
+    """Run one-time WAL activation, schema migrations, and composite performance indexes."""
+    conn = get_db_connection()
+    try:
+        conn.execute("PRAGMA journal_mode=WAL")
+    except Exception:
+        pass
     cur = conn.cursor()
     cur.execute(
         """
@@ -197,10 +258,51 @@ def init_auth_tables():
             skipped_words TEXT,
             word_alignment_json TEXT,
             duration_sec REAL,
+            assessment_method TEXT DEFAULT 'microphone',
+            audio_reliable INTEGER DEFAULT 1,
             created_at TIMESTAMP DEFAULT (datetime('now'))
         )
         """
     )
+    conn.commit()
+    cur.execute("PRAGMA table_info(akshara_reading_assessments)")
+    assess_cols = {
+        str(r[1] if isinstance(r, (tuple, list)) else r["name"]).lower()
+        for r in cur.fetchall()
+    }
+    for col_name, col_def in {
+        "assessment_method": "TEXT DEFAULT 'legacy_unverified'",
+        "audio_reliable": "INTEGER DEFAULT 0",
+        "wcpm": "INTEGER",
+        "substituted_words": "TEXT",
+        "repeated_words": "INTEGER",
+        "added_words": "INTEGER",
+        "self_corrections": "INTEGER",
+        "recording_duration_sec": "REAL",
+        "speech_active_duration_sec": "REAL",
+        "measurement_status": "TEXT DEFAULT 'available'",
+        "evidence_basis": "TEXT DEFAULT 'transcript_derived'",
+    }.items():
+        if col_name not in assess_cols:
+            try:
+                cur.execute(f"ALTER TABLE akshara_reading_assessments ADD COLUMN {col_name} {col_def}")
+                conn.commit()
+            except Exception:
+                pass
+    # Server-side revocable session store (prevents replay of logged-out tokens)
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS akshara_sessions (
+            token_hash TEXT PRIMARY KEY,
+            user_email TEXT NOT NULL,
+            expires_at INTEGER NOT NULL,
+            revoked INTEGER DEFAULT 0,
+            created_at TIMESTAMP DEFAULT (datetime('now'))
+        )
+        """
+    )
+    conn.commit()
+    _harden_db_permissions(DB_PATH)
     cur.execute(
         """
         CREATE TABLE IF NOT EXISTS akshara_student_progress (
@@ -230,6 +332,9 @@ def init_auth_tables():
         "user_email": "TEXT",
         "sessions_started": "INTEGER DEFAULT 0",
         "reading_progress_pct": "REAL DEFAULT 0.0",
+        "registered_class": "TEXT DEFAULT ''",
+        "reading_proficiency_band": "TEXT DEFAULT ''",
+        "recommended_difficulty": "TEXT DEFAULT ''",
     }.items():
         if col_name not in prog_cols:
             try:
@@ -487,11 +592,23 @@ def init_auth_tables():
             baseline_score REAL DEFAULT 0.0,
             latest_score REAL DEFAULT 0.0,
             status TEXT DEFAULT 'active',
+            evidence_tier TEXT DEFAULT 'tentative_review',
             updated_at TIMESTAMP DEFAULT (datetime('now')),
             UNIQUE(student_id, language, target_item, error_category)
         )
         """
     )
+    cur.execute("PRAGMA table_info(akshara_targeted_practice_queue)")
+    tpq_cols = {
+        str(r[1] if isinstance(r, (tuple, list)) else r["name"]).lower()
+        for r in cur.fetchall()
+    }
+    if "evidence_tier" not in tpq_cols:
+        try:
+            cur.execute("ALTER TABLE akshara_targeted_practice_queue ADD COLUMN evidence_tier TEXT DEFAULT 'tentative_review'")
+            conn.commit()
+        except Exception:
+            pass
     cur.execute(
         """
         CREATE TABLE IF NOT EXISTS akshara_learning_recommendations (
@@ -801,8 +918,22 @@ def init_auth_tables():
         """
     )
 
+    # Composite performance indexes for 50+ concurrent classroom sessions
+    for idx_sql in (
+        "CREATE INDEX IF NOT EXISTS idx_assessments_student_grade_lang ON akshara_reading_assessments(student_id, grade, language, audio_reliable)",
+        "CREATE INDEX IF NOT EXISTS idx_enrollments_teacher_status ON akshara_enrollments(teacher_user_id, status, class_id)",
+        "CREATE INDEX IF NOT EXISTS idx_sessions_exp_revoked ON akshara_sessions(expires_at, revoked)",
+        "CREATE INDEX IF NOT EXISTS idx_activities_student_mod ON akshara_learning_activities(student_id, module_name)",
+        "CREATE INDEX IF NOT EXISTS idx_tpq_student_lang_status ON akshara_targeted_practice_queue(student_id, language, status)",
+    ):
+        try:
+            cur.execute(idx_sql)
+        except Exception:
+            pass
+
     conn.commit()
     conn.close()
+    _harden_db_permissions(DB_PATH)
 
 
 # ---------------------------------------------------------------------------
@@ -1623,25 +1754,60 @@ def _verify_oauth_state(state_token: str) -> Tuple[bool, str]:
 
 def _create_signed_session_token(email: str) -> str:
     exp = int(time.time()) + 86400
-    payload = f"{email.strip().lower()}|{exp}"
+    nonce = secrets.token_hex(8)
+    payload = f"{email.strip().lower()}|{exp}|{nonce}"
     sig = hmac.new(_get_session_signing_secret(), payload.encode("utf-8"), hashlib.sha256).hexdigest()[:24]
     raw = f"{payload}|{sig}".encode("utf-8")
-    return base64.urlsafe_b64encode(raw).decode("ascii")
+    tok = base64.urlsafe_b64encode(raw).decode("ascii")
+    try:
+        tok_hash = hashlib.sha256(tok.encode("utf-8")).hexdigest()
+        conn = get_db_connection()
+        conn.execute(
+            "INSERT OR REPLACE INTO akshara_sessions (token_hash, user_email, expires_at, revoked) VALUES (?, ?, ?, 0)",
+            (tok_hash, email.strip().lower(), exp),
+        )
+        conn.commit()
+        conn.close()
+    except Exception:
+        pass
+    return tok
 
 
 def _verify_signed_session_token(token: str) -> Optional[str]:
     try:
         decoded = base64.urlsafe_b64decode((token or "").encode("ascii")).decode("utf-8")
-        email, exp_str, sig = decoded.split("|", 2)
+        parts = decoded.split("|")
+        if len(parts) == 4:
+            email, exp_str, nonce, sig = parts
+            payload = f"{email}|{exp_str}|{nonce}"
+        elif len(parts) == 3:
+            email, exp_str, sig = parts
+            payload = f"{email}|{exp_str}"
+        else:
+            return None
         if int(exp_str) < int(time.time()):
             return None
         expected = hmac.new(
             _get_session_signing_secret(),
-            f"{email}|{exp_str}".encode("utf-8"),
+            payload.encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()[:24]
-        if hmac.compare_digest(sig, expected):
-            return email
+        if not hmac.compare_digest(sig, expected):
+            return None
+        # Verify server-side session has not been revoked
+        try:
+            tok_hash = hashlib.sha256((token or "").encode("utf-8")).hexdigest()
+            conn = get_db_connection()
+            row = conn.execute(
+                "SELECT revoked, expires_at FROM akshara_sessions WHERE token_hash = ?",
+                (tok_hash,),
+            ).fetchone()
+            conn.close()
+            if row and (int(row["revoked"] or 0) == 1 or int(row["expires_at"] or 0) < int(time.time())):
+                return None
+        except Exception:
+            pass
+        return email
     except Exception:
         pass
     return None
@@ -1656,17 +1822,36 @@ def persist_authenticated_session(user_dict: Dict[str, Any]) -> None:
     email_key = (user_dict.get("email") or user_dict.get("username") or "").strip().lower()
     if email_key:
         try:
-            st.query_params["shr_session"] = _create_signed_session_token(email_key)
+            tok = _create_signed_session_token(email_key)
+            st.session_state["_akshara_session_token"] = tok
+            st.query_params["shr_session"] = tok
         except Exception:
             pass
 
 
 def clear_authenticated_session() -> None:
+    tok = st.session_state.pop("_akshara_session_token", None)
+    if not tok:
+        try:
+            tok = st.query_params.get("shr_session")
+        except Exception:
+            tok = None
+    if tok:
+        try:
+            tok_hash = hashlib.sha256(str(tok).encode("utf-8")).hexdigest()
+            conn = get_db_connection()
+            conn.execute("UPDATE akshara_sessions SET revoked = 1 WHERE token_hash = ?", (tok_hash,))
+            conn.commit()
+            conn.close()
+        except Exception:
+            pass
     st.session_state["authenticated_user"] = None
     st.session_state["logged_in"] = False
     st.session_state["username"] = None
     st.session_state["is_premium"] = False
     st.session_state["is_admin"] = False
+    for k in ("adult_gate_unlocked", "t_scope_cid", "parent_selected_child_id", "role_initialized_from_auth"):
+        st.session_state.pop(k, None)
     try:
         if "shr_session" in st.query_params:
             del st.query_params["shr_session"]

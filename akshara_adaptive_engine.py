@@ -103,13 +103,15 @@ def update_student_skill_profile_from_assessment(
     Requires >= 2 attempts before marking a skill 'Mastered'.
     """
     init_auth_tables()
+    if assessment.get("audio_reliable") is False or assessment.get("accuracy_pct") is None:
+        return
     conn = get_connection()
     cur = conn.cursor()
     try:
         skills: Dict[str, float] = {
-            "reading_accuracy": float(assessment.get("accuracy_pct", 0.0)),
-            "pronunciation": float(assessment.get("pronunciation_score", 0.0)),
-            "fluency_wpm": float(assessment.get("fluency_score", 0.0)),
+            "reading_accuracy": float(assessment.get("accuracy_pct") or 0.0),
+            "pronunciation": float(assessment.get("pronunciation_score") or 0.0),
+            "fluency_wpm": float(assessment.get("fluency_score") or 0.0),
         }
         if comprehension_pct is not None:
             skills["comprehension"] = float(comprehension_pct)
@@ -163,7 +165,7 @@ def update_student_skill_profile_from_assessment(
                 """,
                 (
                     student_id, language, skill_key, lvl, blended,
-                    float(assessment.get("assessment_confidence", 0.8)),
+                    float(assessment["assessment_confidence"]) if assessment.get("assessment_confidence") is not None else 0.0,
                     new_ev, json.dumps(strengths), json.dumps(weaknesses), json.dumps(rec_next),
                 ),
             )
@@ -205,11 +207,13 @@ def sync_targeted_practice_from_assessment(
     language: str,
     assessment: Dict[str, Any],
 ) -> List[Dict[str, Any]]:
-    """Populate the 7-step targeted practice queue from actual reading errors."""
+    """Populate the 7-step targeted practice queue from reliable reading errors (tiering single attempts as tentative_review)."""
     init_auth_tables()
+    if assessment.get("audio_reliable") is False or assessment.get("accuracy_pct") is None:
+        return []
     conn = get_connection()
     cur = conn.cursor()
-    acc = float(assessment.get("accuracy_pct", 0.0))
+    acc = float(assessment.get("accuracy_pct") or 0.0)
     added: List[Dict[str, Any]] = []
     try:
         for w in assessment.get("word_analysis", []):
@@ -220,17 +224,18 @@ def sync_targeted_practice_from_assessment(
                 cur.execute(
                     """
                     INSERT INTO akshara_targeted_practice_queue
-                    (student_id, language, target_item, error_category, stage, attempts, baseline_score, latest_score, status, updated_at)
-                    VALUES (?, ?, ?, 'pronunciation', 'explain', 1, ?, ?, 'active', datetime('now'))
+                    (student_id, language, target_item, error_category, stage, attempts, baseline_score, latest_score, status, evidence_tier, updated_at)
+                    VALUES (?, ?, ?, 'pronunciation', 'explain', 1, ?, ?, 'active', 'tentative_review', datetime('now'))
                     ON CONFLICT(student_id, language, target_item, error_category) DO UPDATE SET
                         attempts = akshara_targeted_practice_queue.attempts + 1,
                         latest_score = excluded.latest_score,
                         status = 'active',
+                        evidence_tier = CASE WHEN akshara_targeted_practice_queue.attempts + 1 >= 2 THEN 'confirmed_weak' ELSE 'tentative_review' END,
                         updated_at = datetime('now')
                     """,
                     (student_id, language, word_txt, acc, acc),
                 )
-                added.append({"word": word_txt, "error_category": "pronunciation", "stage": "explain"})
+                added.append({"word": word_txt, "error_category": "pronunciation", "stage": "explain", "evidence_tier": "tentative_review"})
         conn.commit()
     finally:
         conn.close()
@@ -301,15 +306,29 @@ def get_targeted_practice_queue(student_id: str, language: Optional[str] = None)
 
 
 def _validate_generated_passage_safe(text: str, language: str) -> bool:
-    """Validate child safety, non-empty structure, and Telugu/English language match."""
-    low = (text or "").lower()
-    if len(low.strip()) < 25:
+    """Validate child safety (bilingual EN+TE blocklist), non-empty structure, and Telugu/English script match."""
+    raw = (text or "").strip()
+    low = raw.lower()
+    if len(low) < 25:
         return False
-    for bad in ("violence", "weapon", "alcohol", "gambling"):
+    en_blocked = (
+        "violence", "weapon", "alcohol", "gambling", "suicide", "self-harm",
+        "murder", "kill yourself", "drugs", "cocaine", "heroin", "porn",
+        "explicit", "sexual", "nude", "terrorist", "bomb", "hate speech",
+        "profanity", "abuse", "cigarette", "tobacco", "smoking", "vodka", "whiskey",
+    )
+    te_blocked = (
+        "ఆత్మహత్య", "మద్యం", "జూదం", "హత్య", "మాదకద్రవ్యాలు",
+        "ఉగ్రవాదం", "అశ్లీల", "హింస", "మారణాయుధం", "పొగాకు",
+    )
+    for bad in en_blocked:
         if bad in low:
             return False
+    for bad_te in te_blocked:
+        if bad_te in raw:
+            return False
     if language == "Telugu":
-        return any(0x0C00 <= ord(c) <= 0x0C7F for c in text)
+        return any(0x0C00 <= ord(c) <= 0x0C7F for c in raw)
     return any("a" <= c <= "z" for c in low)
 
 
@@ -447,8 +466,12 @@ def search_and_adapt_topic(
             "key_words": llm_vocab,
             "provenance": (
                 "AI-Adapted Learning Material (LLM + RAG, Supplemental)"
-                if used_llm
-                else "Supplemental Level-Adapted Material (Local Rule Engine)"
+                if (used_llm and rag_snippets)
+                else (
+                    "AI-Adapted Learning Material (LLM Supplemental, No RAG)"
+                    if used_llm
+                    else "Supplemental Level-Adapted Material (Local Rule Engine)"
+                )
             ),
             "rag_used": bool(rag_snippets),
             "llm_used": used_llm,

@@ -44,130 +44,206 @@ def get_module_svg_badge(kind: str) -> str:
     return badges.get(kind, badges["reading"])
 
 
-def is_young_class(class_level: str) -> bool:
-    """True for Pre-Primary through Class 5 (Playful Kids UI), False for Class 6–10 (Professional UI)."""
-    return (class_level or "Class 4") in {
-        "Pre-Primary", "Nursery", "LKG", "UKG",
-        "Class 1", "Class 2", "Class 3", "Class 4", "Class 5",
+GROUP_A_CLASSES = {"Pre-Primary", "Nursery", "LKG", "UKG", "Class 1", "Class 2"}
+GROUP_B_CLASSES = {"Class 3", "Class 4", "Class 5"}
+GROUP_C_CLASSES = {"Class 6", "Class 7", "Class 8"}
+GROUP_D_CLASSES = {"Class 9", "Class 10"}
+
+
+def get_age_group(class_level: str) -> str:
+    """Return one of the 4 approved AksharaMitra age-group experience bands."""
+    cls = (class_level or "Class 4").strip()
+    if cls in GROUP_A_CLASSES:
+        return "group_a_early"
+    if cls in GROUP_B_CLASSES:
+        return "group_b_primary"
+    if cls in GROUP_C_CLASSES:
+        return "group_c_middle"
+    if cls in GROUP_D_CLASSES:
+        return "group_d_senior"
+    return "group_b_primary"
+
+
+def get_age_theme_tokens(class_level: str) -> Dict[str, str]:
+    """Return WCAG-AA-aligned visual tokens for each of the 4 approved class bands."""
+    band = get_age_group(class_level)
+    if band == "group_a_early":
+        return {
+            "band": band,
+            "band_label": "Early Readers Studio",
+            "canvas": "linear-gradient(180deg, #fff7ed 0%, #f0f9ff 52%, #fefce8 100%)",
+            "header_grad": "linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #10b981 100%)",
+            "hero_grad": "linear-gradient(135deg, #7c3aed 0%, #6366f1 52%, #14b8a6 100%)",
+            "hero_shadow": "0 12px 28px rgba(124, 58, 237, 0.22)",
+            "border_bottom": "4px solid #facc15",
+            "badge_bg": "#fef08a",
+            "badge_fg": "#0f172a",
+            "sub_fg": "#f5f3ff",
+            "radius": "24px",
+            "card_border": "#ddd6fe",
+            "accent": "#7c3aed",
+            "pill_bg": "#ede9fe",
+            "pill_fg": "#4c1d95",
+            "btn_min_h": "48px",
+            "heading_font": "'Fredoka', 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif",
+        }
+    if band == "group_b_primary":
+        return {
+            "band": band,
+            "band_label": "Primary Reading Universe",
+            "canvas": "linear-gradient(180deg, #f0f9ff 0%, #ffffff 50%, #ecfdf5 100%)",
+            "header_grad": "linear-gradient(135deg, #0369a1 0%, #0099e5 55%, #0d9488 100%)",
+            "hero_grad": "linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #0d9488 100%)",
+            "hero_shadow": "0 10px 24px rgba(2, 132, 199, 0.20)",
+            "border_bottom": "4px solid #fbbf24",
+            "badge_bg": "#fef3c7",
+            "badge_fg": "#0f172a",
+            "sub_fg": "#e0f2fe",
+            "radius": "18px",
+            "card_border": "#bae6fd",
+            "accent": "#0284c7",
+            "pill_bg": "#e0f2fe",
+            "pill_fg": "#0c4a6e",
+            "btn_min_h": "44px",
+            "heading_font": "'Fredoka', 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif",
+        }
+    if band == "group_c_middle":
+        return {
+            "band": band,
+            "band_label": "Middle School Reading Academy",
+            "canvas": "linear-gradient(180deg, #f8fafc 0%, #eef2ff 55%, #f8fafc 100%)",
+            "header_grad": "linear-gradient(135deg, #1e3a8a 0%, #312e81 60%, #0e7490 100%)",
+            "hero_grad": "linear-gradient(135deg, #1e3a8a 0%, #3730a3 55%, #0891b2 100%)",
+            "hero_shadow": "0 8px 20px rgba(30, 58, 138, 0.18)",
+            "border_bottom": "3px solid #38bdf8",
+            "badge_bg": "#e0f2fe",
+            "badge_fg": "#0f172a",
+            "sub_fg": "#e2e8f0",
+            "radius": "14px",
+            "card_border": "#cbd5e1",
+            "accent": "#1e3a8a",
+            "pill_bg": "#e0e7ff",
+            "pill_fg": "#1e1b4b",
+            "btn_min_h": "42px",
+            "heading_font": "'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif",
+        }
+    # group_d_senior (Classes 9-10)
+    return {
+        "band": band,
+        "band_label": "Senior Academic Reading Studio",
+        "canvas": "linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)",
+        "header_grad": "linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #065f46 100%)",
+        "hero_grad": "linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #047857 100%)",
+        "hero_shadow": "0 6px 18px rgba(15, 23, 42, 0.16)",
+        "border_bottom": "3px solid #10b981",
+        "badge_bg": "#d1fae5",
+        "badge_fg": "#064e3b",
+        "sub_fg": "#cbd5e1",
+        "radius": "10px",
+        "card_border": "#cbd5e1",
+        "accent": "#0f172a",
+        "pill_bg": "#e2e8f0",
+        "pill_fg": "#0f172a",
+        "btn_min_h": "42px",
+        "heading_font": "'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif",
     }
 
 
+def is_young_class(class_level: str) -> bool:
+    """True for Pre-Primary through Class 5 (Groups A & B), False for Class 6–10 (Groups C & D)."""
+    return get_age_group(class_level) in ("group_a_early", "group_b_primary")
+
+
 def inject_age_adaptive_theme(class_level: str) -> None:
-    """Apply colorful playful 3D-card theme for <= Class 5, or clean professional scholar theme for > Class 5."""
+    """Apply 4-band age-adaptive theme with WCAG AA contrast and mobile/tablet/desktop responsiveness."""
+    t = get_age_theme_tokens(class_level)
+    left_accent = f"border-left: 4px solid {t['accent']};" if t["band"] in ("group_c_middle", "group_d_senior") else ""
     st.markdown(
-        """
+        f"""
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Telugu:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
-        html, body, .stApp, .stMarkdown, p, div, span, button, input, select {
+        html, body, .stApp, .stMarkdown, p, div, span, button, input, select {{
             font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif;
-        }
-        h1, h2, h3, h4 {
-            font-family: 'Fredoka', 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif;
-        }
+            color: #0f172a;
+        }}
+        h1, h2, h3, h4 {{
+            font-family: {t['heading_font']};
+        }}
+        .stApp {{
+            background: {t['canvas']} !important;
+            overflow-x: hidden;
+        }}
+        div[data-testid="stVerticalBlockBorderWrapper"] {{
+            border-radius: {t['radius']} !important;
+        }}
+        .stButton > button {{
+            min-height: {t['btn_min_h']};
+            border-radius: {t['radius']};
+            font-weight: 700;
+        }}
+        .ak-ref-topic-card {{
+            background: #ffffff;
+            border: 1.5px solid {t['card_border']};
+            {left_accent}
+            border-radius: {t['radius']};
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }}
+        .ak-ref-pill {{
+            display: inline-block;
+            background: {t['pill_bg']};
+            color: {t['pill_fg']};
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+        }}
+        @media (max-width: 768px) {{
+            .block-container {{
+                padding-left: 0.9rem !important;
+                padding-right: 0.9rem !important;
+                padding-top: 1rem !important;
+            }}
+            h1 {{ font-size: 1.55rem !important; }}
+            h2 {{ font-size: 1.28rem !important; }}
+        }}
+        @media (max-width: 480px) {{
+            .block-container {{
+                padding-left: 0.65rem !important;
+                padding-right: 0.65rem !important;
+            }}
+            .ak-ref-topic-card {{
+                padding: 12px;
+            }}
+        }}
         </style>
         """,
         unsafe_allow_html=True,
     )
-    young = is_young_class(class_level)
-    if young:
-        css = """
-        <style>
-        .stApp {
-            background: linear-gradient(180deg, #f6f4ff 0%, #ffffff 48%, #f4fbfa 100%) !important;
-        }
-        div[data-testid="stVerticalBlockBorderWrapper"] {
-            border-radius: 22px !important;
-        }
-        .ak-ref-topic-card {
-            background: #ffffff;
-            border: 1.5px solid #ede9fe;
-            border-radius: 20px;
-            padding: 14px 16px;
-            margin-bottom: 10px;
-            box-shadow: 0 8px 22px rgba(124, 92, 252, 0.09);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-        .ak-ref-pill {
-            display: inline-block;
-            background: #ede9fe;
-            color: #6d28d9;
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 0.74rem;
-            font-weight: 800;
-        }
-        </style>
-        """
-    else:
-        css = """
-        <style>
-        .stApp {
-            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
-        }
-        div[data-testid="stVerticalBlockBorderWrapper"] {
-            border-radius: 12px !important;
-        }
-        .ak-ref-topic-card {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-left: 4px solid #1e3a8a;
-            border-radius: 12px;
-            padding: 14px 16px;
-            margin-bottom: 10px;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-        .ak-ref-pill {
-            display: inline-block;
-            background: #e2e8f0;
-            color: #0f172a;
-            padding: 3px 10px;
-            border-radius: 6px;
-            font-size: 0.74rem;
-            font-weight: 700;
-        }
-        </style>
-        """
-    st.markdown(css, unsafe_allow_html=True)
 
 
 def render_module_hero(title: str, subtitle: str, badge_text: str = "AKSHARAMITRA LEARNING UNIVERSE", icon: str = "✨") -> None:
-    """Render an age-adaptive header: playful purple/teal for <= Class 5 or crisp professional slate for > Class 5."""
+    """Render a 4-band age-adaptive hero banner with WCAG AA contrast and dynamic class badge."""
     active_cls = str(st.session_state.get("selected_grade") or "Class 4")
-    young = is_young_class(active_cls)
-    if young:
-        grad = "linear-gradient(135deg, #7c5cfc 0%, #6342f5 52%, #5ec6bd 100%)"
-        shadow = "0 12px 28px rgba(124, 92, 252, 0.24)"
-        border_b = "4px solid #ffd43b"
-        badge_bg = "#ffd43b"
-        badge_fg = "#0f172a"
-        radius = "24px"
-        sub_fg = "#f3e8ff"
-    else:
-        grad = "linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #1d4ed8 100%)"
-        shadow = "0 8px 20px rgba(15, 23, 42, 0.16)"
-        border_b = "3px solid #38bdf8"
-        badge_bg = "#e0f2fe"
-        badge_fg = "#0f172a"
-        radius = "14px"
-        sub_fg = "#cbd5e1"
+    t = get_age_theme_tokens(active_cls)
+    clean_badge = (badge_text or t["band_label"]).replace("CONCEPT 2 ACADEMY • ", "").strip()
 
     st.markdown(
         f"""
-        <div style="background: {grad}; color: #ffffff; border-radius: {radius}; padding: 20px 26px; margin-bottom: 18px; box-shadow: {shadow}; border-bottom: {border_b};">
-            <span style="background: {badge_bg}; color: {badge_fg}; padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.04em;">
-                {icon} {_html.escape(badge_text)} • {_html.escape(active_cls)}
+        <div style="background: {t['hero_grad']}; color: #ffffff; border-radius: {t['radius']}; padding: 20px 24px; margin-bottom: 18px; box-shadow: {t['hero_shadow']}; border-bottom: {t['border_bottom']};">
+            <span style="background: {t['badge_bg']}; color: {t['badge_fg']}; padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.04em; display: inline-block;">
+                {icon} {_html.escape(clean_badge)} &bull; {_html.escape(active_cls)}
             </span>
-            <h2 style="margin: 10px 0 4px 0; font-size: 1.55rem; color: #ffffff; font-family: 'Fredoka', 'Nunito', 'Noto Sans Telugu', sans-serif;">
+            <h2 style="margin: 10px 0 4px 0; font-size: 1.5rem; color: #ffffff; font-family: {t['heading_font']};">
                 {_html.escape(title)}
             </h2>
-            <p style="margin: 0; color: {sub_fg}; font-size: 0.94rem;">
+            <p style="margin: 0; color: {t['sub_fg']}; font-size: 0.94rem; line-height: 1.45;">
                 {_html.escape(subtitle)}
             </p>
         </div>

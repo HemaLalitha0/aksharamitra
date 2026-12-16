@@ -24,7 +24,7 @@ VOICE_SECTION_MAPPINGS: Dict[str, Dict[str, str]] = {
         "section_label": "Aksharamala, Alphabet & Phonics",
     },
     "music_rhymes": {
-        "voice_name": "Chirag",
+        "voice_name": "Chirag (Voicebox Cloned Voice)",
         "voice_id": PERMANENT_VOICE_PROFILES["Chirag"],
         "section_label": "Music, Rhymes & Audio Learning",
     },
@@ -245,6 +245,15 @@ def get_voicebox_client_js_snippet() -> str:
       try {
         if (aksharaBus) aksharaBus.postMessage(Object.assign({ type, ts: Date.now() }, extra || {}));
       } catch (e) {}
+    }
+
+    if (aksharaBus) {
+      aksharaBus.onmessage = function (ev) {
+        const d = ev && ev.data ? ev.data : {};
+        if (d.type === "mic_start") {
+          stopAksharaAudio();
+        }
+      };
     }
 
     function _getAksharaOrigin() {

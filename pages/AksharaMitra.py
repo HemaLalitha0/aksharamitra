@@ -27,12 +27,13 @@ except Exception:
 import importlib
 import auth_guard
 importlib.reload(auth_guard)
-from auth_guard import render_auth_page, render_user_header, clear_authenticated_session
+from auth_guard import render_auth_page
 from telugu_reading_app import render_main_app
 
-# Support direct open without sign-in when ?guest=1 is passed
+# Support direct open without sign-in ONLY when explicitly enabled for local preview
 try:
-    _is_guest = str(st.query_params.get("guest", "")).lower() in ("1", "true", "yes")
+    _allow_guest = os.environ.get("AKSHARA_ALLOW_GUEST_PREVIEW", "").strip() == "1"
+    _is_guest = _allow_guest and str(st.query_params.get("guest", "")).lower() in ("1", "true", "yes")
 except Exception:
     _is_guest = False
 
@@ -55,14 +56,4 @@ is_logged_in = render_auth_page(
 )
 
 if is_logged_in:
-    if not _is_guest:
-        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-        u_col1, u_col2 = st.columns([5, 1])
-        with u_col1:
-            render_user_header("AksharaMitra")
-        with u_col2:
-            if st.button("Sign Out", key="aksharamitra_sign_out_btn", use_container_width=True):
-                clear_authenticated_session()
-                st.rerun()
-
     render_main_app()

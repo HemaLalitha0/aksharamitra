@@ -27,6 +27,7 @@ import os
 import re
 import sqlite3
 import time
+import unicodedata
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -86,11 +87,11 @@ TELUGU_HALLULU: List[Dict[str, Any]] = [
     {"letter": "ల", "trans": "la", "varga": "Antastha (Lateral)", "is_mahaprana": False, "example": "లత (Creeper)"},
     {"letter": "వ", "trans": "va", "varga": "Antastha (Labio-dental)", "is_mahaprana": False, "example": "వల (Net)"},
     {"letter": "శ", "trans": "sha", "varga": "Ushma (Sibilant)", "is_mahaprana": False, "example": "శంఖం (Conch)"},
-    {"letter": "ష", "trans": "ssha", "varga": "Ushma (Retroflex Sibilant)", "is_mahaprana": True, "example": "షట్పదం (Bee)"},
+    {"letter": "ష", "trans": "ssha", "varga": "Ushma (Retroflex Sibilant)", "is_mahaprana": False, "example": "షట్పదం (Bee)"},
     {"letter": "స", "trans": "sa", "varga": "Ushma (Dental Sibilant)", "is_mahaprana": False, "example": "సబ్బు (Soap)"},
-    {"letter": "హ", "trans": "ha", "varga": "Ushma (Glottal)", "is_mahaprana": True, "example": "హంస (Swan)"},
+    {"letter": "హ", "trans": "ha", "varga": "Ushma (Glottal)", "is_mahaprana": False, "example": "హంస (Swan)"},
     {"letter": "ళ", "trans": "la", "varga": "Retroflex Lateral", "is_mahaprana": False, "example": "తాళం (Lock)"},
-    {"letter": "క్ష", "trans": "ksha", "varga": "Samyuktakshara", "is_mahaprana": True, "example": "అక్షరం (Letter)"},
+    {"letter": "క్ష", "trans": "ksha", "varga": "Samyuktakshara", "is_mahaprana": False, "example": "అక్షరం (Letter)"},
     {"letter": "ఱ", "trans": "rra", "varga": "Bandira", "is_mahaprana": False, "example": "గుఱ్ఱం (Horse)"},
 ]
 
@@ -102,6 +103,7 @@ TELUGU_GUNINTHALU_SIGNS: List[Dict[str, str]] = [
     {"name": "కొమ్ము (Kommu)", "sign": "ు", "vowel": "ఉ", "sound": "u"},
     {"name": "కొమ్ము దీర్ఘం (Kommu Deergham)", "sign": "ూ", "vowel": "ఊ", "sound": "oo"},
     {"name": "సుడి / రుత్వం (Rutvam)", "sign": "ృ", "vowel": "ఋ", "sound": "ru"},
+    {"name": "సుడి దీర్ఘం (Rutva Deergham)", "sign": "ౄ", "vowel": "ౠ", "sound": "roo"},
     {"name": "ఎత్వం (Etvam)", "sign": "ె", "vowel": "ఎ", "sound": "e"},
     {"name": "ఏత్వం (Aetvam)", "sign": "ే", "vowel": "ఏ", "sound": "ae"},
     {"name": "ఐత్వం (Aitvam)", "sign": "ై", "vowel": "ఐ", "sound": "ai"},
@@ -154,31 +156,44 @@ def generate_ottulu_examples() -> List[Dict[str, str]]:
 def segment_telugu_aksharas(text: str) -> List[Dict[str, Any]]:
     """
     Segment a Telugu Unicode word or phrase into distinct Akshara orthographic clusters
-    and classify each cluster (Achulu, Simple Hallu, Gunintham, Mahaprana, Dvitvakshara, Samyuktakshara).
+    and classify each cluster (Achu, Ubhayakshara, Sarala Hallu, Pollu Hallu, Gunintham,
+    Mahaprana, Dvitvakshara, Samyuktakshara).
     """
-    mahaprana_set = {"ఖ", "ఘ", "ఛ", "ఝ", "ఠ", "ఢ", "థ", "ధ", "ఫ", "భ", "ష", "హ"}
+    # Strictly the 10 true aspirated stop consonants (Mahapranalu) in Telugu grammar
+    mahaprana_set = {"ఖ", "ఘ", "ఛ", "ఝ", "ఠ", "ఢ", "థ", "ధ", "ఫ", "భ"}
+    achulu_base_set = {a["letter"][0] for a in TELUGU_ACHULU if a["letter"]}
     achulu_set = {a["letter"] for a in TELUGU_ACHULU}
     matra_set = {m["sign"] for m in TELUGU_GUNINTHALU_SIGNS if m["sign"]}
 
-    cleaned = (text or "").strip()
+    cleaned = unicodedata.normalize("NFC", (text or "").strip())
     clusters: List[str] = []
     curr = ""
     i = 0
     while i < len(cleaned):
         ch = cleaned[i]
-        if ch.isspace() or ch in ".,!?;:\"'()-":
+        if ch.isspace() or ch in ".,!?;:\"'()-—–…":
             if curr:
                 clusters.append(curr)
                 curr = ""
             i += 1
             continue
-        # Check if ch is a dependent vowel matra, virama, anusvara, visarga
         code = ord(ch)
+        if ch in ("\u200c", "\u200d"):
+            # Attach ZWNJ/ZWJ to the current cluster without creating a standalone cluster
+            if curr:
+                curr += ch
+            i += 1
+            continue
         is_modifier = (0x0C3E <= code <= 0x0C56) or (0x0C01 <= code <= 0x0C03) or (ch == TELUGU_VIRAMA)
         if is_modifier:
             curr += ch
-            # If it's a virama (్) followed by another consonant, attach the next consonant to form an Ottu
-            if ch == TELUGU_VIRAMA and (i + 1) < len(cleaned) and not cleaned[i + 1].isspace():
+            # Attach next character ONLY when virama precedes an actual Telugu consonant (0x0C15..0x0C39)
+            # (If ZWNJ follows virama, it explicitly breaks conjunct formation, so keep it as Pollu Hallu.)
+            if (
+                ch == TELUGU_VIRAMA
+                and (i + 1) < len(cleaned)
+                and (0x0C15 <= ord(cleaned[i + 1]) <= 0x0C39)
+            ):
                 i += 1
                 curr += cleaned[i]
         else:
@@ -191,35 +206,61 @@ def segment_telugu_aksharas(text: str) -> List[Dict[str, Any]]:
 
     analyzed = []
     for cl in clusters:
-        has_virama = TELUGU_VIRAMA in cl
-        has_matra = any(m in cl for m in matra_set)
-        has_mahaprana = any(mp in cl for mp in mahaprana_set)
-        is_achu = cl in achulu_set or (len(cl) <= 2 and cl[0] in achulu_set)
+        cl_visible = cl.replace("\u200c", "").replace("\u200d", "")
+        if not cl_visible:
+            continue
+        has_virama = TELUGU_VIRAMA in cl_visible
+        parts = cl_visible.split(TELUGU_VIRAMA) if has_virama else [cl_visible]
+        has_conjunct = any(p and (0x0C15 <= ord(p[0]) <= 0x0C39) for p in parts[1:])
+        has_ottu = bool(has_virama and has_conjunct)
 
-        if has_virama:
-            # Determine if Dvitva (same consonant doubled) or Samyukta (different consonants)
-            parts = cl.split(TELUGU_VIRAMA)
+        first_code = ord(cl_visible[0])
+        is_telugu_digit = all(0x0C66 <= ord(c) <= 0x0C6F for c in cl_visible)
+        is_telugu_consonant = 0x0C15 <= first_code <= 0x0C39
+        is_ubhayakshara = (
+            cl_visible in ("అం", "అః", "అఁ")
+            or (len(cl_visible) == 2 and cl_visible[0] in achulu_base_set and cl_visible[1] in ("ం", "ః", "ఁ"))
+        )
+        is_achu = (not is_ubhayakshara) and (
+            cl_visible in achulu_set or (cl_visible[0] in achulu_base_set and len(cl_visible) == 1)
+        )
+        has_matra = False if (is_achu or is_ubhayakshara or is_telugu_digit) else any(m in cl_visible for m in matra_set)
+        has_mahaprana = any(mp in cl_visible for mp in mahaprana_set)
+
+        if is_telugu_digit:
+            category = "Telugu Digit (తెలుగు అంకె)"
+            difficulty_tag = "Beginner"
+        elif has_ottu:
             base_c = parts[0][-1] if parts[0] else ""
             sub_c = parts[1][0] if len(parts) > 1 and parts[1] else ""
             category = "Dvitvakshara (ద్విత్వాక్షరం)" if (base_c and base_c == sub_c) else "Samyuktakshara / Ottu (సంయుక్తాక్షరం)"
             difficulty_tag = "Advanced"
+        elif has_virama:
+            category = "Pollu Hallu (పొల్లు హల్లు)"
+            difficulty_tag = "Intermediate"
+        elif is_ubhayakshara:
+            category = "Ubhayakshara (ఉభయాక్షరం)"
+            difficulty_tag = "Beginner"
+        elif is_achu:
+            category = "Achu (అచ్చు)"
+            difficulty_tag = "Beginner"
         elif has_mahaprana:
             category = "Mahaprana (మహాప్రాణాక్షరం)"
             difficulty_tag = "Intermediate"
         elif has_matra:
             category = "Gunintham (గుణింతాక్షరం)"
             difficulty_tag = "Intermediate"
-        elif is_achu:
-            category = "Achu (అచ్చు)"
+        elif is_telugu_consonant:
+            category = "Sarala Hallu (సరళ హల్లు)"
             difficulty_tag = "Beginner"
         else:
-            category = "Sarala Hallu (సరళ హల్లు)"
+            category = "Other / Symbol"
             difficulty_tag = "Beginner"
 
         analyzed.append({
             "akshara": cl,
             "category": category,
-            "has_ottu": has_virama,
+            "has_ottu": has_ottu,
             "has_gunintham": has_matra,
             "has_mahaprana": has_mahaprana,
             "difficulty": difficulty_tag,
@@ -391,8 +432,9 @@ def decode_english_word_phonics(word: str) -> Dict[str, Any]:
 # ============================================================================
 
 def _normalize_token(tok: str) -> str:
-    """Strip punctuation while preserving all Telugu Unicode matras and English letters."""
-    return re.sub(r"[.,!?;:\"'()\[\]{}—–\-…]", "", (tok or "").strip()).lower()
+    """Unicode NFC-normalize and strip punctuation while preserving Telugu matras and English letters."""
+    norm = unicodedata.normalize("NFC", (tok or "").strip())
+    return re.sub(r"[.,!?;:\"'()\[\]{}—–\-…]", "", norm).lower()
 
 
 # Language & Class-specific WPM benchmarks (used instead of one universal threshold)
@@ -436,29 +478,29 @@ def assess_audio_reliability(
     if spoken_count == 0 or dur < 1.0:
         return {
             "reliable": False,
-            "confidence_score": 0.0,
+            "confidence_score": None,
             "coverage_pct": 0.0,
             "reason": "No clear speech detected or recording under 1 second. Please try reading aloud again.",
         }
 
-    conf = float(stt_confidence) if stt_confidence is not None else (0.88 if coverage_pct >= 60.0 else 0.62)
+    conf = round(min(0.98, max(0.0, float(stt_confidence))), 2) if stt_confidence is not None else None
     if dur < 2.0 and total_ref_words >= 8:
         return {
             "reliable": False,
-            "confidence_score": round(min(conf, 0.45), 2),
+            "confidence_score": round(min(conf, 0.45), 2) if conf is not None else None,
             "coverage_pct": coverage_pct,
             "reason": "Recording too short to assess the full passage reliably. Try reading at a natural pace.",
         }
     if coverage_pct < 25.0 and total_ref_words >= 6:
         return {
             "reliable": False,
-            "confidence_score": round(min(conf, 0.55), 2),
+            "confidence_score": round(min(conf, 0.55), 2) if conf is not None else None,
             "coverage_pct": coverage_pct,
             "reason": f"Only {coverage_pct}% of the passage was captured. Remaining words are marked unassessable.",
         }
     return {
         "reliable": True,
-        "confidence_score": round(min(0.98, max(0.55, conf)), 2),
+        "confidence_score": conf,
         "coverage_pct": coverage_pct,
         "reason": "Audio duration and speech coverage are sufficient for assessment.",
     }
@@ -544,25 +586,38 @@ def align_and_evaluate_reading(
 
     reliability = assess_audio_reliability(duration_sec, total_words, spoken_transcript, stt_confidence=stt_confidence)
 
-    if not hyp_norm:
-        empty_analysis = [
+    if not hyp_norm or not reliability["reliable"]:
+        unassessable_reason = (
+            "No speech detected for this word; not counted as a reading mistake."
+            if not hyp_norm
+            else f"Recording unassessable ({reliability['reason']}); not counted as a reading mistake."
+        )
+        unassessable_analysis = [
             {
                 "word": w,
                 "status": "unable_to_assess",
-                "spoken": "— (Audio not detected)",
-                "issue": "No speech detected for this word; not counted as a reading mistake.",
-                "tip": "Check your microphone and read aloud clearly when ready.",
+                "spoken": "— (Audio not detected)" if not hyp_norm else "— (Recording unassessable)",
+                "issue": unassessable_reason,
+                "tip": "Check your microphone and read aloud clearly at a steady pace when ready.",
             }
             for w in ref_raw_tokens
         ]
         return {
-            "overall_score": 0.0,
-            "accuracy_pct": 0.0,
-            "pronunciation_score": 0.0,
-            "fluency_score": 0.0,
-            "wpm": 0,
+            "overall_score": None,
+            "accuracy_pct": None,
+            "pronunciation_score": None,
+            "fluency_score": None,
+            "wpm": None,
+            "wcpm": None,
             "target_wpm": target_wpm,
-            "duration_sec": round(max(0.0, duration_sec), 1),
+            "assessment_basis": "none",
+            "measurement_status": "unassessable",
+            "evidence_basis": "none",
+            "pronunciation_basis_note": "No reliable audio evidence; scores suppressed rather than fabricated.",
+            "duration_sec": round(max(0.0, float(duration_sec or 0.0)), 2),
+            "recording_duration_sec": round(max(0.0, float(duration_sec or 0.0)), 2),
+            "speech_active_duration_sec": None,
+            "self_corrections": None,
             "total_words": total_words,
             "assessable_words": 0,
             "correct_words": 0,
@@ -575,18 +630,19 @@ def align_and_evaluate_reading(
             "inserted_words": 0,
             "uncertain_words": 0,
             "unassessable_words": total_words,
-            "coverage_pct": 0.0,
-            "assessment_confidence": 0.0,
+            "coverage_pct": reliability["coverage_pct"],
+            "assessment_confidence": reliability["confidence_score"],
             "audio_reliable": False,
             "audio_status_reason": reliability["reason"],
-            "accuracy_formula_note": "Word Reading Accuracy = 0 / 0 assessable words (no audio evidence).",
-            "student_transcript": "",
-            "word_analysis": empty_analysis,
-            "ai_observations": ["No spoken audio was captured yet. Let's check the microphone and try together!"],
-            "recommendations": ["Listen to the model audio first, then read one sentence at a time."],
+            "accuracy_formula_note": "Scores suppressed: recording did not meet minimum reliability criteria.",
+            "student_transcript": (spoken_transcript or "").strip(),
+            "word_analysis": unassessable_analysis,
+            "ai_observations": [f"Audio Note: {reliability['reason']}"],
+            "recommendations": ["Listen to the model audio first, then read the passage clearly from start to finish."],
         }
 
     matcher = difflib.SequenceMatcher(None, ref_norm, hyp_norm)
+    opcodes = matcher.get_opcodes()
     word_analysis: List[Dict[str, str]] = []
     correct_count = 0
     needs_work_count = 0
@@ -597,7 +653,13 @@ def align_and_evaluate_reading(
     uncertain_count = 0
     unassessable_count = 0
 
-    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+    for op_idx, (tag, i1, i2, j1, j2) in enumerate(opcodes):
+        is_trailing_cutoff = (
+            tag == "delete"
+            and op_idx == len(opcodes) - 1
+            and i2 == total_words
+            and reliability["coverage_pct"] < 70.0
+        )
         if tag == "equal":
             for k in range(i2 - i1):
                 rw = ref_raw_tokens[i1 + k]
@@ -677,7 +739,7 @@ def align_and_evaluate_reading(
         elif tag == "delete":
             for idx in range(i1, i2):
                 rw = ref_raw_tokens[idx]
-                if not reliability["reliable"] and idx >= len(hyp_norm):
+                if is_trailing_cutoff or (not reliability["reliable"] and idx >= len(hyp_norm)):
                     unassessable_count += 1
                     word_analysis.append({
                         "word": rw,
@@ -710,23 +772,23 @@ def align_and_evaluate_reading(
     eff_dur = max(2.0, float(duration_sec or 30.0))
     spoken_word_count = len(hyp_raw_tokens)
     wpm = int(round((spoken_word_count / eff_dur) * 60.0))
+    wcpm = int(round((correct_count / eff_dur) * 60.0))
 
-    # STRICT FORMULA: No partial credit inflation on accuracy; excludes unassessable words cleanly.
+    # STRICT MONOTONIC ACCURACY: exact matches / assessable reference words (no arbitrary 98% repeat cap)
     assessable_words = max(1, total_words - unassessable_count)
     accuracy_pct = round(min(100.0, max(0.0, (correct_count / assessable_words) * 100.0)), 1)
-
-    # Cap at 99.5 if confidence < 0.85 or repetitions/additions occurred so artificial 100% is never given
-    if accuracy_pct == 100.0 and (not reliability["reliable"] or repeated_count > 0 or added_count > 0 or reliability["confidence_score"] < 0.80):
-        accuracy_pct = 98.0
 
     attempted = max(1, correct_count + needs_work_count + substituted_count)
     pronunciation_score = round(min(100.0, ((correct_count + (0.4 * needs_work_count)) / attempted) * 100.0), 1)
 
-    # Fluency penalizes both overly slow hesitations, repeated words, and rushed inaccurate reading
-    pace_ratio = wpm / float(max(12, target_wpm))
-    pace_score = 100.0 if 0.85 <= pace_ratio <= 1.25 else max(25.0, 100.0 - abs(1.0 - pace_ratio) * 75.0)
-    rep_penalty = min(20.0, (repeated_count + added_count) * 3.5)
-    fluency_score = round(max(0.0, min(100.0, (accuracy_pct * 0.55) + (pace_score * 0.45) - rep_penalty)), 1)
+    # Pedagogical Fluency: uses WCPM (Words Correct Per Minute) for pace, weights accuracy higher (0.65),
+    # and softens repetition penalties for early readers (Pre-Primary through Class 2)
+    pace_ratio = wcpm / float(max(12, target_wpm))
+    pace_score = 100.0 if 0.80 <= pace_ratio <= 1.25 else max(25.0, 100.0 - abs(1.0 - pace_ratio) * 70.0)
+    early_reader = class_level in ("Pre-Primary", "Nursery", "LKG", "UKG", "Class 1", "Class 2")
+    rep_weight = 1.5 if early_reader else 3.0
+    rep_penalty = min(15.0, (repeated_count + added_count) * rep_weight)
+    fluency_score = round(max(0.0, min(100.0, (accuracy_pct * 0.65) + (pace_score * 0.35) - rep_penalty)), 1)
 
     overall_score = round((accuracy_pct * 0.45) + (pronunciation_score * 0.30) + (fluency_score * 0.25), 1)
 
@@ -773,14 +835,23 @@ def align_and_evaluate_reading(
     if not recommendations:
         recommendations.append("Wonderful reading evidence! Try the next difficulty tier or comprehension challenge.")
 
+    measurement_status = "provisional" if reliability["coverage_pct"] < 70.0 else "available"
     return {
         "overall_score": overall_score,
         "accuracy_pct": accuracy_pct,
         "pronunciation_score": pronunciation_score,
         "fluency_score": fluency_score,
         "wpm": wpm,
+        "wcpm": wcpm,
         "target_wpm": target_wpm,
+        "assessment_basis": "transcript_alignment",
+        "measurement_status": measurement_status,
+        "evidence_basis": "transcript_derived",
+        "pronunciation_basis_note": "Derived from STT transcript alignment; not acoustic phoneme scoring.",
         "duration_sec": round(eff_dur, 1),
+        "recording_duration_sec": round(max(0.0, float(duration_sec or 0.0)), 2),
+        "speech_active_duration_sec": None,
+        "self_corrections": None,
         "total_words": total_words,
         "assessable_words": assessable_words,
         "correct_words": correct_count,
@@ -1269,7 +1340,7 @@ def ask_reading_companion(
         (("హల్లులు", "మహాప్రాణ", "hallulu", "mahaprana"),
          "📖 **హల్లులు & మహాప్రాణాక్షరాలు:**\n\n"
          "- అచ్చుల సహాయంతో పలికే అక్షరాలు **హల్లులు** (`క` నుండి `ఱ` వరకు 36).\n"
-         "- **మహాప్రాణాలు:** ఎక్కువ ఊపిరితో పలికే అక్షరాలు — `ఖ, ఘ, ఛ, ఝ, ఠ, ఢ, థ, ధ, ఫ, భ, ష, హ`. 🌟"),
+         "- **మహాప్రాణాలు (10 అక్షరాలు):** ఎక్కువ ఊపిరితో పలికే అక్షరాలు — `ఖ, ఘ, ఛ, ఝ, ఠ, ఢ, థ, ధ, ఫ, భ`. (`శ, ష, స, హ` ఊష్మాలు.) 🌟"),
         (("syllable", "phonics", "digraph"),
          "📖 **Phonics & Syllables Guide:**\n\n"
          "- A **syllable** is a single beat of sound in a word containing one vowel sound (e.g., `wa-ter` has 2 syllables).\n"
@@ -1370,7 +1441,11 @@ def transcribe_reading_audio(
 
     t0 = time.perf_counter()
     lang_code = "te" if (language or "").strip().lower().startswith("te") else "en"
-    browser_clean = (browser_transcript or "").strip()
+    browser_clean = (
+        (browser_transcript or "").strip()
+        if os.environ.get("AKSHARA_ALLOW_BROWSER_WEBSPEECH") == "1"
+        else ""
+    )
 
     try:
         import audio_service
@@ -1471,14 +1546,14 @@ def transcribe_reading_audio(
         except Exception as exc:
             last_err = f"Groq Whisper REST: {type(exc).__name__}"
 
-    # Zero-key SpeechRecognition fallback (if Groq unavailable/missing)
-    if audio_bytes and len(audio_bytes) >= 400:
+    # Zero-key SpeechRecognition fallback (DISABLED by default for child-audio privacy unless explicitly approved)
+    if audio_bytes and len(audio_bytes) >= 400 and os.environ.get("AKSHARA_ALLOW_UNAPPROVED_GOOGLE_SR") == "1":
         try:
             import io
             import speech_recognition as sr
             sr_lang = "te-IN" if lang_code == "te" else "en-IN"
             rec = sr.Recognizer()
-            with sr.AudioFile(io.BytesIO(audio_bytes)) as src:
+            with sr.AudioFile(io.BytesIO(filtered_bytes if 'filtered_bytes' in locals() else audio_bytes)) as src:
                 aud = rec.record(src)
             sr_txt = (rec.recognize_google(aud, language=sr_lang) or "").strip()
             if sr_txt:
@@ -1494,8 +1569,8 @@ def transcribe_reading_audio(
         except Exception as exc:
             last_err = f"SpeechRecognition: {type(exc).__name__}"
 
-    # Browser live WebSpeech fallback (works completely free in Chrome/Edge with zero backend keys)
-    if browser_clean:
+    # Browser live WebSpeech fallback (DISABLED by default for child-audio privacy unless explicitly enabled)
+    if browser_clean and os.environ.get("AKSHARA_ALLOW_BROWSER_WEBSPEECH") == "1":
         return {
             "text": browser_clean,
             "provider": f"Browser WebSpeech ({'te-IN' if lang_code == 'te' else 'en-IN'})",
@@ -1578,6 +1653,7 @@ def save_reading_assessment_to_db(
     reference_text: str,
     eval_result: Dict[str, Any],
     user_email: str = "",
+    assessment_method: str = "microphone",
 ) -> int:
     """Persist a completed student reading assessment and update real user-scoped statistics in SQLite."""
     init_auth_tables()
@@ -1585,8 +1661,16 @@ def save_reading_assessment_to_db(
     cur = conn.cursor()
 
     word_analysis = eval_result.get("word_analysis", [])
-    mis_words = [w["word"] for w in word_analysis if w.get("status") in ("mispronounced", "needs_work")]
+    mis_words = [w["word"] for w in word_analysis if w.get("status") in ("mispronounced", "needs_work", "substituted")]
+    sub_words = [w["word"] for w in word_analysis if w.get("status") == "substituted"]
     skip_words = [w["word"] for w in word_analysis if w.get("status") == "skipped"]
+    audio_rel_flag = 1 if eval_result.get("audio_reliable", True) else 0
+
+    acc_val = eval_result.get("accuracy_pct")
+    wpm_val = eval_result.get("wpm")
+    wcpm_val = eval_result.get("wcpm")
+    flu_val = eval_result.get("fluency_score")
+    pro_val = eval_result.get("pronunciation_score")
 
     cur.execute(
         """
@@ -1594,8 +1678,10 @@ def save_reading_assessment_to_db(
             student_id, student_name, grade, language, difficulty, passage_title,
             reference_text, spoken_transcript, accuracy_pct, wpm, fluency_score,
             pronunciation_score, total_words, correct_words, mispronounced_words,
-            skipped_words, word_alignment_json, duration_sec
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            skipped_words, word_alignment_json, duration_sec, assessment_method, audio_reliable,
+            wcpm, substituted_words, repeated_words, added_words, self_corrections,
+            recording_duration_sec, speech_active_duration_sec, measurement_status, evidence_basis
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             student_id,
@@ -1606,30 +1692,45 @@ def save_reading_assessment_to_db(
             passage_title,
             reference_text,
             eval_result.get("student_transcript", ""),
-            float(eval_result.get("accuracy_pct", 0.0)),
-            int(eval_result.get("wpm", 0)),
-            float(eval_result.get("fluency_score", 0.0)),
-            float(eval_result.get("pronunciation_score", 0.0)),
+            float(acc_val) if acc_val is not None else None,
+            int(wpm_val) if wpm_val is not None else None,
+            float(flu_val) if flu_val is not None else None,
+            float(pro_val) if pro_val is not None else None,
             int(eval_result.get("total_words", 0)),
             int(eval_result.get("correct_words", 0)),
             json.dumps(mis_words, ensure_ascii=False),
             json.dumps(skip_words, ensure_ascii=False),
             json.dumps(word_analysis, ensure_ascii=False),
             float(eval_result.get("duration_sec", 0.0)),
+            str(assessment_method or "microphone"),
+            audio_rel_flag,
+            int(wcpm_val) if wcpm_val is not None else None,
+            json.dumps(sub_words, ensure_ascii=False),
+            int(eval_result.get("repeated_words", 0)),
+            int(eval_result.get("added_words", 0)),
+            eval_result.get("self_corrections"),
+            float(eval_result.get("recording_duration_sec", eval_result.get("duration_sec", 0.0))),
+            eval_result.get("speech_active_duration_sec"),
+            str(eval_result.get("measurement_status") or ("available" if audio_rel_flag else "unassessable")),
+            str(eval_result.get("evidence_basis") or ("transcript_derived" if audio_rel_flag else "none")),
         ),
     )
     row_id = cur.lastrowid
 
-    # Recompute exact user metrics directly from persisted assessment rows
+    # Unreliable/unassessable recordings must NEVER award points, badges, or pollute weak-word/skill profiles.
+    if not audio_rel_flag:
+        conn.commit()
+        conn.close()
+        return row_id
+
+    # Recompute exact user metrics directly from reliable persisted assessment rows
     cur.execute(
-        "SELECT COUNT(*) AS cnt, DISTINCT_LANGS FROM ("
-        "SELECT id, NULL AS DISTINCT_LANGS FROM akshara_reading_assessments WHERE student_id = ?"
-        ")" if False else "SELECT COUNT(*) AS cnt FROM akshara_reading_assessments WHERE student_id = ?",
+        "SELECT COUNT(*) AS cnt FROM akshara_reading_assessments WHERE student_id = ? AND COALESCE(audio_reliable, 0) = 1",
         (student_id,),
     )
     actual_completed = int(cur.fetchone()["cnt"] or 0)
     cur.execute(
-        "SELECT DISTINCT language FROM akshara_reading_assessments WHERE student_id = ?",
+        "SELECT DISTINCT language FROM akshara_reading_assessments WHERE student_id = ? AND COALESCE(audio_reliable, 0) = 1",
         (student_id,),
     )
     langs_completed = {str(r["language"] or "").strip() for r in cur.fetchall() if r["language"]}
@@ -1639,7 +1740,8 @@ def save_reading_assessment_to_db(
     )
     actual_quizzes = int(cur.fetchone()["cnt"] or 0)
 
-    earned_pts = max(10, int(round(float(eval_result.get("overall_score", 50.0)) * 0.5)))
+    overall_val = eval_result.get("overall_score")
+    earned_pts = max(10, int(round(float(overall_val if overall_val is not None else 50.0) * 0.5)))
     cur.execute(
         "SELECT points, streak_days, sessions_started, badges_json, updated_at FROM akshara_student_progress WHERE student_id = ?",
         (student_id,),
@@ -1900,51 +2002,31 @@ def get_student_gamification_profile(student_id: str, default_student: Optional[
     }
 
 
-def get_real_teacher_analytics() -> Dict[str, Any]:
-    """Return actual persisted cross-student summaries from SQLite without hardcoded demo records."""
+def get_real_teacher_analytics(teacher_user_id: str = "", class_id: str = "") -> Dict[str, Any]:
+    """
+    Return strictly authorized teacher-scoped analytics.
+    Unscoped calls without a verified teacher_user_id are denied and return zero records.
+    """
     init_auth_tables()
-    conn = get_db_connection()
-    cur = conn.cursor()
-    cur.execute(
-        """
-        SELECT a.*, p.user_email
-        FROM akshara_reading_assessments a
-        LEFT JOIN akshara_student_progress p ON a.student_id = p.student_id
-        ORDER BY a.id DESC LIMIT 200
-        """
-    )
-    rows = [dict(r) for r in cur.fetchall()]
-    conn.close()
-
-    total_assessments = len(rows)
-    distinct_students = len({r["student_id"] for r in rows if r.get("student_id")})
-    avg_acc = round(sum(float(r.get("accuracy_pct") or 0.0) for r in rows) / total_assessments, 1) if total_assessments else 0.0
+    if not (teacher_user_id or "").strip():
+        return {
+            "authorized": False,
+            "error": "Authorized teacher_user_id is required; global unscoped analytics are disabled.",
+            "total_students_assessed": 0,
+            "total_assessments": 0,
+            "avg_reading_proficiency": 0.0,
+            "benchmark_attainment_pct": 0.0,
+            "proficient_students": 0,
+            "telugu_avg_accuracy": 0.0,
+            "telugu_avg_wpm": 0,
+            "telugu_avg_fluency": 0.0,
+            "english_avg_accuracy": 0.0,
+            "english_avg_wpm": 0,
+            "english_avg_fluency": 0.0,
+            "rows": [],
+        }
     import akshara_relationships as rel
-    proficient_cnt = len({
-        r["student_id"] for r in rows
-        if float(r.get("accuracy_pct") or 0.0) >= rel.get_proficiency_threshold(
-            str(r.get("grade") or "Class 4"), str(r.get("language") or "English")
-        )
-    })
-    bench_pct = round((proficient_cnt / distinct_students) * 100.0, 1) if distinct_students else 0.0
-
-    te_rows = [r for r in rows if str(r.get("language") or "").lower() == "telugu"]
-    en_rows = [r for r in rows if str(r.get("language") or "").lower() == "english"]
-
-    return {
-        "total_students_assessed": distinct_students,
-        "total_assessments": total_assessments,
-        "avg_reading_proficiency": avg_acc,
-        "benchmark_attainment_pct": bench_pct,
-        "proficient_students": proficient_cnt,
-        "telugu_avg_accuracy": round(sum(float(r.get("accuracy_pct") or 0.0) for r in te_rows) / len(te_rows), 1) if te_rows else 0.0,
-        "telugu_avg_wpm": int(round(sum(int(r.get("wpm") or 0) for r in te_rows) / len(te_rows))) if te_rows else 0,
-        "telugu_avg_fluency": round(sum(float(r.get("fluency_score") or 0.0) for r in te_rows) / len(te_rows), 1) if te_rows else 0.0,
-        "english_avg_accuracy": round(sum(float(r.get("accuracy_pct") or 0.0) for r in en_rows) / len(en_rows), 1) if en_rows else 0.0,
-        "english_avg_wpm": int(round(sum(int(r.get("wpm") or 0) for r in en_rows) / len(en_rows))) if en_rows else 0,
-        "english_avg_fluency": round(sum(float(r.get("fluency_score") or 0.0) for r in en_rows) / len(en_rows), 1) if en_rows else 0.0,
-        "rows": rows,
-    }
+    return rel.get_authorized_teacher_analytics(teacher_user_id=teacher_user_id, class_id=class_id)
 
 
 def create_teacher_assignment(

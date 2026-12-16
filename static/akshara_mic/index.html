@@ -112,8 +112,9 @@
 
 <script>
 (function () {
-  const TARGET_SR = 8000;
+  const TARGET_SR = 16000;
   let componentLang = "te-IN";
+  let enableBrowserSR = false;
   let lastResetToken = null;
   let recording = false;
   let audioCtx = null;
@@ -256,6 +257,7 @@
   function startSpeechRecognizerIfSupported() {
     liveFinalText = "";
     liveInterimText = "";
+    if (!enableBrowserSR) return;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return;
     try {
@@ -421,6 +423,7 @@
     if (!event.data || event.data.type !== "streamlit:render") return;
     const args = event.data.args || {};
     if (args.lang) componentLang = args.lang;
+    enableBrowserSR = (args.enable_browser_sr === true);
     if (args.reset_token && args.reset_token !== lastResetToken) {
       lastResetToken = args.reset_token;
     }

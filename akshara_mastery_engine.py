@@ -18,12 +18,16 @@ import datetime
 import hashlib
 import html as _html
 import json
+import random
 import secrets
 from typing import Any, Dict, List, Optional
 
 from auth_guard import get_db_connection, init_auth_tables
 import akshara_curriculum_library as curr_lib
+import akshara_class_content as class_content
+import akshara_topic_catalog as topic_catalog
 import akshara_relationships as rel
+import aksharamitra_engine as engine
 
 LEVEL_DEFINITIONS: List[Dict[str, Any]] = [
     {"level": 1, "name": "Foundation", "assessment_type": "letter_word_recognition", "skill": "phonics_akshara"},
@@ -111,6 +115,75 @@ def get_progressive_levels_for_student(
     return levels
 
 
+def _shuffle_options(qid: str, options: List[str]) -> List[str]:
+    """Deterministically shuffle MCQ options using question ID so correct answers vary across positions 0-3."""
+    deduped = list(dict.fromkeys(str(o).strip() for o in options if str(o).strip()))
+    rng = random.Random(hashlib.sha256(qid.encode("utf-8")).hexdigest())
+    rng.shuffle(deduped)
+    return deduped
+
+
+def _distort_syllable_split(word: str, correct_split: str, language: str) -> List[str]:
+    """Generate plausible (non-dummy) alternate syllable/akshara distractors without splitting Telugu matras."""
+    clean = str(word or "").strip()
+    sep = " + " if language == "Telugu" else "-"
+    out: List[str] = []
+    if language == "Telugu":
+        clusters = [c["akshara"] for c in engine.segment_telugu_aksharas(clean) if c.get("akshara")]
+        n = len(clusters)
+        if n >= 3:
+            # Generate valid akshara-boundary regroupings (never slice inside a matra or virama)
+            cands = [
+                f"{''.join(clusters[:2])}{sep}{''.join(clusters[2:])}",
+                f"{clusters[0]}{sep}{''.join(clusters[1:])}",
+                f"{''.join(clusters[:-1])}{sep}{clusters[-1]}",
+            ]
+            if n >= 4:
+                mid = n // 2
+                cands.insert(0, f"{''.join(clusters[:mid])}{sep}{''.join(clusters[mid:])}")
+                cands.append(f"{clusters[0]}{sep}{''.join(clusters[1:mid + 1])}{sep}{''.join(clusters[mid + 1:])}")
+            for c in cands:
+                if c != correct_split and c not in out:
+                    out.append(c)
+        elif n == 2:
+            cands = [
+                f"{clusters[0]}{clusters[1]}",
+                f"{clusters[1]}{sep}{clusters[0]}",
+                f"{clusters[0]}{sep}{clusters[1]}{sep}అ",
+            ]
+            for c in cands:
+                if c != correct_split and c not in out:
+                    out.append(c)
+        fallbacks = [
+            f"{clean}{sep}అ",
+            f"అ{sep}{clean}",
+            f"{clusters[0]}{sep}{''.join(clusters[1:])}" if n >= 2 else f"{clean}{sep}క",
+            f"{clean}{sep}మ",
+        ]
+        for fb in fallbacks:
+            if len(out) >= 3:
+                break
+            if fb != correct_split and fb not in out:
+                out.append(fb)
+        return out[:3]
+
+    if len(clean) >= 4:
+        mid = len(clean) // 2
+        cand1 = f"{clean[:mid]}{sep}{clean[mid:]}"
+        cand2 = f"{clean[:max(1, mid - 1)]}{sep}{clean[max(1, mid - 1):]}"
+        cand3 = f"{clean[:min(len(clean)-1, mid + 1)]}{sep}{clean[min(len(clean)-1, mid + 1):]}"
+        for c in (cand1, cand2, cand3):
+            if c != correct_split and c not in out:
+                out.append(c)
+    fallbacks = [f"{clean}-ed", f"{clean[:2]}-{clean[2:] or 'le'}", f"{clean[:1]}-{clean[1:] or clean}"]
+    for fb in fallbacks:
+        if len(out) >= 3:
+            break
+        if fb != correct_split and fb not in out:
+            out.append(fb)
+    return out[:3]
+
+
 def get_level_assessment_questions(
     class_level: str = "Class 4",
     language: str = "English",
@@ -118,68 +191,137 @@ def get_level_assessment_questions(
 ) -> List[Dict[str, Any]]:
     """
     Generate verified class-, language-, and level-specific assessment questions.
-    Guarantees Class 1 and Class 10 NEVER receive the same questions or complexity.
+    Guarantees:
+      - Class 1 and Class 10 never receive the same questions or complexity.
+      - Levels 1 through 8 rotate through distinct items (no identical L1..L8 cloning).
+      - Plausible distractors drawn from same-class curriculum pools (no 'x-y-z' placeholders).
+      - Deterministic non-index-0 answer shuffling across questions.
     """
     lib = curr_lib.get_class_library(class_level=class_level, language=language)
     band = get_class_band(class_level)
-    vocab = lib.get("vocab", [])
+    lib_vocab = lib.get("vocab", [])
     lib_qs = lib.get("questions", [])
+    spelling_pool = class_content.get_spelling_words_for_class(class_level, language)
+    topic_pool = topic_catalog.get_topics_for_class(class_level, language)
     phonics_focus = lib.get("phonics_focus", "")
     outcome = lib.get("learning_outcome", "")
 
+    # Unified vocabulary pool: curated vocab + class spelling words
+    vocab_pool: List[Dict[str, Any]] = list(lib_vocab)
+    for sp in spelling_pool:
+        vocab_pool.append({
+            "word": sp["word"],
+            "meaning": sp["meaning"],
+            "syllable_split": sp["hint"],
+            "spelling_pattern": f"{class_level} Decoding",
+            "example_sentence": f"Practice '{sp['word']}' in {class_level} ({language}).",
+        })
+
     questions: List[Dict[str, Any]] = []
+    lvl_idx = max(0, int(level_num) - 1)
 
-    # Q1: Class-specific Vocabulary Meaning / Academic Terminology
-    if vocab:
-        v0 = vocab[0]
-        distractors = (
-            ["అనవసర శబ్దం", "పాత పెట్టె", "రాతి బల్ల"]
-            if language == "Telugu"
-            else ["An unrelated household tool", "A silent punctuation mark", "A random wooden box"]
-        )
+    # Q1: Distinct Vocabulary Meaning per Level, with distractors from OTHER class words
+    if vocab_pool:
+        v_idx = lvl_idx % len(vocab_pool)
+        v_item = vocab_pool[v_idx]
+        other_meanings = [
+            x["meaning"] for idx_x, x in enumerate(vocab_pool)
+            if idx_x != v_idx and x.get("meaning") and x["meaning"] != v_item["meaning"]
+        ]
+        distractors = other_meanings[:3]
+        qid1 = f"Q-{class_level}-{language}-L{level_num}-1"
+        opts1 = _shuffle_options(qid1, [v_item["meaning"], *distractors])
         questions.append({
-            "id": f"Q-{class_level}-{language}-L{level_num}-1",
+            "id": qid1,
             "skill": "vocabulary",
-            "prompt": f"[{class_level} • Level {level_num}] What does '{v0['word']}' mean?",
-            "options": [v0["meaning"], *distractors],
-            "answer": v0["meaning"],
-            "explanation": f"'{v0['word']}' means '{v0['meaning']}'. Example: {v0.get('example_sentence', '')}",
+            "prompt": f"[{class_level} • {language} • Level {level_num}] What does '{v_item['word']}' mean?",
+            "options": opts1,
+            "answer": v_item["meaning"],
+            "explanation": f"'{v_item['word']}' means '{v_item['meaning']}'. {v_item.get('example_sentence', '')}",
         })
 
-    # Q2: Spelling / Syllable / Phonics Decoding appropriate to class band
-    if vocab:
-        v1 = vocab[-1]
-        syl_ans = v1.get("syllable_split") or v1["word"]
+    # Q2: Distinct Syllable / Akshara Decoding per Level, with plausible class/word distractors
+    if vocab_pool:
+        d_idx = (len(vocab_pool) // 2 + lvl_idx) % len(vocab_pool)
+        v_dec = vocab_pool[d_idx]
+        syl_ans = v_dec.get("syllable_split") or v_dec["word"]
+        dec_distractors = [
+            x.get("syllable_split") or x["word"]
+            for idx_x, x in enumerate(vocab_pool)
+            if idx_x != d_idx and (x.get("syllable_split") or x["word"]) != syl_ans
+        ][:2]
+        for cand_d in _distort_syllable_split(v_dec["word"], syl_ans, language):
+            if len(dec_distractors) >= 3:
+                break
+            if cand_d not in dec_distractors and cand_d != syl_ans:
+                dec_distractors.append(cand_d)
+        qid2 = f"Q-{class_level}-{language}-L{level_num}-2"
+        opts2 = _shuffle_options(qid2, [syl_ans, *dec_distractors[:3]])
         questions.append({
-            "id": f"Q-{class_level}-{language}-L{level_num}-2",
+            "id": qid2,
             "skill": "spelling_decoding",
-            "prompt": f"[{band} • Decoding] Which breakdown matches '{v1['word']}' ({v1.get('spelling_pattern', 'Pattern')})?",
-            "options": [syl_ans, "x-y-z", "a-b", "un-known-split"],
+            "prompt": f"[{band} • {language} • L{level_num} Decoding] Which breakdown matches '{v_dec['word']}' ({v_dec.get('spelling_pattern', 'Pattern')})?",
+            "options": opts2,
             "answer": syl_ans,
-            "explanation": f"Syllable / Akshara pattern for '{v1['word']}' is '{syl_ans}' ({v1.get('spelling_pattern', '')}).",
+            "explanation": f"Syllable / Akshara breakdown for '{v_dec['word']}' is '{syl_ans}'.",
         })
 
-    # Q3: Passage Comprehension / Inference / Analytical Interpretation (scaled by class & level)
-    if lib_qs:
+    # Q3: Passage Comprehension (rotates curated lib_qs and level-specific class topics)
+    if level_num == 1 and lib_qs:
         q0 = lib_qs[0]
+        qid3 = f"Q-{class_level}-{language}-L{level_num}-3"
+        opts3 = _shuffle_options(qid3, q0["options"])
         questions.append({
-            "id": f"Q-{class_level}-{language}-L{level_num}-3",
+            "id": qid3,
             "skill": "comprehension",
-            "prompt": f"[{class_level} • {q0.get('skill_type', 'comprehension').title()}] {q0['question_text']}",
-            "options": q0["options"],
+            "prompt": f"[{class_level} • {language} • {q0.get('skill_type', 'comprehension').title()}] {q0['question_text']}",
+            "options": opts3,
             "answer": q0["correct_answer"],
             "explanation": q0.get("explanation", outcome),
         })
-
-    # Q4: Higher-order Level 5-8 or Class 6-10 critical/grammar/phonics check
-    if level_num >= 4 or band in ("Classes 6-8", "Classes 9-10"):
+    elif topic_pool:
+        t_idx = lvl_idx % len(topic_pool)
+        tp = topic_pool[t_idx]
+        snippet = " ".join((tp.get("reference_text") or "").split()[:14])
+        ans3 = tp["title"]
+        other_titles = [
+            t["title"] for i_t, t in enumerate(topic_pool)
+            if i_t != t_idx and t["title"] != ans3
+        ]
+        step = max(1, len(other_titles) // 4)
+        topic_dist = [other_titles[i * step] for i in range(min(3, len(other_titles)))]
+        qid3 = f"Q-{class_level}-{language}-L{level_num}-3"
+        opts3 = _shuffle_options(qid3, [ans3, *topic_dist])
         questions.append({
-            "id": f"Q-{class_level}-{language}-L{level_num}-4",
+            "id": qid3,
+            "skill": "comprehension",
+            "prompt": f"[{class_level} • {language} • Level {level_num} Passage Match] Which {class_level} lesson opens with: \"{snippet}...\"?",
+            "options": opts3,
+            "answer": ans3,
+            "explanation": f"That excerpt belongs to '{ans3}' ({tp.get('concept', '')}) for {class_level}.",
+        })
+
+    # Q4: Higher-order Level 4-8 or Class 6-10 competency / class-differentiated check
+    if level_num >= 4 or band in ("Classes 6-8", "Classes 9-10"):
+        other_focuses: List[str] = []
+        for other_cls in curr_lib.ALL_CLASS_LEVELS:
+            if other_cls == class_level:
+                continue
+            olib = curr_lib.get_class_library(other_cls, language)
+            ofoc = olib.get("phonics_focus", "")
+            if ofoc and ofoc != phonics_focus and ofoc not in other_focuses:
+                other_focuses.append(ofoc)
+        # Pick 3 distinct focuses from distant grades so they are realistic yet distinguishable
+        foc_dist = [other_focuses[0], other_focuses[len(other_focuses) // 2], other_focuses[-1]] if len(other_focuses) >= 3 else other_focuses[:3]
+        qid4 = f"Q-{class_level}-{language}-L{level_num}-4"
+        opts4 = _shuffle_options(qid4, [phonics_focus, *foc_dist])
+        questions.append({
+            "id": qid4,
             "skill": "phonics_akshara",
-            "prompt": f"[{class_level} • Curriculum Competency] Which focus is emphasized in this {class_level} ({language}) unit?",
-            "options": [phonics_focus, "Memorizing random numbers only", "Skipping punctuation", "Silent guessing without reading"],
+            "prompt": f"[{class_level} • {language} • Level {level_num} Competency] Which phonics/literacy focus belongs specifically to {class_level}?",
+            "options": opts4,
             "answer": phonics_focus,
-            "explanation": f"Verified competency for {class_level}: {outcome}",
+            "explanation": f"Verified competency for {class_level} ({language}): {outcome}",
         })
 
     return questions
@@ -477,9 +619,13 @@ def check_class_mastery_eligibility(
             """
             SELECT COUNT(*) AS cnt, COALESCE(MAX(accuracy_pct), 0.0) AS best_acc
             FROM akshara_reading_assessments
-            WHERE student_id = ? AND language = ?
+            WHERE student_id = ?
+              AND grade = ?
+              AND language = ?
+              AND COALESCE(assessment_method, 'manual_test') = 'microphone'
+              AND COALESCE(audio_reliable, 0) = 1
             """,
-            (student_id, language),
+            (student_id, class_level, language),
         ).fetchone()
         read_cnt = int(read_row["cnt"] or 0) if read_row else 0
         best_read_acc = float(read_row["best_acc"] or 0.0) if read_row else 0.0
@@ -497,7 +643,7 @@ def check_class_mastery_eligibility(
     checks = [
         ("Complete Levels 1–7 (All Foundation to Mastery Modules)", all(n in completed_levels for n in range(1, 8))),
         (f"Pass Level 8 – Highest Challenge (>={threshold}%)", level8_done),
-        (f"Complete Real Aloud Reading Assessment in {language} (>={threshold}%)", read_cnt >= 1 and best_read_acc >= threshold),
+        (f"Complete Verified Microphone Aloud Reading in {class_level} {language} (>={threshold}%)", read_cnt >= 1 and best_read_acc >= threshold),
         ("Complete >= 1 Challenge Activity", chal_cnt >= 1),
     ]
     completed_reqs = [label for label, ok in checks if ok]

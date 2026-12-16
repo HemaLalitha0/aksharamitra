@@ -83,8 +83,16 @@ def run_tests() -> None:
         ai_rec = learn_engine.generate_holistic_ai_recommendations(sid)
         check("Holistic AI detects difficult items & generates recommendations", len(ai_rec["difficult_items"]) > 0 and len(ai_rec["recommendations"]) > 0)
 
-        # Teacher Analytics
-        t_stats = learn_engine.get_enhanced_teacher_analytics()
+        # Teacher Analytics (unscoped must be denied; scoped to enrolled teacher must succeed)
+        import akshara_relationships as rel
+        unscoped_stats = learn_engine.get_enhanced_teacher_analytics()
+        check("Unscoped teacher analytics denied", unscoped_stats.get("authorized") is False and len(unscoped_stats["module_stats"]) == 0)
+        tid = "USR-TEACH-E2E"
+        rel.grant_user_role(tid, "teacher", verified=True, verified_by="E2E-TEST")
+        cls_info = rel.create_teacher_class(tid, "Class 3", section="A", language="Telugu")
+        inv = rel.create_class_invitation(tid, cls_info["class_id"])
+        rel.accept_class_invitation(inv["code"], sid, actor_user_id=sid)
+        t_stats = learn_engine.get_enhanced_teacher_analytics(teacher_user_id=tid)
         check("Teacher analytics aggregates module stats & interventions", len(t_stats["module_stats"]) == 4 and t_stats["total_daily_challenges"] == 1 and len(t_stats["interventions"]) >= 1)
 
         # Streamlit AppTest for all 100% redesigned screens (including reading_assessment, reading_analysis, assessment_results, bilingual_library)

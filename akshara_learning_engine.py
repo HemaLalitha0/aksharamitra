@@ -614,35 +614,49 @@ def generate_holistic_ai_recommendations(student_id: str) -> Dict[str, Any]:
     }
 
 
-def get_enhanced_teacher_analytics() -> Dict[str, Any]:
-    """Cross-module teacher analytics combining reading assessments, interactive activities, and daily challenges."""
+def get_authorized_enhanced_teacher_analytics(student_ids: List[str]) -> Dict[str, Any]:
+    """Strictly scoped cross-module teacher analytics over authorized enrolled student_ids only."""
+    if not student_ids:
+        return {
+            "module_stats": [],
+            "total_daily_challenges": 0,
+            "top_class_difficulties": [],
+            "interventions": [],
+        }
     init_auth_tables()
+    placeholders = ",".join("?" for _ in student_ids)
     conn = get_db_connection()
     cur = conn.cursor()
 
     cur.execute(
-        """
+        f"""
         SELECT module_name, COUNT(*) AS cnt, ROUND(AVG(score_pct), 1) AS avg_score
         FROM akshara_learning_activities
+        WHERE student_id IN ({placeholders})
         GROUP BY module_name
-        """
+        """,
+        student_ids,
     )
     module_stats = [dict(r) for r in cur.fetchall()]
 
-    cur.execute("SELECT COUNT(*) AS cnt FROM akshara_daily_challenges")
+    cur.execute(
+        f"SELECT COUNT(*) AS cnt FROM akshara_daily_challenges WHERE student_id IN ({placeholders})",
+        student_ids,
+    )
     total_daily_done = int((cur.fetchone()["cnt"]) or 0)
 
     cur.execute(
-        """
+        f"""
         SELECT student_id, student_name, grade, points, streak_days, weak_areas_json
         FROM akshara_student_progress
-        ORDER BY points DESC LIMIT 50
-        """
+        WHERE student_id IN ({placeholders})
+        ORDER BY points DESC
+        """,
+        student_ids,
     )
     student_rows = [dict(r) for r in cur.fetchall()]
     conn.close()
 
-    # Aggregate common weak words across class
     weak_freq: Dict[str, int] = {}
     interventions: List[Dict[str, str]] = []
     for sr in student_rows:
@@ -667,6 +681,48 @@ def get_enhanced_teacher_analytics() -> Dict[str, Any]:
         "top_class_difficulties": [{"word": w, "count": c} for w, c in top_weak],
         "interventions": interventions[:10],
     }
+
+
+def get_enhanced_teacher_analytics(teacher_user_id: str = "", class_id: str = "") -> Dict[str, Any]:
+    """
+    Strictly scoped teacher analytics. Unscoped global cross-student queries are prohibited;
+    callers must supply a verified teacher_user_id (delegates to get_authorized_enhanced_teacher_analytics).
+    """
+    if not (teacher_user_id or "").strip():
+        return {
+            "authorized": False,
+            "module_stats": [],
+            "total_daily_challenges": 0,
+            "top_class_difficulties": [],
+            "interventions": [],
+        }
+    import akshara_relationships as rel
+    if not rel.is_verified_teacher(teacher_user_id):
+        return {
+            "authorized": False,
+            "module_stats": [],
+            "total_daily_challenges": 0,
+            "top_class_difficulties": [],
+            "interventions": [],
+        }
+    conn = get_db_connection()
+    try:
+        if class_id:
+            rows = conn.execute(
+                "SELECT DISTINCT student_id FROM akshara_enrollments WHERE teacher_user_id = ? AND class_id = ? AND status = 'active'",
+                (teacher_user_id, class_id),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT DISTINCT student_id FROM akshara_enrollments WHERE teacher_user_id = ? AND status = 'active'",
+                (teacher_user_id,),
+            ).fetchall()
+        student_ids = [r["student_id"] for r in rows if r["student_id"]]
+    finally:
+        conn.close()
+    res = get_authorized_enhanced_teacher_analytics(student_ids)
+    res["authorized"] = True
+    return res
 
 
 
@@ -1183,25 +1239,90 @@ def get_six_stage_roadmap_status(student_id: str) -> List[Dict[str, Any]]:
     return stages_out
 
 
+_PHONEME_ACCEPTED_CUES: Dict[str, set] = {
+    "sh": {"sh", "shh", "shhh", "shh!", "shush"},
+    "ch": {"ch", "chh", "cha"},
+    "th": {"th", "thh", "the"},
+    "ph": {"ph", "ff", "fff"},
+    "ng": {"ng", "nng"},
+    "a": {"a", "ah", "aa", "ae"},
+    "e": {"e", "eh", "ee"},
+    "i": {"i", "ih", "ee"},
+    "o": {"o", "oh", "aw"},
+    "u": {"u", "uh", "oo"},
+    "ఖ": {"ఖ", "kha"},
+    "ఘ": {"ఘ", "gha"},
+    "ఛ": {"ఛ", "chha"},
+    "ఝ": {"ఝ", "jha"},
+    "ఠ": {"ఠ", "tha"},
+    "ఢ": {"ఢ", "dha"},
+    "థ": {"థ", "thha"},
+    "ధ": {"ధ", "dha"},
+    "ఫ": {"ఫ", "pha"},
+    "భ": {"భ", "bha"},
+}
+
+
 def evaluate_phoneme_pronunciation(
     target_phoneme: str,
     spoken_text: str,
     language: str = "English",
 ) -> Dict[str, Any]:
-    """Evaluate individual phoneme or akshara pronunciation from spoken STT transcript."""
+    """
+    Evaluate phoneme or word pronunciation using strict exact/cue matching on STT text.
+    Never awards substring false positives (e.g., 'trash' no longer passes target 'sh').
+    Clearly reports that grading is transcript-based rather than acoustic phoneme analysis.
+    """
     import difflib
-    t = str(target_phoneme or "").strip().lower()
-    s = str(spoken_text or "").strip().lower()
-    if not s:
-        return {"score_pct": 0.0, "passed": False, "feedback": "No speech detected. Try speaking clearly near the mic!"}
-    ratio = difflib.SequenceMatcher(None, t, s).ratio()
-    if t in s or s in t:
-        ratio = max(ratio, 0.9)
-    score = round(ratio * 100.0, 1)
+    import re
+
+    t_raw = str(target_phoneme or "").strip()
+    s_raw = str(spoken_text or "").strip()
+    t = re.sub(r"[.,!?;:\"'()\[\]{}\s]+", "", t_raw).lower()
+    s_tokens = [re.sub(r"[.,!?;:\"'()\[\]{}]+", "", tok).lower() for tok in s_raw.split()]
+    s_tokens = [tok for tok in s_tokens if tok]
+    s_joined = "".join(s_tokens)
+
+    if not s_joined:
+        return {
+            "score_pct": 0.0,
+            "passed": False,
+            "assessment_type": "transcript_approximation",
+            "feedback": "No speech detected. Try speaking clearly near the mic!",
+        }
+
+    accepted = _PHONEME_ACCEPTED_CUES.get(t, set()) | {t}
+    is_short_target = (t in _PHONEME_ACCEPTED_CUES) or (len(t) <= 2)
+
+    if is_short_target:
+        if s_joined == t:
+            score = 100.0
+        elif s_joined in accepted or (len(s_tokens) == 1 and s_tokens[0] in accepted):
+            score = 95.0
+        else:
+            # Strict non-substring comparison: unrelated full words like 'trash' for 'sh' must fail
+            best_tok = max((difflib.SequenceMatcher(None, t, tok).ratio() for tok in s_tokens), default=0.0)
+            score = round(min(60.0, best_tok * 70.0), 1)
+    else:
+        if s_joined == t or (len(s_tokens) == 1 and s_tokens[0] == t):
+            score = 100.0
+        else:
+            best_tok = max((difflib.SequenceMatcher(None, t, tok).ratio() for tok in s_tokens), default=0.0)
+            if len(s_tokens) > 1:
+                best_tok = min(best_tok, 0.72)
+            score = round(best_tok * 100.0, 1)
+
+    passed = score >= 80.0
     return {
         "score_pct": score,
-        "passed": score >= 75.0,
-        "feedback": f"🌟 Great '{target_phoneme}' sound ({score}%)!" if score >= 75.0 else f"🔄 Heard '{spoken_text}'. Try articulating '{target_phoneme}' clearly ({score}%).",
+        "passed": passed,
+        "assessment_type": "transcript_approximation",
+        "note": "Evaluates recognized STT text only; does not verify acoustic phoneme articulation.",
+        "feedback": (
+            f"🌟 Matched '{target_phoneme}' ({score}%, transcript match)!"
+            if passed
+            else f"🔄 Heard '{spoken_text}'. Expected isolated '{target_phoneme}' sound ({score}%)."
+        ),
     }
 
 

@@ -56,9 +56,17 @@ def run_all_tests() -> None:
     # 4. Strict reading measurement
     empty_res = read_eng.align_and_evaluate_reading("The sun shines bright", "", 0.0, language="English", class_level="Class 1")
     assert empty_res["audio_reliable"] is False
-    assert empty_res["accuracy_pct"] == 0.0
+    assert empty_res["accuracy_pct"] is None
+    assert empty_res["measurement_status"] == "unassessable"
     assert empty_res["unassessable_words"] == 4
 
+    clean_res = read_eng.align_and_evaluate_reading(
+        "The sun shines bright",
+        "The sun shines bright",
+        6.0,
+        language="English",
+        class_level="Class 1",
+    )
     rep_res = read_eng.align_and_evaluate_reading(
         "The sun shines bright",
         "The sun sun shines bright",
@@ -67,7 +75,8 @@ def run_all_tests() -> None:
         class_level="Class 1",
     )
     assert rep_res["repeated_words"] >= 1
-    assert rep_res["accuracy_pct"] < 100.0, "Repeated words must prevent artificial 100%"
+    assert rep_res["accuracy_pct"] == 100.0
+    assert rep_res["fluency_score"] < clean_res["fluency_score"], "Repetition must reduce fluency, not distort word accuracy"
 
     sub_skip_res = read_eng.align_and_evaluate_reading(
         "Planets travel around our bright star",

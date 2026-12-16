@@ -125,74 +125,64 @@ def inject_custom_styles():
         section[data-testid="stSidebar"] .st-key-sb_menu_drawer {
             background: #f0f9ff !important;
             border: 1.5px solid #7dd3fc !important;
-            border-radius: 14px !important;
-            padding: 10px 10px 6px 10px !important;
-            margin: 6px 0 12px 0 !important;
+            border-radius: 16px !important;
+            padding: 10px !important;
+            margin: 8px 0 12px 0 !important;
+            max-height: calc(100vh - 185px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            box-sizing: border-box;
         }
-        /* Berry Blue Top Navigation Bar (#0099e5) — crisp contrast on every heading */
+        section[data-testid="stSidebar"] .st-key-sb_drawer_sign_out button {
+            background: #ff6b6b !important;
+            color: #ffffff !important;
+            border-color: #ef4444 !important;
+            box-shadow: 0 3px 0 #dc2626 !important;
+        }
+        /* Berry Blue Header Bar (#0099e5 -> #00a8e8) */
         .st-key-c1_pill_nav {
-            background: #0099e5;
+            background: linear-gradient(90deg, #0099e5 0%, #00a8e8 100%);
             border-radius: 22px;
-            padding: 10px 18px;
+            padding: 12px 20px;
             box-shadow: 0 8px 24px rgba(0, 153, 229, 0.24);
-            margin-bottom: 12px;
+            margin-bottom: 14px;
             border: 2px solid #38bdf8;
         }
-        .st-key-c1_pill_nav button {
-            border-radius: 999px !important;
-            background: #1e3a8a !important;
-            color: #ffffff !important;
-            border: 1.5px solid rgba(255,255,255,0.28) !important;
-            font-weight: 800 !important;
-            font-size: 0.88rem !important;
-            white-space: nowrap !important;
-            padding: 7px 10px !important;
-            min-height: 38px !important;
-            box-shadow: 0 3px 0 rgba(15,23,42,0.22) !important;
-        }
-        .st-key-top_pill_student_dashboard button { background: #0284c7 !important; color: #ffffff !important; }
-        .st-key-top_pill_class_dashboard button { background: #7c3aed !important; color: #ffffff !important; }
-        .st-key-top_pill_class_picker button { background: #ffd43b !important; color: #0f172a !important; border-color: #eab308 !important; }
-        .st-key-top_pill_akshara_phonics_lab button { background: #ff6b6b !important; color: #ffffff !important; }
-        .st-key-top_pill_reading_topics button { background: #10b981 !important; color: #ffffff !important; }
-        .st-key-top_pill_stories_world button { background: #f59e0b !important; color: #0f172a !important; }
-        .st-key-top_pill_music_rhymes button { background: #ec4899 !important; color: #ffffff !important; }
-        .st-key-top_pill_reading_assessment button { background: #0d9488 !important; color: #ffffff !important; }
-        .st-key-top_pill_spelling_practice button { background: #6366f1 !important; color: #ffffff !important; }
-        .st-key-top_pill_learning_games button { background: #20c997 !important; color: #ffffff !important; }
-        .st-key-top_pill_teacher_dashboard button { background: #0369a1 !important; color: #ffffff !important; }
-        .st-key-top_pill_parent_dashboard button { background: #14b8a6 !important; color: #ffffff !important; }
-        .st-key-top_pill_help_guide button { background: #f43f5e !important; color: #ffffff !important; }
 
-        /* Quick Class Picker Panel */
-        .st-key-class_picker_panel {
-            background: #ffffff !important;
-            border: 2px solid #7dd3fc !important;
-            border-radius: 20px !important;
-            padding: 16px 20px !important;
-            margin-bottom: 14px !important;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12) !important;
+        /* Responsive & Anti-Clipping Guards across Desktop, Tablet, and Mobile */
+        html, body, .stApp {
+            overflow-x: hidden !important;
         }
-        .st-key-class_picker_panel button {
-            font-weight: 800 !important;
+        .block-container {
+            max-width: 100% !important;
+            padding-top: 1.25rem !important;
+        }
+        .stButton > button {
+            white-space: normal !important;
+            word-break: break-word !important;
+            line-height: 1.25 !important;
+            min-height: 42px;
+            height: auto !important;
         }
 
         /* Hero Banner Box (Concept 1 Berry Blue to Bright Blue 3D Gradient) */
         .st-key-c1_hero_box {
             background: linear-gradient(135deg, #0099e5 0%, #00a8e8 58%, #20c997 100%) !important;
             border-radius: 26px !important;
-            padding: 24px 30px !important;
+            padding: 22px 26px !important;
             border-bottom: 5px solid #ffd43b !important;
             box-shadow: 0 12px 28px rgba(0, 153, 229, 0.24) !important;
             margin-bottom: 18px !important;
+            overflow: visible !important;
+            box-sizing: border-box !important;
         }
         .st-key-c1_hero_box button {
             background: #ffd43b !important;
             color: #0f172a !important;
             border: none !important;
             border-radius: 999px !important;
-            padding: 10px 18px !important;
-            font-size: 0.96rem !important;
+            padding: 10px 16px !important;
+            font-size: 0.94rem !important;
             font-weight: 800 !important;
             box-shadow: 0 4px 0 #eab308 !important;
         }
@@ -214,22 +204,41 @@ def inject_custom_styles():
         .st-key-c1_cat_3 button { border: 2px solid #a7f3d0 !important; border-top: 6px solid #20c997 !important; box-shadow: 0 6px 16px rgba(32,201,151,0.12) !important; }
         .st-key-c1_cat_4 button { border: 2px solid #bae6fd !important; border-top: 6px solid #00a8e8 !important; box-shadow: 0 6px 16px rgba(0,168,232,0.12) !important; }
 
-        /* Playful Learning Universe 3-Card Showcase */
+        /* Playful Learning Universe 4-Card Showcase */
         .st-key-tks_edu_section {
             background: #0099e5 !important;
             border-radius: 24px !important;
-            padding: 24px 26px !important;
+            padding: 22px 24px !important;
             margin: 16px 0 !important;
             box-shadow: 0 10px 26px rgba(0, 153, 229, 0.22) !important;
+            overflow: visible !important;
+            box-sizing: border-box !important;
         }
         .st-key-tks_edu_btn_0 button { background: linear-gradient(90deg,#ff6b6b,#fb923c) !important; color: #ffffff !important; border: none !important; border-radius: 12px !important; font-weight: 800 !important; }
         .st-key-tks_edu_btn_1 button { background: linear-gradient(90deg,#ffd43b,#f59e0b) !important; color: #0f172a !important; border: none !important; border-radius: 12px !important; font-weight: 800 !important; }
         .st-key-tks_edu_btn_2 button { background: linear-gradient(90deg,#20c997,#00a8e8) !important; color: #ffffff !important; border: none !important; border-radius: 12px !important; font-weight: 800 !important; }
         .st-key-tks_edu_btn_3 button { background: linear-gradient(90deg,#8b5cf6,#6366f1) !important; color: #ffffff !important; border: none !important; border-radius: 12px !important; font-weight: 800 !important; }
 
+        @media (max-width: 1024px) {
+            div[data-testid="stHorizontalBlock"] {
+                flex-wrap: wrap !important;
+                gap: 0.75rem !important;
+            }
+            div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+                min-width: 240px !important;
+            }
+        }
         @media (max-width: 768px) {
-            .st-key-c1_pill_nav { border-radius: 18px; padding: 10px 12px; }
+            .st-key-c1_pill_nav { border-radius: 18px; padding: 10px 14px; }
             .st-key-c1_hero_box { padding: 16px !important; }
+            .st-key-tks_edu_section { padding: 16px !important; }
+            div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+                min-width: 100% !important;
+                width: 100% !important;
+            }
+            section[data-testid="stSidebar"] .stButton > button {
+                font-size: 0.92rem !important;
+            }
         }
 
         /* Global Typography */
@@ -620,6 +629,12 @@ def init_session_state():
             "last_assessment_used_mic",
             "role_initialized_from_auth",
             "manual_transcript_override",
+            "adult_gate_unlocked",
+            "adult_math_challenge",
+            "t_scope_cid",
+            "parent_selected_child_id",
+            "selected_grade",
+            "active_user_role",
         ):
             st.session_state.pop(k, None)
         st.session_state["active_screen"] = "student_dashboard"
@@ -666,6 +681,8 @@ def init_session_state():
             "reading_analysis",
             "assessment_results",
             "class_dashboard",
+            "class_picker",
+            "my_account",
             "reading_topics",
             "spelling_practice",
             "akshara_phonics_lab",
@@ -674,6 +691,8 @@ def init_session_state():
             "bilingual_library",
             "teacher_dashboard",
             "parent_dashboard",
+            "learning_games",
+            "help_guide",
         ]:
             st.session_state["active_screen"] = requested_screen
     except Exception:
@@ -733,7 +752,7 @@ def _activate_class_and_open_dashboard(chosen_cls: str, chosen_lang: str, target
 
 
 def render_header():
-    """Render high-contrast Concept 1 top pill navigation bar (without left drawer on main screen)."""
+    """Render clean AksharaMitra branded header with dynamic class & language indicator (no duplicate nav bar)."""
     import akshara_class_content as cc
 
     robot_uri = get_aksharamitra_robot_logo_b64() or get_shr_trinity_logo_b64()
@@ -742,91 +761,56 @@ def render_header():
         if robot_uri
         else '<span style="font-size: 1.8rem;">🤖</span>'
     )
-    active_cls = str(st.session_state.get("selected_grade") or "Class 4")
+    active_student = get_active_authenticated_student()
+    active_cls = str(st.session_state.get("selected_grade") or active_student.get("grade") or "Class 4")
     if active_cls not in cc.ALL_CLASSES:
         active_cls = "Class 4"
     active_lang = str(st.session_state.get("selected_language") or "Telugu")
     if active_lang not in ("Telugu", "English"):
         active_lang = "Telugu"
-    cur_scr = st.session_state.get("active_screen", "student_dashboard")
 
+    theme_t = ds.get_age_theme_tokens(active_cls)
     with st.container(key="c1_pill_nav"):
-        nav_cols = st.columns([2.1, 0.88, 1.06, 0.96, 0.96, 0.90, 0.90, 0.92])
-        with nav_cols[0]:
-            st.markdown(
-                f"""
-                <div style="display:flex; align-items:center; gap:10px; padding:2px 0;">
+        st.markdown(
+            f"""
+            <div style="background:{theme_t['header_grad']}; border-radius:{theme_t['radius']}; padding:12px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; box-shadow:0 6px 18px rgba(15,23,42,0.12);">
+                <div style="display:flex; align-items:center; gap:12px;">
                     {logo_html}
                     <div>
-                        <div style="font-family:'Fredoka','Noto Sans Telugu',sans-serif; font-weight:800; font-size:1.2rem; color:#ffffff; line-height:1.1;">AksharaMitra</div>
-                        <div style="font-size:0.72rem; color:#fde047; font-weight:700;">అక్షరమిత్ర • {_html.escape(active_cls)} • {_html.escape(active_lang)}</div>
+                        <div style="font-family:{theme_t['heading_font']}; font-weight:800; font-size:1.28rem; color:#ffffff; line-height:1.15;">
+                            AksharaMitra <span style="font-weight:700; font-size:0.94rem; color:#fde047;">&bull; అక్షరమిత్ర</span>
+                        </div>
+                        <div style="font-size:0.78rem; color:#e0f2fe; font-weight:700;">
+                            {_html.escape(theme_t['band_label'])} &bull; SHR Trinity
+                        </div>
                     </div>
                 </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-        pill_targets = [
-            ("Home", "student_dashboard"),
-            ("Dashboard", "class_dashboard"),
-            ("Classes", "class_picker"),
-            ("Phonics", "akshara_phonics_lab"),
-            ("Topics", "reading_topics"),
-            ("Stories", "stories_world"),
-            ("Rhymes", "music_rhymes"),
-        ]
-        for idx, (lbl, scr) in enumerate(pill_targets, start=1):
-            is_cur = (scr == cur_scr) or (scr == "class_picker" and st.session_state.get("class_picker_open", False))
-            disp_lbl = f"● {lbl}" if is_cur else lbl
-            with nav_cols[idx]:
-                if st.button(disp_lbl, key=f"top_pill_{scr}", use_container_width=True):
-                    if scr == "class_picker":
-                        st.session_state["class_picker_open"] = not st.session_state.get("class_picker_open", False)
-                        st.session_state["left_menu_open"] = False
-                        st.rerun()
-                    else:
-                        st.session_state["active_user_role"] = "Student"
-                        st.session_state["left_menu_open"] = False
-                        st.session_state["class_picker_open"] = False
-                        st.session_state["active_screen"] = scr
-                        st.rerun()
-
-    # Quick Class Picker Panel toggled from top 'Classes' pill
-    if st.session_state.get("class_picker_open", False):
-        with st.container(key="class_picker_panel"):
-            cp_h1, cp_h2 = st.columns([3, 1])
-            with cp_h1:
-                st.markdown("#### 🎓 Select Your Class (తరగతి ఎంచుకోండి)")
-            with cp_h2:
-                if st.button("✕ Close", key="cp_close_btn", use_container_width=True):
-                    st.session_state["class_picker_open"] = False
-                    st.rerun()
-            cp_lang = st.radio("Language:", ["Telugu", "English"], index=(0 if active_lang == "Telugu" else 1), horizontal=True, key="cp_lang_radio")
-            for grp_title, grp_list in [
-                ("Early Years (Pre-Primary – UKG)", ["Pre-Primary", "Nursery", "LKG", "UKG"]),
-                ("Primary (Class 1 – Class 5)", ["Class 1", "Class 2", "Class 3", "Class 4", "Class 5"]),
-                ("Middle & High (Class 6 – Class 10)", ["Class 6", "Class 7", "Class 8", "Class 9", "Class 10"]),
-            ]:
-                st.caption(grp_title)
-                g_cols = st.columns(len(grp_list), gap="small")
-                for g_i, g_cls in enumerate(grp_list):
-                    with g_cols[g_i]:
-                        if st.button(g_cls, key=f"hdr_cp_{g_cls}", type="primary" if active_cls == g_cls else "secondary", use_container_width=True):
-                            _activate_class_and_open_dashboard(g_cls, cp_lang, "class_dashboard")
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span style="background:{theme_t['badge_bg']}; color:{theme_t['badge_fg']}; padding:6px 14px; border-radius:999px; font-size:0.84rem; font-weight:800;">
+                        🎓 Active Class: {_html.escape(active_cls)}
+                    </span>
+                    <span style="background:rgba(255,255,255,0.20); color:#ffffff; border:1.5px solid rgba(255,255,255,0.45); padding:5px 12px; border-radius:999px; font-size:0.82rem; font-weight:800;">
+                        🌐 {_html.escape(active_lang)}
+                    </span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 
 def render_sidebar():
-    """Render professional navigation sidebar with AksharaMitra Robot Logo branding."""
+    """Render the SINGLE left-side hamburger navigation menu with Branding, 11 App Links, Account Section, and Sign Out."""
     logo_uri = get_aksharamitra_robot_logo_b64() or get_shr_trinity_logo_b64()
     sidebar_logo_html = (
-        f'<img src="{logo_uri}" alt="SHR Trinity" style="width: 58px; height: 58px; border-radius: 50%; object-fit: contain; background: #ffffff; padding: 3px; border: 2px solid #1e40af; margin-bottom: 6px; box-shadow: 0 3px 8px rgba(0,0,0,0.12);" />'
+        f'<img src="{logo_uri}" alt="SHR Trinity" style="width: 58px; height: 58px; border-radius: 50%; object-fit: contain; background: #ffffff; padding: 3px; border: 2px solid #0099e5; margin-bottom: 6px; box-shadow: 0 3px 8px rgba(0,0,0,0.12);" />'
         if logo_uri
         else '<div style="font-size: 2.2rem; margin-bottom: 4px;">📖</div>'
     )
     with st.sidebar:
         st.markdown(
             f"""
-            <div style="text-align: center; padding: 10px 0 16px 0; border-bottom: 1px solid #e2e8f0;">
+            <div style="text-align: center; padding: 10px 0 14px 0; border-bottom: 1px solid #bae6fd;">
                 {sidebar_logo_html}
                 <div style="font-weight: 800; font-size: 1.08rem; color: #1e3a8a;">AksharaMitra (అక్షరమిత్ర)</div>
                 <div style="font-size: 0.78rem; font-weight: 600; color: #0d9488; margin-top: 2px;">Every Child Heard. Every Reader Empowered.</div>
@@ -837,57 +821,7 @@ def render_sidebar():
         )
 
         import akshara_class_content as cc_sb
-        sb_cls_cur = str(st.session_state.get("selected_grade") or "Class 4")
-        if sb_cls_cur not in cc_sb.ALL_CLASSES:
-            sb_cls_cur = "Class 4"
-        sb_lang_cur = str(st.session_state.get("selected_language") or "Telugu")
-        if sb_lang_cur not in ("Telugu", "English"):
-            sb_lang_cur = "Telugu"
-        sb_cur_scr = st.session_state.get("active_screen", "student_dashboard")
-
-        # Left Three-Line (☰) Menu placed cleanly in the Left Sidebar ABOVE Student/Teacher/Parent Role
-        menu_btn_lbl = "✕  Close Menu" if st.session_state.get("left_menu_open", False) else "☰  Menu (Home • Settings)"
-        if st.button(menu_btn_lbl, key="sb_menu_hamburger", use_container_width=True):
-            st.session_state["left_menu_open"] = not st.session_state.get("left_menu_open", False)
-            st.rerun()
-
-        if st.session_state.get("left_menu_open", False):
-            with st.container(key="sb_menu_drawer"):
-                st.markdown("**☰ Quick Menu**")
-                drawer_items = [
-                    ("🏠 Home", "student_dashboard"),
-                    (f"🎯 Class Dashboard ({sb_cls_cur})", "class_dashboard"),
-                    ("🔤 Phonics & Letters", "akshara_phonics_lab"),
-                    ("📚 Reading Topics (1,120+)", "reading_topics"),
-                    ("🎙️ Reading Assessment", "reading_assessment"),
-                    ("✏️ Spelling Studio", "spelling_practice"),
-                    ("📖 Stories World", "stories_world"),
-                    ("🎵 Music & Rhymes", "music_rhymes"),
-                    ("🎮 Learning Games", "learning_games"),
-                    ("❓ Help & Guide", "help_guide"),
-                ]
-                for dlbl, dscr in drawer_items:
-                    if st.button(
-                        dlbl,
-                        key=f"sb_drawer_{dscr}",
-                        type="primary" if sb_cur_scr == dscr else "secondary",
-                        use_container_width=True,
-                    ):
-                        st.session_state["active_user_role"] = "Student"
-                        st.session_state["left_menu_open"] = False
-                        st.session_state["active_screen"] = dscr
-                        st.rerun()
-
-                st.markdown("---")
-                st.markdown("**⚙️ Settings**")
-                sb_lang = st.radio("Language (భాష):", ["Telugu", "English"], index=(0 if sb_lang_cur == "Telugu" else 1), horizontal=True, key="sb_set_lang")
-                sb_cls = st.selectbox("Class (తరగతి):", cc_sb.ALL_CLASSES, index=cc_sb.ALL_CLASSES.index(sb_cls_cur), key="sb_set_cls")
-                if st.button("Apply & Open Dashboard ➜", key="sb_set_apply", type="primary", use_container_width=True):
-                    _activate_class_and_open_dashboard(sb_cls, sb_lang, "class_dashboard")
-
-        st.markdown("### 📌 Navigation Flow")
-
-        # Role Selector (syncs with authenticated user's role if present)
+        active_student = get_active_authenticated_student()
         auth_user = st.session_state.get("authenticated_user") or {}
         db_role_raw = str(auth_user.get("user_role") or "student").strip().lower()
         role_map_from_db = {"student": "Student", "teacher": "Teacher", "parent": "Parent"}
@@ -895,105 +829,251 @@ def render_sidebar():
             st.session_state["active_user_role"] = role_map_from_db[db_role_raw]
             st.session_state["role_initialized_from_auth"] = True
 
-        role_options = ["Student", "Teacher", "Parent"]
-        role_labels = {
-            "Student": "🎒 Student Mode",
-            "Teacher": "👩‍🏫 Teacher Mode",
-            "Parent": "👪 Parent Mode",
-        }
-        curr_role = st.session_state.get("active_user_role", "Student")
-        if curr_role not in role_options:
-            curr_role = "Student"
-        selected_role = st.radio(
-            "👤 Active User Role (పాత్ర):",
-            options=role_options,
-            format_func=lambda r: role_labels[r],
-            index=role_options.index(curr_role),
-            key="sidebar_role_switcher",
-            horizontal=False,
-        )
-        if selected_role != st.session_state.get("active_user_role"):
-            st.session_state["active_user_role"] = selected_role
-            if selected_role == "Teacher":
-                st.session_state["active_screen"] = "teacher_dashboard"
-            elif selected_role == "Parent":
-                st.session_state["active_screen"] = "parent_dashboard"
-            else:
-                if st.session_state["active_screen"] in ("teacher_dashboard", "parent_dashboard"):
-                    st.session_state["active_screen"] = "student_dashboard"
+        sb_cls_cur = str(st.session_state.get("selected_grade") or active_student.get("grade") or "Class 4")
+        if sb_cls_cur not in cc_sb.ALL_CLASSES:
+            sb_cls_cur = "Class 4"
+        sb_lang_cur = str(st.session_state.get("selected_language") or "Telugu")
+        if sb_lang_cur not in ("Telugu", "English"):
+            sb_lang_cur = "Telugu"
+        sb_cur_scr = st.session_state.get("active_screen", "student_dashboard")
+
+        # Existing LEFT-SIDE Hamburger Menu Button (ONLY navigation entry point)
+        menu_btn_lbl = "✕  Close Menu" if st.session_state.get("left_menu_open", False) else "☰  Menu"
+        if st.button(menu_btn_lbl, key="sb_menu_hamburger", use_container_width=True):
+            st.session_state["left_menu_open"] = not st.session_state.get("left_menu_open", False)
             st.rerun()
 
-        st.markdown(
-            "<div style='font-size: 0.76rem; font-weight: 800; color: #1e40af; text-transform: uppercase; letter-spacing: 0.06em; margin: 10px 0 6px 0;'>🎒 Student Learning Modules</div>",
-            unsafe_allow_html=True,
-        )
-        student_nav_options = [
-            ("student_dashboard", "1. Home & Class Selector", "🏠"),
-            ("class_dashboard", "2. Class Dashboard", "🎯"),
-            ("reading_topics", "3. Reading Topics (1,120+)", "📚"),
-            ("reading_assessment", "4. Reading & Listen-Follow", "🎙️"),
-            ("spelling_practice", "5. Spelling Studio", "✏️"),
-            ("akshara_phonics_lab", "6. Aksharamala & Phonics", "🔤"),
-            ("stories_world", "7. Stories World", "📖"),
-            ("music_rhymes", "8. Rhymes & Poems", "🎵"),
-            ("learning_games", "9. Games & Grammar", "🎮"),
-            ("daily_challenges", "10. Daily Challenges", "📅"),
-            ("reward_shop", "11. Robot Reward Shop", "🛍️"),
-            ("bilingual_library", "12. Library & Companion", "🗂️"),
-            ("reading_analysis", "13. AI Reading Analysis", "🔍"),
-            ("assessment_results", "14. Results & Remedial Plan", "📊"),
-            ("help_guide", "15. Help & User Guide", "❓"),
-        ]
-        for screen_key, label, icon in student_nav_options:
-            is_active = st.session_state["active_screen"] == screen_key
-            button_label = f"{icon} {label}" if not is_active else f"👉 {label}"
-            btn_type = "primary" if is_active else "secondary"
-            if st.button(button_label, key=f"nav_{screen_key}", use_container_width=True, type=btn_type):
-                st.session_state["active_screen"] = screen_key
-                st.rerun()
+        if st.session_state.get("left_menu_open", False):
+            with st.container(key="sb_menu_drawer"):
+                st.markdown(
+                    "<div style='font-size:0.74rem; font-weight:800; color:#0284c7; letter-spacing:0.06em; margin-bottom:6px;'>NAVIGATION MENU</div>",
+                    unsafe_allow_html=True,
+                )
+                # Exact 11 Navigation Items in Exact Required Order (Teacher & Parent right after Rhymes)
+                drawer_items = [
+                    ("🏠 Home", "student_dashboard", "Student"),
+                    ("🎯 Dashboard", "class_dashboard", "Student"),
+                    ("🎓 Class", "class_picker", "Student"),
+                    ("🔤 Phonics", "akshara_phonics_lab", "Student"),
+                    ("📚 Topics", "reading_topics", "Student"),
+                    ("📖 Stories", "stories_world", "Student"),
+                    ("🎮 Games", "learning_games", "Student"),
+                    ("🎵 Rhymes", "music_rhymes", "Student"),
+                    ("👩‍🏫 Teacher", "teacher_dashboard", "Teacher"),
+                    ("👪 Parent", "parent_dashboard", "Parent"),
+                    ("❓ Help", "help_guide", "Student"),
+                ]
+                for dlbl, dscr, drole in drawer_items:
+                    is_active = (sb_cur_scr == dscr)
+                    if st.button(
+                        dlbl,
+                        key=f"sb_drawer_{dscr}",
+                        type="primary" if is_active else "secondary",
+                        use_container_width=True,
+                    ):
+                        st.session_state["active_user_role"] = drole
+                        st.session_state["left_menu_open"] = False
+                        st.session_state["active_screen"] = dscr
+                        st.rerun()
 
-        st.markdown(
-            "<div style='font-size: 0.76rem; font-weight: 800; color: #0d9488; text-transform: uppercase; letter-spacing: 0.06em; margin: 14px 0 6px 0;'>👩‍🏫 Teacher Portal</div>",
-            unsafe_allow_html=True,
-        )
-        is_teacher_active = st.session_state["active_screen"] == "teacher_dashboard"
-        t_label = "👩‍🏫 7. Teacher Intelligence" if not is_teacher_active else "👉 7. Teacher Intelligence"
-        if st.button(t_label, key="nav_teacher_dashboard", use_container_width=True, type="primary" if is_teacher_active else "secondary"):
-            st.session_state["active_screen"] = "teacher_dashboard"
-            st.rerun()
+                # Visual divider between Learning Navigation & Account Section
+                st.markdown(
+                    "<hr style='border:none; border-top:2px solid #bae6fd; margin:12px 0;' />",
+                    unsafe_allow_html=True,
+                )
+                st.markdown(
+                    "<div style='font-size:0.74rem; font-weight:800; color:#0284c7; letter-spacing:0.06em; margin-bottom:6px;'>ACCOUNT</div>",
+                    unsafe_allow_html=True,
+                )
 
-        st.markdown(
-            "<div style='font-size: 0.76rem; font-weight: 800; color: #7c3aed; text-transform: uppercase; letter-spacing: 0.06em; margin: 14px 0 6px 0;'>👪 Parent Portal</div>",
-            unsafe_allow_html=True,
-        )
-        is_parent_active = st.session_state["active_screen"] == "parent_dashboard"
-        p_label = "👪 8. Parent & Offline Mode" if not is_parent_active else "👉 8. Parent & Offline Mode"
-        if st.button(p_label, key="nav_parent_dashboard", use_container_width=True, type="primary" if is_parent_active else "secondary"):
-            st.session_state["active_screen"] = "parent_dashboard"
-            st.rerun()
+                # 12. My Account
+                if st.button(
+                    "👤 My Account",
+                    key="sb_drawer_my_account",
+                    type="primary" if sb_cur_scr == "my_account" else "secondary",
+                    use_container_width=True,
+                ):
+                    st.session_state["active_user_role"] = "Student"
+                    st.session_state["left_menu_open"] = False
+                    st.session_state["active_screen"] = "my_account"
+                    st.rerun()
 
-        st.markdown("---")
+                # 13. User Profile / Registered Email Address (dynamic, never hardcoded)
+                safe_sb_name = _html.escape(str(active_student.get("name") or "Learner"))
+                safe_sb_email = _html.escape(str(active_student.get("email") or "Not provided"))
+                safe_sb_id = _html.escape(str(active_student.get("student_id") or "USR-GUEST"))
+                st.markdown(
+                    f"""
+                    <div style="background:#ffffff; border:1.5px solid #bae6fd; border-radius:12px; padding:10px 12px; margin:8px 0; font-size:0.82rem; color:#0f172a; line-height:1.45; word-break:break-word;">
+                        <div style="font-weight:800; color:#0099e5; margin-bottom:2px;">{safe_sb_name}</div>
+                        <div style="font-size:0.76rem; color:#475569;">ID: <code>{safe_sb_id}</code> &bull; Class: <b>{_html.escape(sb_cls_cur)}</b></div>
+                        <div style="font-size:0.78rem; color:#0f172a; margin-top:4px;">📧 {safe_sb_email}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
 
-        # Active Logged-In Account Summary (Strictly isolated per user)
-        st.markdown("#### 👤 Your Account")
-        active_student = get_active_authenticated_student()
-        summary = active_student["summary"]
-        safe_email = active_student["email"] or "Not provided"
-        st.info(
-            f"**Name:** {active_student['name']}\n\n"
-            f"**Email:** {safe_email}\n\n"
-            f"**Account ID:** `{active_student['student_id']}`\n\n"
-            f"**Level:** {active_student['reading_level']}\n\n"
-            f"**Streak:** {summary['streak_days']} days"
-        )
+                # 14. Account Settings
+                with st.expander("⚙️ Account Settings", expanded=False):
+                    sb_lang = st.radio("Language (భాష):", ["Telugu", "English"], index=(0 if sb_lang_cur == "Telugu" else 1), horizontal=True, key="sb_set_lang")
+                    sb_cls = st.selectbox("Class (తరగతి):", cc_sb.ALL_CLASSES, index=cc_sb.ALL_CLASSES.index(sb_cls_cur), key="sb_set_cls")
+                    if st.button("Apply & Open Dashboard ➜", key="sb_set_apply", type="primary", use_container_width=True):
+                        _activate_class_and_open_dashboard(sb_cls, sb_lang, "class_dashboard")
+
+                # 15. Sign Out at the very bottom of the hamburger menu
+                if st.button("🚪 Sign Out", key="sb_drawer_sign_out", use_container_width=True):
+                    try:
+                        if "guest" in st.query_params:
+                            del st.query_params["guest"]
+                    except Exception:
+                        pass
+                    st.session_state["left_menu_open"] = False
+                    auth_guard.clear_authenticated_session()
+                    st.rerun()
 
         st.markdown("---")
         st.markdown("#### ℹ️ About AksharaMitra")
         st.caption(
             "**AksharaMitra (అక్షరమిత్ర)** is a student-focused bilingual reading and learning companion by **SHR Trinity**, "
-            "designed to help students in Classes 1–10 improve their Telugu and English reading skills.\n\n"
+            "designed for Pre-Primary through Class 10.\n\n"
             "*ప్రతి చిన్నారి స్వరం వినిపించాలి • ప్రతి చదువు మెరుగుపడాలి*"
         )
+
+
+def render_class_picker_page():
+    """Render clean, responsive Class & Language Selection screen opened from Hamburger -> Class."""
+    import akshara_class_content as cc
+
+    active_student = get_active_authenticated_student()
+    curr_cls = str(st.session_state.get("selected_grade") or active_student.get("grade") or "Class 4")
+    if curr_cls not in cc.ALL_CLASSES:
+        curr_cls = "Class 4"
+    curr_lang = str(st.session_state.get("selected_language") or "Telugu")
+    if curr_lang not in ("Telugu", "English"):
+        curr_lang = "Telugu"
+
+    ds.render_module_hero(
+        "🎓 Select Your Class (తరగతి ఎంచుకోండి)",
+        "Choose your language and class to open your personalized dashboard, passages, stories, rhymes, and spelling.",
+        badge_text="CLASS & LANGUAGE SELECTOR",
+        icon="🎓",
+    )
+
+    sel_lang = st.radio(
+        "Preferred Reading Language (భాష):",
+        ["Telugu", "English"],
+        index=(0 if curr_lang == "Telugu" else 1),
+        horizontal=True,
+        key="cp_page_lang",
+    )
+    if sel_lang != curr_lang:
+        st.session_state["selected_language"] = sel_lang
+        st.session_state["selected_lang"] = sel_lang
+
+    for grp in cc.CLASS_GROUPS:
+        st.markdown(
+            f"""
+            <div style="background:{grp['bg']}; border-left:5px solid {grp['accent']}; border-radius:14px; padding:12px 16px; margin:12px 0 8px 0;">
+                <div style="font-weight:800; font-size:1.05rem; color:#0f172a;">{_html.escape(grp['title'])}</div>
+                <div style="font-size:0.84rem; color:#475569;">{_html.escape(grp['subtitle'])}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        grp_classes = grp["classes"]
+        per_row = 3 if len(grp_classes) > 4 else 2
+        for r_i in range(0, len(grp_classes), per_row):
+            chunk = grp_classes[r_i : r_i + per_row]
+            cols = st.columns(len(chunk), gap="medium")
+            for c_j, c_name in enumerate(chunk):
+                with cols[c_j]:
+                    if st.button(
+                        f"🎓 {c_name}",
+                        key=f"cp_btn_{c_name}",
+                        type="primary" if curr_cls == c_name else "secondary",
+                        use_container_width=True,
+                    ):
+                        _activate_class_and_open_dashboard(c_name, sel_lang, "class_dashboard")
+
+
+def render_my_account_page():
+    """Render My Account & User Profile screen opened cleanly from the left Hamburger Menu."""
+    import akshara_class_content as cc
+
+    student = get_active_authenticated_student()
+    summary = student["summary"]
+    wallet = learn_engine.get_star_wallet(student["student_id"])
+    curr_cls = str(st.session_state.get("selected_grade") or student.get("grade") or "Class 4")
+    if curr_cls not in cc.ALL_CLASSES:
+        curr_cls = "Class 4"
+    curr_lang = str(st.session_state.get("selected_language") or "Telugu")
+    if curr_lang not in ("Telugu", "English"):
+        curr_lang = "Telugu"
+
+    ds.render_module_hero(
+        f"👤 My Account — {student['name']}",
+        "Your registered profile details, reading progress, and quick study tools.",
+        badge_text="USER PROFILE & ACCOUNT",
+        icon="👤",
+    )
+
+    p1, p2 = st.columns([1.2, 1.0], gap="large")
+    with p1:
+        safe_name = _html.escape(str(student.get("name") or "Learner"))
+        safe_email = _html.escape(str(student.get("email") or "Not provided"))
+        safe_id = _html.escape(str(student.get("student_id") or "USR-GUEST"))
+        safe_lvl = _html.escape(str(student.get("reading_level") or "New Learner"))
+        st.markdown(
+            f"""
+            <div style="background:#ffffff; border:2px solid #bae6fd; border-radius:20px; padding:20px 24px; box-shadow:0 8px 20px rgba(0,153,229,0.08);">
+                <h3 style="margin:0 0 12px 0; color:#1e3a8a;">🪪 User Profile</h3>
+                <div style="font-size:0.95rem; line-height:1.9; color:#0f172a;">
+                    <div><b>Full Name:</b> {safe_name}</div>
+                    <div><b>Registered Email:</b> {safe_email}</div>
+                    <div><b>Account ID:</b> <code>{safe_id}</code></div>
+                    <div><b>Active Class:</b> {_html.escape(curr_cls)}</div>
+                    <div><b>Language:</b> {_html.escape(curr_lang)}</div>
+                    <div><b>Reading Level:</b> {safe_lvl}</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with p2:
+        st.markdown(
+            f"""
+            <div style="background:#ffffff; border:2px solid #a7f3d0; border-radius:20px; padding:20px 24px; box-shadow:0 8px 20px rgba(32,201,151,0.10);">
+                <h3 style="margin:0 0 12px 0; color:#0f172a;">🌟 Learning Summary</h3>
+                <div style="display:grid; grid-template-columns:repeat(2,minmax(110px,1fr)); gap:10px;">
+                    <div style="background:#f0f9ff; border-radius:14px; padding:12px; text-align:center;"><div style="font-size:1.35rem; font-weight:800; color:#0099e5;">{summary['sessions_started']}</div><div style="font-size:0.78rem; color:#475569;">Sessions</div></div>
+                    <div style="background:#fef9c3; border-radius:14px; padding:12px; text-align:center;"><div style="font-size:1.35rem; font-weight:800; color:#d97706;">{wallet['available_stars']}</div><div style="font-size:0.78rem; color:#475569;">Available Stars</div></div>
+                    <div style="background:#ecfdf5; border-radius:14px; padding:12px; text-align:center;"><div style="font-size:1.35rem; font-weight:800; color:#059669;">{summary['completed_assessments']}</div><div style="font-size:0.78rem; color:#475569;">Assessments</div></div>
+                    <div style="background:#fdf2f8; border-radius:14px; padding:12px; text-align:center;"><div style="font-size:1.35rem; font-weight:800; color:#db2777;">{summary['streak_days']}d</div><div style="font-size:0.78rem; color:#475569;">Streak</div></div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("#### 🧰 Extra Study & Progress Tools")
+    extra_tools = [
+        ("🎙️ Reading Assessment", "reading_assessment"),
+        ("✏️ Spelling Studio", "spelling_practice"),
+        ("📅 Daily Challenges", "daily_challenges"),
+        ("🛍️ Robot Reward Shop", "reward_shop"),
+        ("🗂️ Bilingual Library", "bilingual_library"),
+        ("🔍 AI Reading Analysis", "reading_analysis"),
+        ("📊 Results & Remedial", "assessment_results"),
+    ]
+    for r_i in range(0, len(extra_tools), 4):
+        chunk = extra_tools[r_i : r_i + 4]
+        t_cols = st.columns(len(chunk), gap="medium")
+        for c_j, (tlbl, tscr) in enumerate(chunk):
+            with t_cols[c_j]:
+                if st.button(tlbl, key=f"acct_tool_{tscr}", use_container_width=True):
+                    st.session_state["active_screen"] = tscr
+                    st.rerun()
 
 
 # ============================================================================
@@ -1036,29 +1116,93 @@ def render_student_dashboard():
         else robot_img_html
     )
 
-    with st.container(key="c1_hero_box"):
-        h_left, h_right = st.columns([1.35, 1.15], gap="large")
-        with h_left:
-            st.markdown(
-                f"""
-                <div style="background:#ffffff; border-radius:30px; padding:24px 28px; box-shadow:0 12px 28px rgba(15,23,42,0.10);">
-                    <span style="background:#e0f2fe; color:#0099e5; padding:4px 12px; border-radius:999px; font-weight:800; font-size:0.76rem;">
-                        ✨ Welcome back, {safe_name}! • {_html.escape(student['grade'])} • {safe_email}
-                    </span>
-                    <h1 style="margin:12px 0 8px 0; color:#1e3a8a; font-family:'Fredoka','Nunito',sans-serif; font-size:2.2rem; line-height:1.15;">
-                        Where Young Readers<br>
-                        <span style="color:#f59e0b;">Grow</span> <span style="color:#ec4899;">Big Dreams</span>
-                    </h1>
-                    <p style="margin:0 0 10px 0; color:#475569; font-size:0.98rem; line-height:1.5;">
-                        A safe, joyful Telugu &amp; English reading universe where every child learns letters, stories, and fluency every single day.
-                    </p>
+    import akshara_class_content as cc
+    curr_lang = st.session_state.get("selected_language", "Telugu")
+    if curr_lang not in ("Telugu", "English"):
+        curr_lang = "Telugu"
+    curr_cls = str(st.session_state.get("selected_grade") or student.get("grade") or "Class 4")
+    if curr_cls not in cc.ALL_CLASSES:
+        curr_cls = "Class 4"
+
+    age_band = ds.get_age_group(curr_cls)
+    theme_t = ds.get_age_theme_tokens(curr_cls)
+    if age_band in ("group_c_middle", "group_d_senior"):
+        is_senior = (age_band == "group_d_senior")
+        hero_title = (
+            "Precision Reading, Fluency &amp; Analytical Mastery"
+            if is_senior
+            else "Master Bilingual Reading, Vocabulary &amp; Comprehension"
+        )
+        hero_sub = (
+            "Structured Telugu &amp; English reading assessments, WCPM pace benchmarks, and class-aligned literary passages."
+            if is_senior
+            else "Build strong reading fluency, word clarity, and comprehension across structured Telugu &amp; English passages."
+        )
+        st.markdown(
+            f"""
+            <div style="background:{theme_t['hero_grad']}; color:#ffffff; border-radius:{theme_t['radius']}; padding:24px 28px; margin-bottom:14px; box-shadow:{theme_t['hero_shadow']}; border-bottom:{theme_t['border_bottom']};">
+                <span style="background:{theme_t['badge_bg']}; color:{theme_t['badge_fg']}; padding:4px 12px; border-radius:999px; font-size:0.78rem; font-weight:800;">
+                    🎓 Welcome back, {safe_name} &bull; {_html.escape(curr_cls)} &bull; {_html.escape(curr_lang)}
+                </span>
+                <h1 style="margin:12px 0 8px 0; color:#ffffff; font-size:1.85rem; line-height:1.2;">{hero_title}</h1>
+                <p style="margin:0 0 14px 0; color:{theme_t['sub_fg']}; font-size:0.95rem; line-height:1.5;">{hero_sub}</p>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px;">
+                    <div style="background:rgba(255,255,255,0.12); border-radius:10px; padding:10px 12px;"><div style="font-size:1.25rem; font-weight:800;">{summary['completed_assessments']}</div><div style="font-size:0.76rem; color:{theme_t['sub_fg']};">Assessments</div></div>
+                    <div style="background:rgba(255,255,255,0.12); border-radius:10px; padding:10px 12px;"><div style="font-size:1.25rem; font-weight:800;">{int(round(summary['reading_progress_pct']))}%</div><div style="font-size:0.76rem; color:{theme_t['sub_fg']};">Reading Progress</div></div>
+                    <div style="background:rgba(255,255,255,0.12); border-radius:10px; padding:10px 12px;"><div style="font-size:1.25rem; font-weight:800;">{summary['streak_days']}d</div><div style="font-size:0.76rem; color:{theme_t['sub_fg']};">Active Streak</div></div>
+                    <div style="background:rgba(255,255,255,0.12); border-radius:10px; padding:10px 12px;"><div style="font-size:1.25rem; font-weight:800;">{wallet['available_stars']}</div><div style="font-size:0.76rem; color:{theme_t['sub_fg']};">Stars Earned</div></div>
                 </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            hc1, hc2, hc3 = st.columns([1.15, 1.15, 0.95])
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        hc1, hc2, hc3 = st.columns(3, gap="medium")
+        with hc1:
+            if st.button(f"🎯 Open {curr_cls} Dashboard ➜", key="c1_hero_adv_btn", type="primary", use_container_width=True):
+                st.session_state["active_screen"] = "class_dashboard"
+                st.rerun()
+        with hc2:
+            if st.button("🎙️ Start Reading Assessment", key="c1_hero_read_btn", use_container_width=True):
+                st.session_state["active_screen"] = "reading_assessment"
+                st.rerun()
+        with hc3:
+            if st.button("📚 Browse Class Topics", key="c1_hero_shop_btn", use_container_width=True):
+                st.session_state["active_screen"] = "reading_topics"
+                st.rerun()
+    else:
+        with st.container(key="c1_hero_box"):
+            h_left, h_right = st.columns([1.35, 1.15], gap="large")
+            with h_left:
+                st.markdown(
+                    f"""
+                    <div style="background:#ffffff; border-radius:26px; padding:22px 24px; box-shadow:0 12px 28px rgba(15,23,42,0.10); box-sizing:border-box;">
+                        <span style="background:#e0f2fe; color:#0369a1; padding:4px 12px; border-radius:999px; font-weight:800; font-size:0.78rem; display:inline-block;">
+                            ✨ Welcome back, {safe_name}! &bull; {_html.escape(curr_cls)}
+                        </span>
+                        <h1 style="margin:12px 0 8px 0; color:#1e3a8a; font-family:'Fredoka','Nunito',sans-serif; font-size:2.05rem; line-height:1.15;">
+                            Where Young Readers<br>
+                            <span style="color:#d97706;">Grow</span> <span style="color:#db2777;">Big Dreams</span>
+                        </h1>
+                        <p style="margin:0; color:#334155; font-size:0.96rem; line-height:1.5;">
+                            A safe, joyful Telugu &amp; English reading universe where every child learns letters, stories, and fluency every single day.
+                        </p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            with h_right:
+                st.markdown(
+                    f"""
+                    <div style="border:4px solid #ffffff; border-radius:30px; overflow:hidden; background:#e0f7ff; box-shadow:0 14px 32px rgba(0,143,213,0.20);">
+                        {scene_img_html}
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+            hc1, hc2, hc3 = st.columns(3, gap="medium")
             with hc1:
-                if st.button("🎯 Open Class Dashboard ➜", key="c1_hero_adv_btn", use_container_width=True):
+                if st.button(f"🎯 Open {curr_cls} Dashboard ➜", key="c1_hero_adv_btn", type="primary", use_container_width=True):
                     st.session_state["active_screen"] = "class_dashboard"
                     st.rerun()
             with hc2:
@@ -1069,51 +1213,33 @@ def render_student_dashboard():
                 if st.button(f"⭐ {wallet['available_stars']} Shop", key="c1_hero_shop_btn", use_container_width=True):
                     st.session_state["active_screen"] = "reward_shop"
                     st.rerun()
-        with h_right:
+
+        # Overlapping Orange Mascot + 4-Icon White Trust Strip (for Early & Primary readers)
+        orange_uri = _hs_uri("orange_mascot.png")
+        om_col, strip_col = st.columns([0.55, 3.45], gap="small")
+        with om_col:
+            if orange_uri:
+                st.markdown(f'<div style="text-align:center; margin-top:6px;"><img src="{orange_uri}" alt="AksharaMitra Mascot" style="width:100%; max-width:96px; border-radius:18px;" /></div>', unsafe_allow_html=True)
+        with strip_col:
             st.markdown(
-                f"""
-                <div style="border:4px solid #ffffff; border-radius:36px; overflow:hidden; background:#e0f7ff; box-shadow:0 14px 32px rgba(0,143,213,0.20);">
-                    {scene_img_html}
+                """
+                <div style="background:#ffffff; border-radius:22px; padding:14px 20px; margin:14px 0 18px 0; box-shadow:0 8px 24px rgba(15,23,42,0.08); display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; text-align:center;">
+                    <div><div style="font-size:1.5rem;">📚</div><b style="color:#1e3a8a;font-size:0.9rem;">Play &amp; Learn</b><div style="font-size:0.78rem;color:#334155;">Learning through stories &amp; play</div></div>
+                    <div><div style="font-size:1.5rem;">🛡️</div><b style="color:#1e3a8a;font-size:0.9rem;">Safe Environment</b><div style="font-size:0.78rem;color:#334155;">Child-safe Telugu &amp; English</div></div>
+                    <div><div style="font-size:1.5rem;">👩‍🏫</div><b style="color:#1e3a8a;font-size:0.9rem;">Expert Teachers &amp; AI</b><div style="font-size:0.78rem;color:#334155;">Verified reading support</div></div>
+                    <div><div style="font-size:1.5rem;">💖</div><b style="color:#1e3a8a;font-size:0.9rem;">Happy Readers</b><div style="font-size:0.78rem;color:#334155;">Building confidence daily</div></div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-
-    # Overlapping Orange Mascot + 4-Icon White Trust Strip (matching reference)
-    orange_uri = _hs_uri("orange_mascot.png")
-    om_col, strip_col = st.columns([0.55, 3.45], gap="small")
-    with om_col:
-        if orange_uri:
-            st.markdown(f'<div style="text-align:center; margin-top:6px;"><img src="{orange_uri}" alt="AksharaMitra Mascot" style="width:100%; max-width:96px; border-radius:18px;" /></div>', unsafe_allow_html=True)
-    with strip_col:
-        st.markdown(
-            """
-            <div style="background:#ffffff; border-radius:22px; padding:14px 20px; margin:14px 0 18px 0; box-shadow:0 8px 24px rgba(15,23,42,0.08); display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; text-align:center;">
-                <div><div style="font-size:1.5rem;">📚</div><b style="color:#1e3a8a;font-size:0.9rem;">Play &amp; Learn</b><div style="font-size:0.76rem;color:#64748b;">Learning through stories &amp; play</div></div>
-                <div><div style="font-size:1.5rem;">🛡️</div><b style="color:#1e3a8a;font-size:0.9rem;">Safe Environment</b><div style="font-size:0.76rem;color:#64748b;">Child-safe Telugu &amp; English</div></div>
-                <div><div style="font-size:1.5rem;">👩‍🏫</div><b style="color:#1e3a8a;font-size:0.9rem;">Expert Teachers &amp; AI</b><div style="font-size:0.76rem;color:#64748b;">Verified reading support</div></div>
-                <div><div style="font-size:1.5rem;">💖</div><b style="color:#1e3a8a;font-size:0.9rem;">Happy Readers</b><div style="font-size:0.76rem;color:#64748b;">Building confidence daily</div></div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
 
     if is_new_user:
         st.info(
             "Your reading journey starts here! Complete your first reading activity to see your progress and achievements."
         )
 
-    import akshara_class_content as cc
-
-    curr_lang = st.session_state.get("selected_language", "Telugu")
-    if curr_lang not in ("Telugu", "English"):
-        curr_lang = "Telugu"
-    curr_cls = st.session_state.get("selected_grade", "Class 4")
-    if curr_cls not in cc.ALL_CLASSES:
-        curr_cls = "Class 4"
-
     # Compact Bilingual Language Toggle right above Our Programs
-    l_c1, l_c2, l_c3 = st.columns([1.1, 1.1, 1.8])
+    l_c1, l_c2, l_c3 = st.columns([1.1, 1.1, 1.8], gap="medium")
     with l_c1:
         if st.button(
             "🅰️ తెలుగు (Telugu)",
@@ -1140,126 +1266,131 @@ def render_student_dashboard():
         if st.button(f"🎯 Go to {curr_cls} Dashboard ({curr_lang}) ➔", key="home_open_active_cd", type="primary", use_container_width=True):
             _activate_class_and_open_dashboard(curr_cls, curr_lang, "class_dashboard")
 
-    # Restored "Our Programs" 4 Pastel Rounded Cards with Selectable Class Buttons under Each Stage
-    st.markdown("<h2 style='text-align:center; color:#1e3a8a; font-family:Fredoka,sans-serif; margin:12px 0 4px 0;'>Our Programs — Select Your Class</h2>", unsafe_allow_html=True)
-    st.caption("<div style='text-align:center; margin-bottom:10px;'>Click any class below to open its dedicated dashboard, stories, rhymes, letters &amp; reading topics.</div>", unsafe_allow_html=True)
+    # Restored "Our Programs" 4 Pastel Rounded Cards in a spacious 2x2 Grid (zero clipped cards or buttons)
+    st.markdown("<h2 style='text-align:center; color:#1e3a8a; font-family:Fredoka,sans-serif; margin:14px 0 4px 0;'>Our Programs — Select Your Class</h2>", unsafe_allow_html=True)
+    st.markdown("<div style='text-align:center; color:#475569; font-size:0.9rem; margin-bottom:12px;'>Click any class below to open its dedicated dashboard, stories, rhymes, letters &amp; 500 learning items.</div>", unsafe_allow_html=True)
 
-    prog_cols = st.columns(4, gap="medium")
     programs = [
         ("Pre-Primary – UKG", "2.5 – 6 Years", "A joyful start with letters, sounds & stories.", "#fefce8", "#f59e0b", _hs_uri("prog_1.png"), ["Pre-Primary", "Nursery", "LKG", "UKG"]),
         ("Classes 1 – 2", "6 – 8 Years", "Phonics, Guninthalu, simple words & reading.", "#f0f9ff", "#0099e5", _hs_uri("prog_2.png"), ["Class 1", "Class 2"]),
         ("Classes 3 – 5", "8 – 11 Years", "Fluency, vocabulary, grammar & story comprehension.", "#fdf2f8", "#ec4899", _hs_uri("prog_3.png"), ["Class 3", "Class 4", "Class 5"]),
         ("Classes 6 – 10", "11 – 16 Years", "Analytical reading, mastery & advanced skills.", "#f0fdf4", "#20c997", _hs_uri("prog_4.png"), ["Class 6", "Class 7", "Class 8", "Class 9", "Class 10"]),
     ]
-    for p_idx, (p_title, p_age, p_desc, p_bg, p_acc, p_img, p_classes) in enumerate(programs):
-        with prog_cols[p_idx]:
-            p_img_html = f'<img src="{p_img}" alt="{p_title}" style="width:110px; height:110px; object-fit:contain; border-radius:16px; margin-bottom:8px;" />' if p_img else '<div style="font-size:3rem;">📚</div>'
-            st.markdown(
-                f"""
-                <div style="background:{p_bg}; border-radius:24px; padding:18px 14px; text-align:center; min-height:245px; border:2px solid #ffffff; box-shadow:0 8px 20px rgba(15,23,42,0.06); margin-bottom:10px;">
-                    {p_img_html}
-                    <h4 style="margin:4px 0; color:#1e3a8a; font-family:Fredoka,sans-serif;">{p_title}</h4>
-                    <div style="font-size:0.78rem; color:{p_acc}; font-weight:800; margin-bottom:6px;">({p_age})</div>
-                    <p style="font-size:0.82rem; color:#475569; line-height:1.4; margin:0;">{p_desc}</p>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            for pair_i in range(0, len(p_classes), 2):
-                sub_cols = st.columns(2, gap="small")
-                for sub_j in range(2):
-                    if pair_i + sub_j >= len(p_classes):
-                        continue
-                    c_name = p_classes[pair_i + sub_j]
-                    with sub_cols[sub_j]:
-                        if st.button(
-                            c_name,
-                            key=f"home_cls_{c_name}",
-                            type="primary" if curr_cls == c_name else "secondary",
-                            use_container_width=True,
-                        ):
-                            _activate_class_and_open_dashboard(c_name, curr_lang, "class_dashboard")
+    for row_i in range(0, len(programs), 2):
+        prog_cols = st.columns(2, gap="medium")
+        for col_j in range(2):
+            if row_i + col_j >= len(programs):
+                continue
+            p_title, p_age, p_desc, p_bg, p_acc, p_img, p_classes = programs[row_i + col_j]
+            with prog_cols[col_j]:
+                p_img_html = f'<img src="{p_img}" alt="{p_title}" style="width:96px; height:96px; object-fit:contain; border-radius:16px; margin-bottom:8px;" />' if p_img else '<div style="font-size:2.8rem;">📚</div>'
+                st.markdown(
+                    f"""
+                    <div style="background:{p_bg}; border-radius:22px; padding:18px 16px; text-align:center; min-height:200px; height:auto; overflow:visible; box-sizing:border-box; border:2px solid #ffffff; box-shadow:0 8px 20px rgba(15,23,42,0.06); margin-bottom:10px;">
+                        {p_img_html}
+                        <h4 style="margin:4px 0; color:#1e3a8a; font-family:Fredoka,sans-serif;">{p_title}</h4>
+                        <div style="font-size:0.8rem; color:{p_acc}; font-weight:800; margin-bottom:6px;">({p_age})</div>
+                        <p style="font-size:0.86rem; color:#475569; line-height:1.45; margin:0;">{p_desc}</p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                per_btn_row = 3 if len(p_classes) == 5 else 2
+                for pair_i in range(0, len(p_classes), per_btn_row):
+                    row_cls = p_classes[pair_i : pair_i + per_btn_row]
+                    sub_cols = st.columns(len(row_cls), gap="small")
+                    for sub_j, c_name in enumerate(row_cls):
+                        with sub_cols[sub_j]:
+                            if st.button(
+                                c_name,
+                                key=f"home_cls_{c_name}",
+                                type="primary" if curr_cls == c_name else "secondary",
+                                use_container_width=True,
+                            ):
+                                _activate_class_and_open_dashboard(c_name, curr_lang, "class_dashboard")
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # Restored Bright Blue Wavy "Fun Activities • Happy Learning" Section with 4 Circular Cards
+    # Restored Bright Blue "Fun Activities • Happy Learning" Section with full-width 4-Card Row
     with st.container(key="tks_edu_section"):
-        fa_l, fa_r = st.columns([1.15, 2.2], gap="medium")
-        with fa_l:
+        fa_h1, fa_h2 = st.columns([2.2, 1.0], gap="medium")
+        with fa_h1:
             st.markdown(
                 f"""
-                <div style="color:#ffffff; padding:10px 6px;">
-                    <h2 style="margin:0 0 8px 0; color:#ffffff; font-family:Fredoka,sans-serif; font-size:1.85rem; line-height:1.2;">
-                        Fun Activities<br>Happy Learning
+                <div style="color:#ffffff; padding:4px 2px;">
+                    <h2 style="margin:0 0 6px 0; color:#ffffff; font-family:Fredoka,sans-serif; font-size:1.75rem; line-height:1.2;">
+                        Fun Activities &bull; Happy Learning
                     </h2>
-                    <p style="color:#e0f2fe; font-size:0.9rem; line-height:1.5;">
+                    <p style="color:#e0f2fe; font-size:0.92rem; line-height:1.5; margin:0;">
                         From Telugu &amp; English letters to stories, rhymes and games for <b>{_html.escape(curr_cls)}</b>, every activity helps your child read confidently.
                     </p>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-            if st.button("📚 Explore 1,120+ Topics ➜", key="ls_view_all_act", use_container_width=True):
+        with fa_h2:
+            st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+            if st.button("📚 Explore 2,800 Topics ➜", key="ls_view_all_act", use_container_width=True):
                 st.session_state["active_screen"] = "reading_topics"
                 st.rerun()
-        with fa_r:
-            act_cols = st.columns(4)
-            circ_acts = [
-                (_hs_uri("act_1.png"), "Letters & Phonics", "akshara_phonics_lab", "#fef3c7"),
-                (_hs_uri("act_2.png"), "Music & Rhymes", "music_rhymes", "#fce7f3"),
-                (_hs_uri("act_3.png"), "Learning Games", "learning_games", "#dcfce7"),
-                (_hs_uri("act_4.png"), "Story Time", "stories_world", "#e0f2fe"),
-            ]
-            for a_idx, (a_img, a_lbl, a_scr, a_bg) in enumerate(circ_acts):
-                with act_cols[a_idx]:
-                    a_inner = (
-                        f'<img src="{a_img}" alt="{a_lbl}" style="width:92px; height:92px; border-radius:50%; object-fit:cover; border:4px solid #ffffff; box-shadow:0 8px 18px rgba(0,0,0,0.16);" />'
-                        if a_img
-                        else f'<div style="width:92px;height:92px;border-radius:50%;background:{a_bg};border:4px solid #ffffff;"></div>'
-                    )
-                    st.markdown(
-                        f"""
-                        <div style="text-align:center;">
-                            {a_inner}
-                            <div style="color:#ffffff; font-weight:800; font-size:0.86rem; margin-top:6px;">{a_lbl}</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-                    with st.container(key=f"tks_edu_btn_{a_idx}"):
-                        if st.button("Open", key=f"tks_edu_go_{a_idx}", use_container_width=True):
-                            st.session_state["active_screen"] = a_scr
-                            st.rerun()
+
+        st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+        act_cols = st.columns(4, gap="medium")
+        circ_acts = [
+            (_hs_uri("act_1.png"), "Letters & Phonics", "akshara_phonics_lab", "#fef3c7"),
+            (_hs_uri("act_2.png"), "Music & Rhymes", "music_rhymes", "#fce7f3"),
+            (_hs_uri("act_3.png"), "Learning Games", "learning_games", "#dcfce7"),
+            (_hs_uri("act_4.png"), "Story Time", "stories_world", "#e0f2fe"),
+        ]
+        for a_idx, (a_img, a_lbl, a_scr, a_bg) in enumerate(circ_acts):
+            with act_cols[a_idx]:
+                a_inner = (
+                    f'<img src="{a_img}" alt="{a_lbl}" style="width:86px; height:86px; border-radius:50%; object-fit:cover; border:4px solid #ffffff; box-shadow:0 6px 14px rgba(0,0,0,0.14);" />'
+                    if a_img
+                    else f'<div style="width:86px;height:86px;border-radius:50%;background:{a_bg};border:4px solid #ffffff;margin:0 auto;"></div>'
+                )
+                st.markdown(
+                    f"""
+                    <div style="background:#ffffff; border-radius:20px; padding:14px 10px; text-align:center; box-shadow:0 8px 18px rgba(15,23,42,0.10); margin-bottom:8px; box-sizing:border-box;">
+                        {a_inner}
+                        <div style="color:#0f172a; font-weight:800; font-size:0.92rem; margin-top:8px;">{a_lbl}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                with st.container(key=f"tks_edu_btn_{a_idx}"):
+                    if st.button("Open", key=f"tks_edu_go_{a_idx}", use_container_width=True):
+                        st.session_state["active_screen"] = a_scr
+                        st.rerun()
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # Restored "Stay Connected With Our App" + Yellow "Quick Start Your Reading Lesson" Card
+    # Restored "Stay Connected With Our App" + Yellow "Quick Start Your Reading Lesson" Card (balanced 2-column layout)
     phone_uri = _hs_uri("phone_app.png")
-    phone_img_html = f'<img src="{phone_uri}" alt="AksharaMitra App" style="width:100%; max-width:210px; border-radius:22px; box-shadow:0 12px 26px rgba(15,23,42,0.16);" />' if phone_uri else ""
+    phone_img_html = f'<img src="{phone_uri}" alt="AksharaMitra App" style="width:160px; max-width:100%; border-radius:22px; box-shadow:0 12px 26px rgba(15,23,42,0.16); flex-shrink:0;" />' if phone_uri else ""
 
-    sc_left, sc_mid, sc_right = st.columns([0.9, 1.4, 1.25], gap="large")
+    sc_left, sc_right = st.columns([1.25, 1.0], gap="large")
     with sc_left:
-        st.markdown(f'<div style="text-align:center;">{phone_img_html}</div>', unsafe_allow_html=True)
-    with sc_mid:
         st.markdown(
             f"""
-            <div style="padding:10px 4px;">
-                <h2 style="margin:0 0 8px 0; color:#1e3a8a; font-family:Fredoka,sans-serif; font-size:1.75rem; line-height:1.2;">
-                    Stay Connected<br>With <span style="color:#ec4899;">Our App</span>
-                </h2>
-                <p style="color:#475569; font-size:0.94rem; line-height:1.5;">
-                    Get updates, lessons, reading progress and more &ndash; all in one place.
-                </p>
-                <div style="margin-top:10px;">
-                    <a href="https://aksharamitra.shrtrinity.com" target="_blank" style="display:inline-block; background:#0f172a; color:#ffffff; text-decoration:none; padding:9px 18px; border-radius:12px; font-weight:800; font-size:0.86rem;">
+            <div style="background:#ffffff; border-radius:24px; padding:18px 20px; box-shadow:0 8px 22px rgba(15,23,42,0.08); display:flex; align-items:center; gap:18px; flex-wrap:wrap; box-sizing:border-box;">
+                {phone_img_html}
+                <div style="flex:1; min-width:210px;">
+                    <h2 style="margin:0 0 8px 0; color:#1e3a8a; font-family:Fredoka,sans-serif; font-size:1.65rem; line-height:1.2;">
+                        Stay Connected<br>With <span style="color:#ec4899;">Our App</span>
+                    </h2>
+                    <p style="color:#475569; font-size:0.92rem; line-height:1.5; margin:0 0 10px 0;">
+                        Get updates, lessons, reading progress and more &ndash; all in one place.
+                    </p>
+                    <a href="https://aksharamitra.shrtrinity.com" target="_blank" style="display:inline-block; background:#0f172a; color:#ffffff; text-decoration:none; padding:9px 16px; border-radius:12px; font-weight:800; font-size:0.84rem;">
                         🌐 Visit aksharamitra.shrtrinity.com
                     </a>
-                </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-                    <div style="background:#ffffff; border:1.5px solid #bae6fd; border-radius:12px; padding:6px 10px; font-size:0.78rem;"><b>Sessions:</b> {summary['sessions_started']}</div>
-                    <div style="background:#ffffff; border:1.5px solid #bae6fd; border-radius:12px; padding:6px 10px; font-size:0.78rem;"><b>Assessments:</b> {summary['completed_assessments']}</div>
-                    <div style="background:#ffffff; border:1.5px solid #bae6fd; border-radius:12px; padding:6px 10px; font-size:0.78rem;"><b>Badges:</b> {summary['achievements_earned']}</div>
-                    <div style="background:#ffffff; border:1.5px solid #bae6fd; border-radius:12px; padding:6px 10px; font-size:0.78rem;"><b>Progress:</b> {int(round(summary['reading_progress_pct']))}%</div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+                        <div style="background:#f8fafc; border:1.5px solid #bae6fd; border-radius:12px; padding:6px 10px; font-size:0.78rem;"><b>Sessions:</b> {summary['sessions_started']}</div>
+                        <div style="background:#f8fafc; border:1.5px solid #bae6fd; border-radius:12px; padding:6px 10px; font-size:0.78rem;"><b>Assessments:</b> {summary['completed_assessments']}</div>
+                        <div style="background:#f8fafc; border:1.5px solid #bae6fd; border-radius:12px; padding:6px 10px; font-size:0.78rem;"><b>Badges:</b> {summary['achievements_earned']}</div>
+                        <div style="background:#f8fafc; border:1.5px solid #bae6fd; border-radius:12px; padding:6px 10px; font-size:0.78rem;"><b>Progress:</b> {int(round(summary['reading_progress_pct']))}%</div>
+                    </div>
                 </div>
             </div>
             """,
@@ -1268,11 +1399,11 @@ def render_student_dashboard():
     with sc_right:
         st.markdown(
             """
-            <div style="background:linear-gradient(135deg,#fde047 0%,#ffd43b 100%); border-radius:24px; padding:20px 22px; box-shadow:0 12px 26px rgba(234,179,8,0.24);">
+            <div style="background:linear-gradient(135deg,#fde047 0%,#ffd43b 100%); border-radius:24px; padding:18px 20px; box-shadow:0 12px 26px rgba(234,179,8,0.24); margin-bottom:8px; box-sizing:border-box;">
                 <h3 style="margin:0 0 6px 0; color:#1e3a8a; font-family:Fredoka,sans-serif; font-size:1.25rem;">
                     Quick Start Your Reading Lesson
                 </h3>
-                <p style="margin:0; color:#334155; font-size:0.84rem;">Pick your class &amp; language to open your Class Dashboard right away.</p>
+                <p style="margin:0; color:#334155; font-size:0.86rem;">Pick your class &amp; language to open your Class Dashboard right away.</p>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1299,16 +1430,21 @@ def render_student_dashboard():
         with st.expander(f"📜 Recent Progress for {safe_name} ({summary['completed_assessments']} assessments)", expanded=False):
             recent_history = []
             for row in summary["recent_assessments"]:
-                acc_val = float(row.get("accuracy_pct", 0.0))
-                st_lbl = "Advanced" if acc_val >= 90 else ("Proficient" if acc_val >= 75 else "Developing")
+                raw_acc = row.get("accuracy_pct")
+                acc_val = float(raw_acc) if raw_acc is not None else None
+                st_lbl = (
+                    "Unassessable"
+                    if acc_val is None
+                    else ("Advanced" if acc_val >= 90 else ("Proficient" if acc_val >= 75 else "Developing"))
+                )
                 recent_history.append({
                     "Date": str(row.get("created_at", ""))[:16],
                     "Language": row.get("language", "Telugu"),
                     "Passage": row.get("passage_title", ""),
                     "Grade": row.get("grade", student["grade"]),
-                    "Score": f"{round(acc_val)}/100",
-                    "WPM": row.get("wpm", 0),
-                    "Accuracy": f"{acc_val}%",
+                    "Score": f"{round(acc_val)}/100" if acc_val is not None else "—",
+                    "WPM": row.get("wpm") if row.get("wpm") is not None else "—",
+                    "Accuracy": f"{acc_val}%" if acc_val is not None else "Unassessable",
                     "Status": st_lbl,
                 })
             st.dataframe(pd.DataFrame(recent_history), use_container_width=True, hide_index=True)
@@ -1722,9 +1858,11 @@ def render_reading_assessment():
 
         active_audio_bytes, active_audio_mime, browser_live_txt, mic_dur_sec = _extract_captured_audio(ws_mic_data)
         active_filename = "student_reading.wav"
+        capture_method = "microphone"
         if not active_audio_bytes and uploaded_wav is not None:
             active_audio_bytes = uploaded_wav.read()
             active_filename = uploaded_wav.name or "student_reading.wav"
+            capture_method = "file_upload"
             ext = active_filename.lower()
             active_audio_mime = (
                 "audio/mpeg" if ext.endswith(".mp3")
@@ -1760,18 +1898,19 @@ def render_reading_assessment():
                         st.rerun()
 
                     st.session_state["akshara_stt_error"] = ""
-                    measured_dur = stt_meta.get("audio_metrics", {}).get("duration_sec") or mic_dur_sec or 30.0
-                    dur_s = max(5.0, float(measured_dur))
+                    measured_dur = stt_meta.get("audio_metrics", {}).get("duration_sec") or mic_dur_sec or 0.0
+                    dur_s = float(measured_dur)
                     eval_res = engine.align_and_evaluate_reading(
                         reference_text=passage["reference_text"],
                         spoken_transcript=recognized_txt,
                         duration_sec=dur_s,
                         target_wpm=passage.get("target_wpm", 65),
                         language=lang,
+                        class_level=student["grade"],
                     )
                     st.session_state["live_eval_result"] = eval_res
                     st.session_state["live_eval_timestamp"] = datetime.utcnow().strftime("%d %b %Y")
-                    st.session_state["last_assessment_used_mic"] = True
+                    st.session_state["last_assessment_used_mic"] = (capture_method == "microphone")
                     engine.save_reading_assessment_to_db(
                         student_id=student["student_id"],
                         student_name=student["name"],
@@ -1782,58 +1921,80 @@ def render_reading_assessment():
                         reference_text=passage["reference_text"],
                         eval_result=eval_res,
                         user_email=student["email"],
+                        assessment_method=capture_method,
                     )
                     st.session_state["active_screen"] = "reading_analysis"
                     st.rerun()
 
     with col_controls:
-        st.markdown("#### ✍️ Live Speech Transcript & Instant Diagnosis")
-        default_sim_text = passage.get("student_recognized_text") or passage["reference_text"]
-        spoken_text_input = st.text_area(
-            "Student Spoken Transcript (Auto-filled by Mic STT or editable to test specific reading errors/omissions):",
-            value=default_sim_text,
-            height=115,
-            key="manual_transcript_override",
-        )
-        reading_dur_input = st.slider(
-            "Reading Duration (Seconds):",
-            min_value=10,
-            max_value=120,
-            value=int(passage.get("expected_duration_sec", 42)),
-            key="reading_dur_slider",
-        )
+        if os.environ.get("AKSHARA_ALLOW_MANUAL_TEST_MODE") == "1":
+            st.markdown("#### ✍️ Live Speech Transcript & QA Simulation Mode")
+            default_sim_text = passage.get("student_recognized_text") or passage["reference_text"]
+            spoken_text_input = st.text_area(
+                "Student Spoken Transcript (QA test override — never counts toward Mastery Certificates):",
+                value=default_sim_text,
+                height=115,
+                key="manual_transcript_override",
+            )
+            reading_dur_input = st.slider(
+                "Reading Duration (Seconds):",
+                min_value=10,
+                max_value=120,
+                value=int(passage.get("expected_duration_sec", 42)),
+                key="reading_dur_slider",
+            )
 
-        if st.button(
-            "✅ Run Real AI Word-by-Word Assessment (సమర్పించండి) ➔",
-            key="btn_submit_reading",
-            type="primary",
-            use_container_width=True,
-        ):
-            eval_res = engine.align_and_evaluate_reading(
-                reference_text=passage["reference_text"],
-                spoken_transcript=spoken_text_input,
-                duration_sec=float(reading_dur_input),
-                target_wpm=passage.get("target_wpm", 65),
-                language=lang,
+            if st.button(
+                "✅ Run QA Transcript Alignment Test ➔",
+                key="btn_submit_reading",
+                type="primary",
+                use_container_width=True,
+            ):
+                eval_res = engine.align_and_evaluate_reading(
+                    reference_text=passage["reference_text"],
+                    spoken_transcript=spoken_text_input,
+                    duration_sec=float(reading_dur_input),
+                    target_wpm=passage.get("target_wpm", 65),
+                    language=lang,
+                    class_level=student["grade"],
+                )
+                st.session_state["live_eval_result"] = eval_res
+                st.session_state["live_eval_timestamp"] = datetime.utcnow().strftime("%d %b %Y")
+                st.session_state["last_assessment_used_mic"] = False
+                engine.save_reading_assessment_to_db(
+                    student_id=student["student_id"],
+                    student_name=student["name"],
+                    grade=student["grade"],
+                    language=lang,
+                    difficulty=diff,
+                    passage_title=passage["title"],
+                    reference_text=passage["reference_text"],
+                    eval_result=eval_res,
+                    user_email=student["email"],
+                    assessment_method="manual_test",
+                )
+                st.session_state["is_recording"] = False
+                st.session_state["assessment_submitted"] = True
+                st.session_state["active_screen"] = "reading_analysis"
+                st.rerun()
+        else:
+            st.markdown("#### 🎯 How Microphone Reading Assessment Works")
+            st.markdown(
+                """
+                <div class="ecr-card" style="border-left: 4px solid #0099e5; background: #f0f9ff;">
+                    <div class="ecr-card-header">🎙️ Authentic Voice Reading Required</div>
+                    <ol style="font-size: 0.92rem; color: #334155; line-height: 1.7; padding-left: 18px; margin-bottom: 8px;">
+                        <li>Tap <b>Listen to Passage</b> first to hear the correct pronunciation.</li>
+                        <li>Tap <b>Start Recording</b> on the left and read the passage aloud clearly.</li>
+                        <li>Press <b>Stop &amp; Save</b>, then click <b>Transcribe &amp; Analyze Recorded Audio Now</b>.</li>
+                    </ol>
+                    <p style="font-size: 0.84rem; color: #475569; margin: 0;">
+                        🔒 Only verified microphone reading recordings count toward Reading Accuracy, WCPM Fluency, and Class Mastery Certificates.
+                    </p>
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
-            st.session_state["live_eval_result"] = eval_res
-            st.session_state["live_eval_timestamp"] = datetime.utcnow().strftime("%d %b %Y")
-            st.session_state["last_assessment_used_mic"] = False
-            engine.save_reading_assessment_to_db(
-                student_id=student["student_id"],
-                student_name=student["name"],
-                grade=student["grade"],
-                language=lang,
-                difficulty=diff,
-                passage_title=passage["title"],
-                reference_text=passage["reference_text"],
-                eval_result=eval_res,
-                user_email=student["email"],
-            )
-            st.session_state["is_recording"] = False
-            st.session_state["assessment_submitted"] = True
-            st.session_state["active_screen"] = "reading_analysis"
-            st.rerun()
 
 
 _AKSHARA_MIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "akshara_mic")
@@ -1844,13 +2005,14 @@ _akshara_mic_component = (
 )
 
 
-def _capture_audio_input(label: str, key: str, language: str = "Telugu", sample_rate: int = 8000):
-    """Capture browser microphone audio via WebSocket custom component (bypasses HTTP PUT upload limits)."""
+def _capture_audio_input(label: str, key: str, language: str = "Telugu", sample_rate: int = 16000):
+    """Capture browser microphone audio via WebSocket custom component (browser WebSpeech disabled unless explicitly approved)."""
     lang_code = "te-IN" if (language or "").strip().lower().startswith("te") else "en-IN"
+    allow_browser_sr = os.environ.get("AKSHARA_ALLOW_BROWSER_WEBSPEECH") == "1"
     if _akshara_mic_component is not None:
         try:
             st.caption(label)
-            return _akshara_mic_component(lang=lang_code, key=key, default=None)
+            return _akshara_mic_component(lang=lang_code, enable_browser_sr=allow_browser_sr, key=key, default=None)
         except Exception:
             pass
     if not hasattr(st, "audio_input"):
@@ -1984,6 +2146,8 @@ def render_reading_analysis():
     st.markdown("<br>", unsafe_allow_html=True)
 
     # Title Banner
+    acc_display = f"{metrics['accuracy_pct']}%" if metrics.get("accuracy_pct") is not None else "Unassessable"
+    wpm_display = f"{metrics['wpm']} WPM" if metrics.get("wpm") is not None else "—"
     st.markdown(
         f"""
         <div style="background: linear-gradient(90deg, #1e3a8a 0%, #0d9488 100%); color: white; padding: 18px 24px; border-radius: 14px; margin-bottom: 22px;">
@@ -1996,7 +2160,7 @@ def render_reading_analysis():
                 </div>
                 <div style="text-align: right;">
                     <span class="gov-badge" style="background: rgba(255, 255, 255, 0.25); font-size: 0.95rem;">
-                        Accuracy: {metrics['accuracy_pct']}% • Speed: {metrics['wpm']} WPM
+                        Accuracy: {acc_display} • Speed: {wpm_display}
                     </span>
                 </div>
             </div>
@@ -2004,6 +2168,11 @@ def render_reading_analysis():
         """,
         unsafe_allow_html=True,
     )
+    if metrics.get("audio_reliable") is False:
+        st.warning(
+            f"⚠️ **Recording Unassessable:** {metrics.get('audio_status_reason', 'Audio did not meet minimum reliability criteria.')} "
+            "No reading errors were counted and no scores were awarded. Please record again clearly."
+        )
 
     # Legend Card
     st.markdown(
@@ -2696,29 +2865,65 @@ def render_assessment_results():
 # 8. SCREEN 5: TEACHER DASHBOARD
 # ============================================================================
 def render_teacher_dashboard():
-    """Render Teacher Dashboard using actual database records (zero hardcoded student/school data)."""
+    """Render Teacher Dashboard strictly scoped to verified teacher's own enrolled classes & students."""
     active_user = get_active_authenticated_student()
-    real_stats = engine.get_real_teacher_analytics()
-    safe_t_name = _html.escape(active_user["name"])
-    safe_t_email = _html.escape(active_user["email"] or active_user["student_id"])
+    import akshara_relationships as rel
+    t_uid = active_user["student_id"]
 
     ds.render_module_hero(
         "👩‍🏫 Teacher & Educator Reading Intelligence",
-        f"Signed in as {active_user['name']} ({active_user['email'] or active_user['student_id']}) • Live Database Analytics",
+        f"Signed in as {active_user['name']} ({active_user['email'] or t_uid}) • Authorized Classroom Analytics",
         badge_text="CONCEPT 2 ACADEMY • EDUCATOR PORTAL",
         icon="👩‍🏫",
     )
 
-    st.markdown("### 📌 Classroom Reading Overview")
+    if not rel.is_verified_teacher(t_uid):
+        st.warning(
+            "🔒 **Verified Educator Role Required:** Student assessments and classroom analytics are strictly restricted "
+            "to verified teachers and ONLY display students enrolled in your classes."
+        )
+        vc1, vc2, vc3 = st.columns(3)
+        with vc1:
+            v_sch = st.text_input("School Name:", value="", placeholder="e.g., SHR Model School", key="t_verify_sch_gate")
+        with vc2:
+            v_city = st.text_input("City:", value="", placeholder="e.g., Hyderabad", key="t_verify_city_gate")
+        with vc3:
+            v_code = st.text_input("Educator Verification Code:", type="password", key="t_verify_code_gate")
+        if st.button("✅ Verify Educator Account", key="btn_verify_teacher_gate", type="primary"):
+            vr = rel.verify_teacher_account(t_uid, v_sch, city=v_city, educator_code=v_code.strip())
+            if vr.get("ok"):
+                st.success(vr["message"])
+                st.rerun()
+            else:
+                st.error(vr["message"])
+        return
+
+    my_classes = rel.get_teacher_classes(t_uid)
+    sel_cid = ""
+    if my_classes:
+        class_opts = [""] + [c["class_id"] for c in my_classes]
+        sel_cid = st.selectbox(
+            "Scope Analytics to Class:",
+            class_opts,
+            format_func=lambda cid: "All My Enrolled Classes" if not cid else next(
+                f"{c['class_name']} ({c['section']} • {c['language']})" for c in my_classes if c["class_id"] == cid
+            ),
+            key="t_scope_cid",
+        )
+
+    real_stats = rel.get_authorized_teacher_analytics(t_uid, class_id=sel_cid)
+    enrolled_ids = real_stats.get("enrolled_student_ids", [])
+
+    st.markdown("### 📌 Classroom Reading Overview (Enrolled Students Only)")
     k1, k2, k3, k4 = st.columns(4)
 
     with k1:
         st.markdown(
             f"""
             <div class="metric-card">
-                <div class="metric-lbl">Students Assessed</div>
-                <div class="metric-val">{real_stats['total_students_assessed']}</div>
-                <div class="metric-sub">Active accounts with readings</div>
+                <div class="metric-lbl">Enrolled / Assessed</div>
+                <div class="metric-val">{real_stats['enrolled_students']} / {real_stats['assessed_students']}</div>
+                <div class="metric-sub">Students actively enrolled in your class(es)</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -2728,8 +2933,8 @@ def render_teacher_dashboard():
             f"""
             <div class="metric-card green-top">
                 <div class="metric-lbl">Avg Reading Accuracy</div>
-                <div class="metric-val">{real_stats['avg_reading_proficiency']}%</div>
-                <div class="metric-sub">Across recorded assessments</div>
+                <div class="metric-val">{real_stats['avg_accuracy']}%</div>
+                <div class="metric-sub">Across enrolled student assessments</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -2740,7 +2945,7 @@ def render_teacher_dashboard():
             <div class="metric-card purple-top">
                 <div class="metric-lbl">Proficient Learners</div>
                 <div class="metric-val">{real_stats['benchmark_attainment_pct']}%</div>
-                <div class="metric-sub">{real_stats['proficient_students']} / {real_stats['total_students_assessed']} Students (&ge;75%)</div>
+                <div class="metric-sub">{real_stats['proficient_students']} / {real_stats['assessed_students']} Assessed (Class-band threshold)</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -2751,7 +2956,7 @@ def render_teacher_dashboard():
             <div class="metric-card amber-top">
                 <div class="metric-lbl">Total Assessments</div>
                 <div class="metric-val">{real_stats['total_assessments']}</div>
-                <div class="metric-sub">Persisted database sessions</div>
+                <div class="metric-sub">Scoped database sessions</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -2812,12 +3017,12 @@ def render_teacher_dashboard():
         )
 
     st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown("### 📋 Recorded Reading Assessments")
+    st.markdown("### 📋 Recorded Reading Assessments (Enrolled Students)")
 
     db_rows = real_stats["rows"]
     if not db_rows:
-        st.info("No student reading assessments have been recorded in the database yet.")
-        student_options = {active_user["student_id"]: f"{active_user['name']} ({active_user['grade']})"}
+        st.info("No reading assessments recorded yet for your enrolled students.")
+        student_options = {sid_e: sid_e for sid_e in enrolled_ids}
     else:
         f_col1, f_col2 = st.columns(2)
         with f_col1:
@@ -2841,6 +3046,7 @@ def render_teacher_dashboard():
                 "Accuracy": f"{round(float(r.get('accuracy_pct') or 0.0), 1)}%",
                 "Speed (WPM)": int(r.get("wpm") or 0),
                 "Fluency": round(float(r.get("fluency_score") or 0.0), 1),
+                "Method": r.get("assessment_method") or "microphone",
                 "Date": str(r.get("created_at") or "")[:16],
             }
             for r in filtered
@@ -2852,7 +3058,7 @@ def render_teacher_dashboard():
             for r in db_rows if r.get("student_id")
         }
 
-    # Teacher Exercise Assignment Creator (Persisted in SQLite — Role-Gated to Teacher Mode)
+    # Teacher Exercise Assignment Creator (Persisted in SQLite — Role-Gated to Verified Teacher Mode)
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("### 📝 Assign Reading & Remedial Exercise to Students (అభ్యాసాల కేటాయింపు)")
     active_role = st.session_state.get("active_user_role", "Student")
@@ -2869,7 +3075,7 @@ def render_teacher_dashboard():
             ac1, ac2, ac3 = st.columns(3)
             with ac1:
                 assign_grade = st.selectbox("Target Class:", ["All"] + [f"Class {i}" for i in range(1, 11)], key="t_assign_grade")
-                assign_student = st.selectbox("Target Student:", ["All"] + list(student_options.keys()), format_func=lambda x: "All Students in Class" if x == "All" else student_options[x], key="t_assign_stu")
+                assign_student = st.selectbox("Target Student:", ["All"] + list(student_options.keys()), format_func=lambda x: "All Enrolled Students" if x == "All" else student_options[x], key="t_assign_stu")
             with ac2:
                 assign_lang = st.selectbox("Language:", ["Telugu", "English"], key="t_assign_lang")
                 assign_diff = st.selectbox("Difficulty Tier:", ["Beginner", "Intermediate", "Advanced"], key="t_assign_diff")
@@ -2880,7 +3086,7 @@ def render_teacher_dashboard():
 
             if st.button("📤 Publish Reading Assignment", key="btn_publish_assignment", type="primary"):
                 engine.create_teacher_assignment(
-                    teacher_username=active_user["email"] or active_user["name"],
+                    teacher_username=active_user["email"] or t_uid,
                     target_grade=assign_grade,
                     target_student_id=assign_student,
                     language=assign_lang,
@@ -2890,9 +3096,14 @@ def render_teacher_dashboard():
                 )
                 st.success(f"Assignment '{assign_passage}' published to {assign_grade}!")
 
-    saved_assigns = engine.get_teacher_assignments()
+    teacher_ident = active_user["email"] or active_user["name"]
+    saved_assigns = [
+        a for a in engine.get_teacher_assignments()
+        if a.get("teacher_username") in (teacher_ident, t_uid, active_user["email"], active_user["name"])
+        or a.get("target_student_id") in enrolled_ids
+    ]
     if saved_assigns:
-        st.markdown("##### 📌 Active Teacher Assignments")
+        st.markdown("##### 📌 Your Published Teacher Assignments")
         st.dataframe(
             pd.DataFrame([
                 {
@@ -2911,77 +3122,55 @@ def render_teacher_dashboard():
             hide_index=True,
         )
 
-    # Cross-Module Analytics & Recommended Interventions (Modules 8 & 9)
+    # Cross-Module Analytics & Recommended Interventions (Strictly Enrolled Students Only)
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("### 🧠 Class Learning Difficulties & AI Intervention Recommendations")
     st.markdown("---")
-    import akshara_relationships as rel
-    t_uid = active_user["student_id"]
-    with st.expander("🏫 Educator Verification, Class & Student Enrollment (Max 100 Active Students)", expanded=False):
-        if not rel.is_verified_teacher(t_uid):
-            st.warning("Complete Educator Verification to create classes, generate invite codes, and view enrolled student analytics.")
-            vc1, vc2, vc3 = st.columns(3)
-            with vc1:
-                v_sch = st.text_input("School Name:", value="SHR Model School", key="t_verify_sch")
-            with vc2:
-                v_city = st.text_input("City:", value="Hyderabad", key="t_verify_city")
-            with vc3:
-                v_code = st.text_input("Educator Verification Code:", type="password", key="t_verify_code")
-            if st.button("✅ Verify Educator Account", key="btn_verify_teacher"):
-                vr = rel.verify_teacher_account(t_uid, v_sch, city=v_city, educator_code=v_code or "SHR-TEACHER-2026")
-                if vr.get("ok"):
-                    st.success(vr["message"])
-                    st.rerun()
-                else:
-                    st.error(vr["message"])
-        else:
-            t_cnt = rel.get_teacher_active_student_count(t_uid)
-            st.success(f"Verified Educator • Enrolled Active Students: **{t_cnt} / {rel.MAX_TEACHER_ACTIVE_STUDENTS}**")
-            cc1, cc2, cc3 = st.columns(3)
-            with cc1:
-                new_cname = st.text_input("New Class Name:", value="Class 4", key="t_new_cname")
-            with cc2:
-                new_csec = st.text_input("Section:", value="A", key="t_new_csec")
-            with cc3:
-                new_clang = st.selectbox("Primary Language:", ["Telugu", "English"], key="t_new_clang")
-            if st.button("➕ Create Class", key="btn_create_class"):
-                cr = rel.create_teacher_class(t_uid, new_cname, section=new_csec, language=new_clang)
-                if cr.get("ok"):
-                    st.success(f"Created {cr['class_name']} ({cr['section']}) — ID: `{cr['class_id']}`")
-                    st.rerun()
+    with st.expander("🏫 Class & Student Enrollment Management (Max 100 Active Students)", expanded=False):
+        t_cnt = rel.get_teacher_active_student_count(t_uid)
+        st.success(f"Verified Educator • Enrolled Active Students: **{t_cnt} / {rel.MAX_TEACHER_ACTIVE_STUDENTS}**")
+        cc1, cc2, cc3 = st.columns(3)
+        with cc1:
+            new_cname = st.text_input("New Class Name:", value="Class 4", key="t_new_cname")
+        with cc2:
+            new_csec = st.text_input("Section:", value="A", key="t_new_csec")
+        with cc3:
+            new_clang = st.selectbox("Primary Language:", ["Telugu", "English"], key="t_new_clang")
+        if st.button("➕ Create Class", key="btn_create_class"):
+            cr = rel.create_teacher_class(t_uid, new_cname, section=new_csec, language=new_clang)
+            if cr.get("ok"):
+                st.success(f"Created {cr['class_name']} ({cr['section']}) — ID: `{cr['class_id']}`")
+                st.rerun()
 
-            my_classes = rel.get_teacher_classes(t_uid)
-            if my_classes:
-                sel_cid = st.selectbox("Manage Class:", [c["class_id"] for c in my_classes], format_func=lambda cid: next(f"{c['class_name']} ({c['section']} • {c['language']})" for c in my_classes if c["class_id"] == cid), key="t_mgr_cid")
-                ic1, ic2 = st.columns(2)
-                with ic1:
-                    if st.button("🎟️ Generate Class Invite Code", key="btn_gen_cls_invite"):
-                        inv = rel.create_class_invitation(t_uid, sel_cid)
-                        if inv.get("ok"):
-                            st.info(f"Share Class Code: `{inv['code']}` (Expires in 72h)")
-                with ic2:
-                    req_sid = st.text_input("Invite by Existing Student ID:", placeholder="e.g., USR-00001", key="t_req_sid")
-                    if st.button("📩 Request Student Confirmation", key="btn_req_stu_id") and req_sid.strip():
-                        rr = rel.request_student_enrollment_by_id(t_uid, sel_cid, req_sid.strip())
-                        st.info(rr["message"])
-                scoped = rel.get_authorized_teacher_analytics(t_uid, class_id=sel_cid)
-                st.caption(f"Class Analytics (Strictly Enrolled Students): Enrolled={scoped['enrolled_students']} | Assessed={scoped['assessed_students']} | Avg Accuracy={scoped['avg_accuracy']}% | Music Plays={scoped['music_plays']}")
+        if my_classes:
+            mgr_cid = st.selectbox("Manage Class:", [c["class_id"] for c in my_classes], format_func=lambda cid: next(f"{c['class_name']} ({c['section']} • {c['language']})" for c in my_classes if c["class_id"] == cid), key="t_mgr_cid")
+            ic1, ic2 = st.columns(2)
+            with ic1:
+                if st.button("🎟️ Generate Class Invite Code", key="btn_gen_cls_invite"):
+                    inv = rel.create_class_invitation(t_uid, mgr_cid)
+                    if inv.get("ok"):
+                        st.info(f"Share Class Code: `{inv['code']}` (Expires in 72h)")
+            with ic2:
+                req_sid = st.text_input("Invite by Existing Student ID:", placeholder="e.g., USR-00001", key="t_req_sid")
+                if st.button("📩 Request Student Confirmation", key="btn_req_stu_id") and req_sid.strip():
+                    rr = rel.request_student_enrollment_by_id(t_uid, mgr_cid, req_sid.strip())
+                    st.info(rr["message"])
 
-    enh_stats = learn_engine.get_enhanced_teacher_analytics()
+    enh_stats = learn_engine.get_authorized_enhanced_teacher_analytics(enrolled_ids)
     ic1, ic2 = st.columns(2, gap="large")
     with ic1:
-        st.markdown("##### 📊 Interactive Module Engagement")
+        st.markdown("##### 📊 Interactive Module Engagement (Enrolled Students)")
         if enh_stats["module_stats"]:
             st.dataframe(pd.DataFrame(enh_stats["module_stats"]), use_container_width=True, hide_index=True)
         else:
-            st.caption("No interactive Aksharamala, Phonics, Music, or Game activities recorded yet.")
+            st.caption("No interactive Aksharamala, Phonics, Music, or Game activities recorded for enrolled students yet.")
         st.metric("📅 Total Daily Challenges Completed", enh_stats["total_daily_challenges"])
     with ic2:
-        st.markdown("##### 🎯 Recommended Student Interventions")
+        st.markdown("##### 🎯 Recommended Student Interventions (Enrolled Students)")
         if enh_stats["interventions"]:
             st.dataframe(pd.DataFrame(enh_stats["interventions"]), use_container_width=True, hide_index=True)
         else:
-            st.caption("No reading difficulties flagged yet. Interventions appear automatically as students complete assessments.")
+            st.caption("No reading difficulties flagged yet for enrolled students.")
 
 
 # ============================================================================
@@ -3443,16 +3632,12 @@ def render_bilingual_library():
 # 8D. SCREEN 8: PARENT PROGRESS DASHBOARD & OFFLINE READING MODE
 # ============================================================================
 def render_parent_dashboard():
-    """Render Modules 12 & 13: Parent Progress Dashboard & Offline Reading Pack strictly from user's real DB data."""
+    """Render Modules 12 & 13: Parent Progress Dashboard strictly scoped to authorized linked children."""
     student = get_active_authenticated_student()
-    gam = student["summary"]
-    assignments = engine.get_teacher_assignments(grade=student["grade"], student_id=student["student_id"])
-    safe_name = _html.escape(student["name"])
-    safe_email = _html.escape(student["email"] or student["student_id"])
 
     ds.render_module_hero(
         "👪 Parent Progress Portal & Offline Reading Mode (తల్లిదండ్రుల వేదిక)",
-        f"Learner: {student['name']} ({student['email'] or student['student_id']}) • {student['grade']}",
+        f"Guardian Account: {student['name']} ({student['email'] or student['student_id']})",
         badge_text="CONCEPT 1 • PLAYFUL PARENT PORTAL",
         icon="👪",
     )
@@ -3460,7 +3645,7 @@ def render_parent_dashboard():
     import akshara_relationships as rel
     p_uid = student["student_id"]
     linked_kids = rel.get_authorized_children_for_parent(p_uid)
-    with st.expander(f"👨‍👩‍👧‍👦 Linked Children ({len(linked_kids)} / {rel.MAX_PARENT_ACTIVE_CHILDREN} Max) & Guardian Verification", expanded=False):
+    with st.expander(f"👨‍👩‍👧‍👦 Linked Children ({len(linked_kids)} / {rel.MAX_PARENT_ACTIVE_CHILDREN} Max) & Guardian Verification", expanded=(len(linked_kids) == 0)):
         lc1, lc2, lc3 = st.columns(3)
         with lc1:
             link_sid = st.text_input("Child Student ID:", placeholder="e.g., USR-00001", key="p_link_sid")
@@ -3479,10 +3664,51 @@ def render_parent_dashboard():
             g = rel.generate_parent_link_code(p_uid, actor_user_id=p_uid)
             st.info(f"Guardian Link Code for `{p_uid}`: `{g['code']}` (Single-use, expires in 72h)")
 
+    if not linked_kids:
+        st.info(
+            "👨‍👩‍👧‍👦 No child account is linked yet. Link your child above using their **Student ID** and single-use "
+            "**Guardian Verification Code** to view their authorized reading assessments, weak words, and certificates."
+        )
+        return
+
+    kid_map = {k["student_id"]: k for k in linked_kids}
+    sel_child_id = st.selectbox(
+        "👧👦 Select Linked Child:",
+        list(kid_map.keys()),
+        format_func=lambda cid: f"{kid_map[cid].get('student_name') or cid} ({kid_map[cid].get('grade') or 'Student'} • {kid_map[cid].get('relationship_type') or 'child'})",
+        key="parent_selected_child_id",
+    )
+    if not rel.authorize_student_access(p_uid, sel_child_id, "parent"):
+        st.error("🔒 Unauthorized child access blocked.")
+        return
+
+    with st.expander("🔓 Manage / Revoke Child Access"):
+        st.caption(f"Revoking access immediately removes `{sel_child_id}` from your Parent Portal.")
+        if st.button(f"🚫 Unlink Child ({sel_child_id})", key=f"btn_unlink_{sel_child_id}"):
+            ures = rel.unlink_parent_child(p_uid, sel_child_id)
+            if ures.get("ok"):
+                st.session_state.pop("parent_selected_child_id", None)
+                st.success(ures.get("message", "Child access revoked."))
+                st.rerun()
+            else:
+                st.error(ures.get("message", "Could not unlink child."))
+
+    child_rec = kid_map[sel_child_id]
+    child_name = child_rec.get("student_name") or sel_child_id
+    child_grade = child_rec.get("grade") or student["grade"]
+    gam = engine.get_student_dashboard_summary(sel_child_id)
+    assignments = engine.get_teacher_assignments(grade=child_grade, student_id=sel_child_id)
+    safe_name = _html.escape(str(child_name))
+
     import akshara_mastery_engine as mastery_eng
-    p_elig = mastery_eng.check_class_mastery_eligibility(p_uid, student["grade"], "Telugu")
-    p_certs = mastery_eng.get_student_certificates(p_uid)
-    st.caption(f"🎓 Class Mastery Progress ({student['grade']}): **{p_elig['progress_pct']}%** • Earned Certificates: **{len(p_certs)}**")
+    p_elig_te = mastery_eng.check_class_mastery_eligibility(sel_child_id, child_grade, "Telugu")
+    p_elig_en = mastery_eng.check_class_mastery_eligibility(sel_child_id, child_grade, "English")
+    p_certs = mastery_eng.get_student_certificates(sel_child_id)
+    st.caption(
+        f"👤 Viewing Child: **{child_name}** (`{sel_child_id}`) • "
+        f"🎓 Mastery ({child_grade}): Telugu **{p_elig_te['progress_pct']}%** | English **{p_elig_en['progress_pct']}%** • "
+        f"Earned Certificates: **{len(p_certs)}**"
+    )
 
     p1, p2, p3, p4 = st.columns(4)
     with p1:
@@ -3552,9 +3778,9 @@ def render_parent_dashboard():
 
         offline_pack = {
             "platform": "SHR Trinity - AksharaMitra Offline Lesson Pack",
-            "student_id": student["student_id"],
-            "student_name": student["name"],
-            "grade": student["grade"],
+            "student_id": sel_child_id,
+            "student_name": child_name,
+            "grade": child_grade,
             "downloaded_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
             "lessons": engine.BILINGUAL_LIBRARY_PASSAGES,
             "guninthalu_reference": engine.generate_gunintham_chart("క"),
@@ -3565,34 +3791,29 @@ def render_parent_dashboard():
         st.download_button(
             label="📥 Download Complete Offline Bilingual Lesson Pack (.json)",
             data=offline_json_str.encode("utf-8"),
-            file_name=f"AksharaMitra_Offline_Pack_{student['student_id']}.json",
+            file_name=f"AksharaMitra_Offline_Pack_{sel_child_id}.json",
             mime="application/json",
             use_container_width=True,
             type="primary",
         )
-        rep_html = learn_engine.generate_printable_student_report_html(student["student_id"], student["name"], student["grade"])
+        rep_html = learn_engine.generate_printable_student_report_html(sel_child_id, child_name, child_grade)
         st.download_button(
             label="🖨️ Download Printable Progress Report (.html)",
             data=rep_html.encode("utf-8"),
-            file_name=f"AksharaMitra_Progress_Report_{student['student_id']}.html",
+            file_name=f"AksharaMitra_Progress_Report_{sel_child_id}.html",
             mime="text/html",
             use_container_width=True,
         )
         with st.expander("🔑 Configure Parent/Teacher 4-Digit PIN"):
             new_pin_val = st.text_input("Set 4-Digit Parent PIN:", type="password", max_chars=8, key="set_parent_pin_in")
             if st.button("💾 Save Parent PIN", key="btn_save_parent_pin"):
-                if learn_engine.set_parent_pin(student["student_id"], new_pin_val):
+                if learn_engine.set_parent_pin(p_uid, new_pin_val):
                     st.success("Parent PIN saved securely!")
                 else:
                     st.error("Please enter at least 4 digits (numbers only).")
 
-        uploaded_sync = st.file_uploader("🔄 Upload Offline Practice Log to Synchronize Progress:", type=["json"], key="offline_sync_uploader")
-        if uploaded_sync is not None:
-            try:
-                sync_data = json.loads(uploaded_sync.read().decode("utf-8"))
-                st.success(f"✅ Synchronized offline pack for {sync_data.get('student_name', student['name'])} ({len(sync_data.get('lessons', []))} lessons verified)!")
-            except Exception as e:
-                st.error(f"Could not parse offline file: {e}")
+        if os.environ.get("AKSHARA_ENABLE_OFFLINE_BETA") == "1":
+            st.caption("Offline sync is currently in beta and requires explicit backend validation.")
 
 
 # ============================================================================
@@ -3611,7 +3832,7 @@ def render_footer():
     st.markdown(
         f"""
         <div style="margin-top: 24px; padding: 28px 26px 18px 26px; background: linear-gradient(180deg, #0099e5 0%, #0077b6 100%); color: #ffffff; border-radius: 26px 26px 0 0; box-shadow: 0 -4px 20px rgba(0,153,229,0.18);">
-            <div style="display:grid; grid-template-columns:1.3fr 0.85fr 0.95fr 1.25fr 0.75fr; gap:18px; align-items:start;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:18px; align-items:start;">
                 <div>
                     <div style="font-family:'Fredoka',sans-serif; font-size:1.35rem; font-weight:800; color:#ffffff;">📖 AksharaMitra</div>
                     <div style="font-size:0.76rem; color:#fde047; font-weight:700; margin-bottom:8px;">BY SHR TRINITY • అక్షరమిత్ర</div>
@@ -3669,6 +3890,10 @@ def render_main_app():
         render_student_dashboard()
     elif current_screen == "class_dashboard":
         ui_comp.render_class_dashboard_page(get_active_authenticated_student())
+    elif current_screen == "class_picker":
+        render_class_picker_page()
+    elif current_screen == "my_account":
+        render_my_account_page()
     elif current_screen == "reading_topics":
         ui_comp.render_reading_topics_page(get_active_authenticated_student())
     elif current_screen == "spelling_practice":
