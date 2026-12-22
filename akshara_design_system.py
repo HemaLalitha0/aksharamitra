@@ -1,13 +1,8 @@
 """
-AksharaMitra (అక్షరమిత్ర) – Concept 1: Playful Learning Universe Design System
-Exact Approved Palette Tokens:
-  - Berry Blue:    #0099e5 (Primary)
-  - Bright Blue:   #00a8e8 (Secondary)
-  - Cinder Yellow: #ffd43b (Highlight / Star)
-  - Coral:         #ff6b6b (Warm Accent)
-  - Mint:          #20c997 (Success / Playful Mint)
-  - White:         #ffffff (Surface / Card)
-  - Sky Canvas:    #e0f7ff -> #f8fdff -> #fefce8
+AksharaMitra (అక్షరమిత్ర) – Unified 4-Band Age-Adaptive Design System & CSS Motion Engine
+Centralizes all visual tokens (--ak-* CSS variables), Telugu/English reading typography,
+calm reading canvases (mode-read), responsive breakpoints, and compositor-only micro-interactions
+with mandatory prefers-reduced-motion accessibility support.
 """
 
 import html as _html
@@ -31,7 +26,7 @@ TOKENS = {
 
 
 def get_module_svg_badge(kind: str) -> str:
-    """Return an original crisp inline SVG educational badge in Concept 1 colors."""
+    """Return an original crisp inline SVG educational badge for AksharaMitra modules."""
     badges = {
         "alphabet": '<svg viewBox="0 0 64 64" width="52" height="52"><rect width="64" height="64" rx="18" fill="#e0f2fe"/><text x="32" y="42" font-size="28" font-weight="800" fill="#0099e5" text-anchor="middle" font-family="Fredoka,sans-serif">అA</text></svg>',
         "phonics": '<svg viewBox="0 0 64 64" width="52" height="52"><rect width="64" height="64" rx="18" fill="#ffe4e6"/><path d="M18 38 V26 H28 L40 16 V48 L28 38 Z" fill="#ff6b6b"/><path d="M46 24 Q52 32 46 40" stroke="#0099e5" stroke-width="4" fill="none" stroke-linecap="round"/></svg>',
@@ -65,13 +60,14 @@ def get_age_group(class_level: str) -> str:
 
 
 def get_age_theme_tokens(class_level: str) -> Dict[str, str]:
-    """Return WCAG-AA-aligned visual tokens for each of the 4 approved class bands."""
+    """Return WCAG-AA-aligned visual, typography, and motion tokens for each of the 4 approved class bands."""
     band = get_age_group(class_level)
     if band == "group_a_early":
         return {
             "band": band,
             "band_label": "Early Readers Studio",
-            "canvas": "linear-gradient(180deg, #fff7ed 0%, #f0f9ff 52%, #fefce8 100%)",
+            "canvas": "linear-gradient(180deg, #fffaf0 0%, #f0f9ff 52%, #fefce8 100%)",
+            "paper": "#fffdf7",
             "header_grad": "linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #10b981 100%)",
             "hero_grad": "linear-gradient(135deg, #7c3aed 0%, #6366f1 52%, #14b8a6 100%)",
             "hero_shadow": "0 12px 28px rgba(124, 58, 237, 0.22)",
@@ -84,14 +80,21 @@ def get_age_theme_tokens(class_level: str) -> Dict[str, str]:
             "accent": "#7c3aed",
             "pill_bg": "#ede9fe",
             "pill_fg": "#4c1d95",
-            "btn_min_h": "48px",
+            "btn_min_h": "50px",
+            "te_size": "1.52rem",
+            "te_lh": "1.85",
+            "ease": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+            "dur_card": "340ms",
+            "enter_anim": "akSpringPop",
+            "hover_lift": "-4px",
             "heading_font": "'Fredoka', 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif",
         }
     if band == "group_b_primary":
         return {
             "band": band,
             "band_label": "Primary Reading Universe",
-            "canvas": "linear-gradient(180deg, #f0f9ff 0%, #ffffff 50%, #ecfdf5 100%)",
+            "canvas": "linear-gradient(180deg, #f4faff 0%, #ffffff 50%, #ecfdf5 100%)",
+            "paper": "#ffffff",
             "header_grad": "linear-gradient(135deg, #0369a1 0%, #0099e5 55%, #0d9488 100%)",
             "hero_grad": "linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #0d9488 100%)",
             "hero_shadow": "0 10px 24px rgba(2, 132, 199, 0.20)",
@@ -104,7 +107,13 @@ def get_age_theme_tokens(class_level: str) -> Dict[str, str]:
             "accent": "#0284c7",
             "pill_bg": "#e0f2fe",
             "pill_fg": "#0c4a6e",
-            "btn_min_h": "44px",
+            "btn_min_h": "46px",
+            "te_size": "1.40rem",
+            "te_lh": "1.80",
+            "ease": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "dur_card": "240ms",
+            "enter_anim": "akFadeUp",
+            "hover_lift": "-3px",
             "heading_font": "'Fredoka', 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif",
         }
     if band == "group_c_middle":
@@ -112,6 +121,7 @@ def get_age_theme_tokens(class_level: str) -> Dict[str, str]:
             "band": band,
             "band_label": "Middle School Reading Academy",
             "canvas": "linear-gradient(180deg, #f8fafc 0%, #eef2ff 55%, #f8fafc 100%)",
+            "paper": "#ffffff",
             "header_grad": "linear-gradient(135deg, #1e3a8a 0%, #312e81 60%, #0e7490 100%)",
             "hero_grad": "linear-gradient(135deg, #1e3a8a 0%, #3730a3 55%, #0891b2 100%)",
             "hero_shadow": "0 8px 20px rgba(30, 58, 138, 0.18)",
@@ -124,14 +134,21 @@ def get_age_theme_tokens(class_level: str) -> Dict[str, str]:
             "accent": "#1e3a8a",
             "pill_bg": "#e0e7ff",
             "pill_fg": "#1e1b4b",
-            "btn_min_h": "42px",
+            "btn_min_h": "44px",
+            "te_size": "1.28rem",
+            "te_lh": "1.76",
+            "ease": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "dur_card": "190ms",
+            "enter_anim": "akFadeUp",
+            "hover_lift": "-2px",
             "heading_font": "'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif",
         }
     # group_d_senior (Classes 9-10)
     return {
         "band": band,
         "band_label": "Senior Academic Reading Studio",
-        "canvas": "linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)",
+        "canvas": "#f8fafc",
+        "paper": "#fcfcfb",
         "header_grad": "linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #065f46 100%)",
         "hero_grad": "linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #047857 100%)",
         "hero_shadow": "0 6px 18px rgba(15, 23, 42, 0.16)",
@@ -145,6 +162,12 @@ def get_age_theme_tokens(class_level: str) -> Dict[str, str]:
         "pill_bg": "#e2e8f0",
         "pill_fg": "#0f172a",
         "btn_min_h": "42px",
+        "te_size": "1.20rem",
+        "te_lh": "1.74",
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "dur_card": "160ms",
+        "enter_anim": "akFadeUp",
+        "hover_lift": "-2px",
         "heading_font": "'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif",
     }
 
@@ -155,37 +178,217 @@ def is_young_class(class_level: str) -> bool:
 
 
 def inject_age_adaptive_theme(class_level: str) -> None:
-    """Apply 4-band age-adaptive theme with WCAG AA contrast and mobile/tablet/desktop responsiveness."""
+    """Apply centralized 4-band CSS custom properties, calm reading canvas, micro-interactions, and responsive breakpoints."""
     t = get_age_theme_tokens(class_level)
     left_accent = f"border-left: 4px solid {t['accent']};" if t["band"] in ("group_c_middle", "group_d_senior") else ""
     st.markdown(
         f"""
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Telugu:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Lobster+Two:ital,wght@0,700;1,700&family=Fredoka:wght@500;600;700&family=Noto+Sans+Telugu:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+
+        :root {{
+            /* Consolidated Lingokids design.md / SKILL.md Semantic Tokens (WCAG 2.2 AA) */
+            --ak-text-primary: #301c59;
+            --ak-text-secondary: #341e60;
+            --ak-text-tertiary: #52566c;
+            --ak-text-inverse: #ffffff;
+            --ak-surface-canvas: #f6f8ff;
+            --ak-surface-card: #ffffff;
+            --ak-surface-reading: #fffdf7;
+            --ak-surface-strong: #634bf5;
+            --ak-surface-tint-lilac: #f5f3ff;
+            --ak-brand-amber: #fbbf24;
+            --ak-brand-amber-ledge: rgb(190, 111, 0);
+            --ak-brand-orange: #dd5e07;
+            --ak-brand-pink-ledge: rgb(255, 89, 187);
+            --ak-brand-indigo-ledge: rgb(52, 30, 96);
+            --ak-brand-emerald-bg: #d1fae5;
+            --ak-brand-emerald-fg: #065f46;
+            --ak-semantic-success: #047857;
+            --ak-semantic-warning: #92400e;
+            --ak-semantic-error: #b91c1c;
+            --ak-focus-ring: 3px solid #634bf5;
+
+            /* Spacing Scale (4px Grid + Lingokids Compact Steps) */
+            --ak-space-1: 4px;
+            --ak-space-2: 6px;
+            --ak-space-3: 8px;
+            --ak-space-4: 10px;
+            --ak-space-5: 12px;
+            --ak-space-6: 16px;
+            --ak-space-7: 20px;
+            --ak-space-8: 24px;
+            --ak-space-9: 32px;
+            --ak-space-10: 48px;
+
+            /* Lingokids Radii & Tactile 3D Shadows */
+            --ak-radius-xs: 19px;
+            --ak-radius-sm: 20px;
+            --ak-radius-md: 30px;
+            --ak-radius-lg: 50px;
+            --ak-radius-xl: 56px;
+            --ak-radius-2xl: 82px;
+            --ak-shadow-tactile-pink: 0px 6px 0px 0px rgb(255, 89, 187);
+            --ak-shadow-tactile-indigo: 0px 6px 0px 0px rgb(52, 30, 96);
+            --ak-shadow-card: 0px 10px 24px -14px rgba(51, 31, 94, 0.12);
+            --ak-shadow-tactile-amber: 0px 6px 0px 0px rgb(190, 111, 0);
+
+            /* 4-Tier Lingokids Motion Durations */
+            --ak-dur-instant: 120ms;
+            --ak-dur-fast: 250ms;
+            --ak-dur-normal: 300ms;
+            --ak-dur-slow: 400ms;
+
+            /* Preserved 4-Band Age-Adaptive Variables */
+            --ak-paper: {t['paper']};
+            --ak-ink: #301c59;
+            --ak-muted: #52566c;
+            --ak-accent: {t['accent']};
+            --ak-radius: {t['radius']};
+            --ak-border: {t['card_border']};
+            --ak-pill-bg: {t['pill_bg']};
+            --ak-pill-fg: {t['pill_fg']};
+            --ak-btn-h: {t['btn_min_h']};
+            --ak-te-size: {t['te_size']};
+            --ak-te-lh: {t['te_lh']};
+            --ak-ease: {t['ease']};
+            --ak-dur: {t['dur_card']};
+            --ak-lift: {t['hover_lift']};
+        }}
+
+        /* Global WCAG 2.2 AA Focus-Visible & Component State Rules */
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {{
+            outline: var(--ak-focus-ring) !important;
+            outline-offset: 2px !important;
+        }}
+        [aria-disabled="true"], button:disabled {{
+            opacity: 0.45 !important;
+            cursor: not-allowed !important;
+            box-shadow: none !important;
+        }}
+        [aria-busy="true"] {{
+            cursor: progress !important;
+            opacity: 0.82 !important;
+        }}
+        [aria-current="page"] {{
+            background: var(--ak-brand-emerald-bg) !important;
+            color: var(--ak-brand-emerald-fg) !important;
+        }}
+
+        @keyframes akFadeUp {{
+            from {{ opacity: 0; transform: translateY(10px); }}
+            to   {{ opacity: 1; transform: translateY(0); }}
+        }}
+        @keyframes akSpringPop {{
+            0%   {{ opacity: 0; transform: scale(0.96) translateY(10px); }}
+            72%  {{ opacity: 1; transform: scale(1.01) translateY(-1px); }}
+            100% {{ opacity: 1; transform: scale(1) translateY(0); }}
+        }}
+        @keyframes akPulseRing {{
+            0%   {{ box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.42); }}
+            70%  {{ box-shadow: 0 0 0 10px rgba(2, 132, 199, 0); }}
+            100% {{ box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); }}
+        }}
+
         html, body, .stApp, .stMarkdown, p, div, span, button, input, select {{
             font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif;
-            color: #0f172a;
+            color: var(--ak-ink);
         }}
         h1, h2, h3, h4 {{
             font-family: {t['heading_font']};
+            letter-spacing: -0.015em;
         }}
         .stApp {{
             background: {t['canvas']} !important;
             overflow-x: hidden;
         }}
         div[data-testid="stVerticalBlockBorderWrapper"] {{
-            border-radius: {t['radius']} !important;
+            border-radius: var(--ak-radius) !important;
+            transition: border-color 180ms ease, box-shadow 200ms var(--ak-ease);
         }}
         .stButton > button {{
-            min-height: {t['btn_min_h']};
-            border-radius: {t['radius']};
+            min-height: var(--ak-btn-h);
+            border-radius: var(--ak-radius);
             font-weight: 700;
+            transition: transform 140ms var(--ak-ease), box-shadow 180ms ease, filter 140ms ease !important;
         }}
+        .stButton > button:hover {{
+            transform: translateY(-1px);
+            filter: brightness(1.03);
+        }}
+        .stButton > button:active {{
+            transform: scale(0.97) translateY(0) !important;
+        }}
+
+        /* Reusable Semantic Surfaces */
+        .ak-enter {{
+            animation: {t['enter_anim']} var(--ak-dur) var(--ak-ease) both;
+        }}
+        .ak-delay-1 {{ animation-delay: 45ms; }}
+        .ak-delay-2 {{ animation-delay: 95ms; }}
+        .ak-delay-3 {{ animation-delay: 145ms; }}
+
+        .ak-card {{
+            background: #ffffff;
+            border: 1.5px solid var(--ak-border);
+            {left_accent}
+            border-radius: var(--ak-radius);
+            padding: 18px 20px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            box-sizing: border-box;
+        }}
+        .ak-card-interactive {{
+            background: #ffffff;
+            border: 1.5px solid var(--ak-border);
+            {left_accent}
+            border-radius: var(--ak-radius);
+            padding: 16px 18px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            transition: transform 200ms var(--ak-ease), box-shadow 200ms var(--ak-ease), border-color 180ms ease;
+            box-sizing: border-box;
+        }}
+        .ak-card-interactive:hover {{
+            transform: translateY(var(--ak-lift));
+            box-shadow: 0 12px 26px -6px rgba(15, 23, 42, 0.12);
+            border-color: var(--ak-accent);
+        }}
+
+        /* Calm Reading Column (mode-read) optimized for Telugu matras, guninthalu & ottulu */
+        .ak-reading-canvas {{
+            background: var(--ak-paper);
+            border: 1.5px solid var(--ak-border);
+            border-left: 5px solid var(--ak-accent);
+            border-radius: var(--ak-radius);
+            padding: 22px 26px;
+            max-width: 74ch;
+            color: var(--ak-ink);
+            font-family: 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif;
+            font-size: var(--ak-te-size);
+            line-height: var(--ak-te-lh);
+            letter-spacing: 0.01em;
+            overflow-wrap: break-word;
+            word-break: normal;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+        }}
+
+        .ak-kpi-grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+        }}
+        .ak-kpi-tile {{
+            background: #ffffff;
+            border: 1.5px solid var(--ak-border);
+            border-radius: calc(var(--ak-radius) * 0.7);
+            padding: 12px 14px;
+            text-align: center;
+        }}
+
         .ak-ref-topic-card {{
             background: #ffffff;
-            border: 1.5px solid {t['card_border']};
+            border: 1.5px solid var(--ak-border);
             {left_accent}
-            border-radius: {t['radius']};
+            border-radius: var(--ak-radius);
             padding: 14px 16px;
             margin-bottom: 10px;
             box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
@@ -194,32 +397,60 @@ def inject_age_adaptive_theme(class_level: str) -> None:
             justify-content: space-between;
             gap: 12px;
             flex-wrap: wrap;
+            transition: transform 200ms var(--ak-ease), box-shadow 200ms var(--ak-ease), border-color 180ms ease;
+        }}
+        .ak-ref-topic-card:hover {{
+            transform: translateY(var(--ak-lift));
+            box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.12);
+            border-color: var(--ak-accent);
         }}
         .ak-ref-pill {{
             display: inline-block;
-            background: {t['pill_bg']};
-            color: {t['pill_fg']};
+            background: var(--ak-pill-bg);
+            color: var(--ak-pill-fg);
             padding: 3px 10px;
             border-radius: 999px;
             font-size: 0.76rem;
             font-weight: 800;
         }}
+
+        /* Tablet & Mobile Responsive Breakpoints */
         @media (max-width: 768px) {{
             .block-container {{
                 padding-left: 0.9rem !important;
                 padding-right: 0.9rem !important;
-                padding-top: 1rem !important;
+                padding-top: 0.9rem !important;
             }}
-            h1 {{ font-size: 1.55rem !important; }}
-            h2 {{ font-size: 1.28rem !important; }}
+            h1 {{ font-size: 1.52rem !important; }}
+            h2 {{ font-size: 1.26rem !important; }}
+            .ak-reading-canvas {{
+                padding: 16px 18px;
+                font-size: 1.18rem;
+                line-height: 1.82;
+            }}
         }}
         @media (max-width: 480px) {{
             .block-container {{
                 padding-left: 0.65rem !important;
                 padding-right: 0.65rem !important;
             }}
-            .ak-ref-topic-card {{
-                padding: 12px;
+            .ak-card, .ak-card-interactive, .ak-ref-topic-card {{
+                padding: 12px 14px;
+            }}
+            .ak-reading-canvas {{
+                padding: 14px 15px;
+                font-size: 1.12rem;
+                line-height: 1.85;
+            }}
+        }}
+
+        /* Mandatory Reduced-Motion Accessibility */
+        @media (prefers-reduced-motion: reduce) {{
+            *, *::before, *::after {{
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
             }}
         }}
         </style>
@@ -229,21 +460,27 @@ def inject_age_adaptive_theme(class_level: str) -> None:
 
 
 def render_module_hero(title: str, subtitle: str, badge_text: str = "AKSHARAMITRA LEARNING UNIVERSE", icon: str = "✨") -> None:
-    """Render a 4-band age-adaptive hero banner with WCAG AA contrast and dynamic class badge."""
+    """Render a 4-band age-adaptive hero banner with WCAG AA contrast, subtle entrance, and dynamic class badge."""
     active_cls = str(st.session_state.get("selected_grade") or "Class 4")
     t = get_age_theme_tokens(active_cls)
-    clean_badge = (badge_text or t["band_label"]).replace("CONCEPT 2 ACADEMY • ", "").strip()
+    clean_badge = (
+        (badge_text or t["band_label"])
+        .replace("CONCEPT 2 ACADEMY • ", "")
+        .replace("CONCEPT 1 • ", "")
+        .replace("CONCEPT 1 ", "")
+        .strip()
+    )
 
     st.markdown(
         f"""
-        <div style="background: {t['hero_grad']}; color: #ffffff; border-radius: {t['radius']}; padding: 20px 24px; margin-bottom: 18px; box-shadow: {t['hero_shadow']}; border-bottom: {t['border_bottom']};">
+        <div class="ak-enter" style="background: {t['hero_grad']}; color: #ffffff; border-radius: {t['radius']}; padding: 20px 24px; margin-bottom: 18px; box-shadow: {t['hero_shadow']}; border-bottom: {t['border_bottom']};">
             <span style="background: {t['badge_bg']}; color: {t['badge_fg']}; padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.04em; display: inline-block;">
                 {icon} {_html.escape(clean_badge)} &bull; {_html.escape(active_cls)}
             </span>
             <h2 style="margin: 10px 0 4px 0; font-size: 1.5rem; color: #ffffff; font-family: {t['heading_font']};">
                 {_html.escape(title)}
             </h2>
-            <p style="margin: 0; color: {t['sub_fg']}; font-size: 0.94rem; line-height: 1.45;">
+            <p style="margin: 0; color: {t['sub_fg']}; font-size: 0.94rem; line-height: 1.5;">
                 {_html.escape(subtitle)}
             </p>
         </div>
@@ -253,13 +490,16 @@ def render_module_hero(title: str, subtitle: str, badge_text: str = "AKSHARAMITR
 
 
 def render_branded_empty_state(title: str, message: str, button_label: str = "", target_screen: str = "", key: str = "empty_cta") -> None:
-    """Render a friendly illustrated Concept 1 empty state with optional action button."""
+    """Render an age-adaptive empty state with inline SVG illustration and optional primary CTA."""
+    active_cls = str(st.session_state.get("selected_grade") or "Class 4")
+    t = get_age_theme_tokens(active_cls)
+    svg_icon = get_module_svg_badge("reading")
     st.markdown(
         f"""
-        <div style="background:#ffffff; border:2.5px dashed #00a8e8; border-radius:22px; padding:24px; text-align:center; margin:12px 0; box-shadow:0 6px 18px rgba(0, 153, 229, 0.10);">
-            <div style="font-size:2.4rem; margin-bottom:6px;">🤖🌟</div>
-            <h3 style="margin:0 0 6px 0; color:#0099e5;">{_html.escape(title)}</h3>
-            <p style="margin:0; color:#475569; font-size:0.95rem;">{_html.escape(message)}</p>
+        <div class="ak-enter" style="background:{t['paper']}; border:2px dashed {t['accent']}; border-radius:{t['radius']}; padding:24px; text-align:center; margin:12px 0; box-shadow:0 4px 16px rgba(15, 23, 42, 0.05);">
+            <div style="display:flex; justify-content:center; margin-bottom:10px;">{svg_icon}</div>
+            <h3 style="margin:0 0 6px 0; color:{t['accent']}; font-family:{t['heading_font']};">{_html.escape(title)}</h3>
+            <p style="margin:0; color:#334155; font-size:0.95rem; line-height:1.55;">{_html.escape(message)}</p>
         </div>
         """,
         unsafe_allow_html=True,

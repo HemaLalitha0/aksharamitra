@@ -1,0 +1,36 @@
+# Git & VCS
+.git
+.gitignore
+
+# Secrets & Environment Files (NEVER bake into Docker image)
+.streamlit/secrets.toml
+.streamlit/secrets.yaml
+secrets.yaml
+*.secrets.yaml
+client_secret.json
+.env
+*.env
+
+# Python Caches & Virtual Environments
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+.ipynb_checkpoints/
+
+# Presentations, Demos, Prototypes & Build Assets (not needed at container runtime)
+presentations/
+demos/
+ui_prototype/
+build_data/
+scripts/
+*.zip
+*.pdf
+*.pptx
+*.mp4
+test_*.py
+
+# Keep only the SHR Trinity logo from TISC_Pitch_Deck_Assets
+TISC_Pitch_Deck_Assets/*
+!TISC_Pitch_Deck_Assets/shr_trinity_logo.png

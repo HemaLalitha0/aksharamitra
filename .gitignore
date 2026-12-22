@@ -1,20 +1,26 @@
-# Byte-compiled / cache
-__pycache__/
-*.py[cod]
-.ipynb_checkpoints/
-
-# Secrets & credentials (kept locally, never pushed to GitHub)
+# Secrets & Environment
 .streamlit/secrets.toml
 .streamlit/secrets.yaml
 secrets.yaml
 *.secrets.yaml
 client_secret.json
-*.env
 .env
+*.env
 
-# Duplicate nested archive/backup folders with embedded secrets
-rag-main/
-RAG_Enhancement_Handover.zip
-temp_rag_enhancement.zip
-*.ipynb
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.ipynb_checkpoints/
 
+# Runtime Databases & Caches
+*.db
+*.sqlite
+*.sqlite3
+kb_cache/*
+!kb_cache/.gitkeep
+pdfs/*
+!pdfs/.gitkeep
+data/*
+!data/.gitkeep

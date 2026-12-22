@@ -139,14 +139,41 @@ def inject_custom_styles():
             border-color: #ef4444 !important;
             box-shadow: 0 3px 0 #dc2626 !important;
         }
-        /* Berry Blue Header Bar (#0099e5 -> #00a8e8) */
+        /* Crisp Icy-White Page Canvas matching approved mockup */
+        .stApp {
+            background: #f8fbff !important;
+        }
+
+        /* Pure Crisp White Top Header Bar (flush, zero blue frame) */
         .st-key-c1_pill_nav {
-            background: linear-gradient(90deg, #0099e5 0%, #00a8e8 100%);
-            border-radius: 22px;
-            padding: 12px 20px;
-            box-shadow: 0 8px 24px rgba(0, 153, 229, 0.24);
-            margin-bottom: 14px;
-            border: 2px solid #38bdf8;
+            background: #ffffff !important;
+            border-radius: 16px !important;
+            padding: 8px 16px !important;
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06) !important;
+            margin-bottom: 14px !important;
+            border: 1px solid #e2e8f0 !important;
+        }
+        .st-key-c1_pill_nav .stButton > button {
+            min-height: 32px !important;
+            padding: 3px 10px !important;
+            font-size: 0.78rem !important;
+            border-radius: 999px !important;
+        }
+        .st-key-c1_pill_nav button[kind="primary"] {
+            background: #0f3a7d !important;
+            color: #ffffff !important;
+            border: 1px solid #0f3a7d !important;
+        }
+        .st-key-c1_pill_nav button[kind="secondary"] {
+            background: #f1f5f9 !important;
+            color: #475569 !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+
+        /* Tighten Streamlit default top header chrome */
+        header[data-testid="stHeader"] {
+            height: 1.6rem !important;
+            background: transparent !important;
         }
 
         /* Responsive & Anti-Clipping Guards across Desktop, Tablet, and Mobile */
@@ -154,37 +181,127 @@ def inject_custom_styles():
             overflow-x: hidden !important;
         }
         .block-container {
-            max-width: 100% !important;
-            padding-top: 1.25rem !important;
+            max-width: 1120px !important;
+            padding-top: 0.5rem !important;
+            padding-left: 1.5rem !important;
+            padding-right: 1.5rem !important;
         }
         .stButton > button {
             white-space: normal !important;
             word-break: break-word !important;
             line-height: 1.25 !important;
-            min-height: 42px;
+            min-height: 36px;
             height: auto !important;
         }
 
-        /* Hero Banner Box (Concept 1 Berry Blue to Bright Blue 3D Gradient) */
+        /* Hero Banner Box (Seamless Full-Bleed Reading Island Artwork + Floating Two-Tone Headline) */
         .st-key-c1_hero_box {
-            background: linear-gradient(135deg, #0099e5 0%, #00a8e8 58%, #20c997 100%) !important;
-            border-radius: 26px !important;
-            padding: 22px 26px !important;
-            border-bottom: 5px solid #ffd43b !important;
-            box-shadow: 0 12px 28px rgba(0, 153, 229, 0.24) !important;
-            margin-bottom: 18px !important;
-            overflow: visible !important;
+            background-color: #7cc4f5 !important;
+            background-size: 100% 100% !important;
+            background-position: center center !important;
+            background-repeat: no-repeat !important;
+            border-radius: 22px !important;
+            padding: 28px 36px 26px 36px !important;
+            min-height: 310px !important;
+            box-shadow: 0 12px 30px rgba(2, 132, 199, 0.16) !important;
+            margin-bottom: 16px !important;
+            overflow: hidden !important;
             box-sizing: border-box !important;
         }
-        .st-key-c1_hero_box button {
-            background: #ffd43b !important;
+        .st-key-c1_hero_box .st-key-c1_hero_read_wrap button {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 65%, #f97316 100%) !important;
             color: #0f172a !important;
             border: none !important;
-            border-radius: 999px !important;
-            padding: 10px 16px !important;
-            font-size: 0.94rem !important;
+            border-radius: 10px !important;
+            padding: 9px 16px !important;
+            font-size: 0.9rem !important;
             font-weight: 800 !important;
-            box-shadow: 0 4px 0 #eab308 !important;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28) !important;
+        }
+        .st-key-c1_hero_box .st-key-c1_hero_adv_wrap button {
+            background: rgba(219, 234, 254, 0.92) !important;
+            color: #0f3a7d !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+            border-radius: 10px !important;
+            padding: 9px 16px !important;
+            font-size: 0.9rem !important;
+            font-weight: 800 !important;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08) !important;
+        }
+
+        /* Slim Icon-Above-Label Pure White Left Rail (Pin-to-Pin Match with Mockup) */
+        section[data-testid="stSidebar"] {
+            background: #ffffff !important;
+            border-right: 1px solid #e2e8f0 !important;
+            width: 112px !important;
+            min-width: 104px !important;
+            max-width: 120px !important;
+        }
+        section[data-testid="stSidebar"] > div:first-child {
+            padding-top: 0.5rem !important;
+            padding-left: 0.45rem !important;
+            padding-right: 0.45rem !important;
+        }
+        section[data-testid="stSidebar"] .stButton > button {
+            white-space: pre-line !important;
+            text-align: center !important;
+            font-size: 0.72rem !important;
+            line-height: 1.25 !important;
+            padding: 7px 4px !important;
+            min-height: 46px !important;
+            border-radius: 14px !important;
+        }
+        section[data-testid="stSidebar"] button[kind="primary"] {
+            background: #d1fae5 !important;
+            color: #065f46 !important;
+            border: 1px solid #a7f3d0 !important;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.12) !important;
+        }
+        section[data-testid="stSidebar"] button[kind="secondary"] {
+            background: transparent !important;
+            color: #5b21b6 !important;
+            border: 1px solid transparent !important;
+        }
+        section[data-testid="stSidebar"] button[kind="secondary"]:hover {
+            background: #f5f3ff !important;
+            border-color: #ede9fe !important;
+        }
+
+        /* Unified Reading Island Cards (Image + Title + Tiny Class Chips + Explore button inside ONE crisp white card) */
+        .st-key-c1_island_card_0,
+        .st-key-c1_island_card_1,
+        .st-key-c1_island_card_2,
+        .st-key-c1_island_card_3 {
+            background: #ffffff !important;
+            border: 1.5px solid #e2e8f0 !important;
+            border-radius: 18px !important;
+            padding: 8px 8px 10px 8px !important;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06) !important;
+        }
+        .st-key-c1_island_card_0 button,
+        .st-key-c1_island_card_1 button,
+        .st-key-c1_island_card_2 button,
+        .st-key-c1_island_card_3 button {
+            min-height: 26px !important;
+            padding: 2px 4px !important;
+            font-size: 0.68rem !important;
+            border-radius: 999px !important;
+            background: #eff6ff !important;
+            color: #1e3a8a !important;
+            border: 1px solid #dbeafe !important;
+            box-shadow: none !important;
+        }
+        .st-key-c1_island_card_0 .st-key-c1_island_exp_0 button,
+        .st-key-c1_island_card_1 .st-key-c1_island_exp_1 button,
+        .st-key-c1_island_card_2 .st-key-c1_island_exp_2 button,
+        .st-key-c1_island_card_3 .st-key-c1_island_exp_3 button {
+            min-height: 32px !important;
+            font-size: 0.78rem !important;
+            border-radius: 10px !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border: 1.5px solid #cbd5e1 !important;
+            margin-top: 4px !important;
         }
 
         /* 5 Balanced Playful Universe Category Cards */
@@ -204,20 +321,71 @@ def inject_custom_styles():
         .st-key-c1_cat_3 button { border: 2px solid #a7f3d0 !important; border-top: 6px solid #20c997 !important; box-shadow: 0 6px 16px rgba(32,201,151,0.12) !important; }
         .st-key-c1_cat_4 button { border: 2px solid #bae6fd !important; border-top: 6px solid #00a8e8 !important; box-shadow: 0 6px 16px rgba(0,168,232,0.12) !important; }
 
-        /* Playful Learning Universe 4-Card Showcase */
+        /* Approved Bright Vibrant Orange Fun Activities Wave Band */
         .st-key-tks_edu_section {
-            background: #0099e5 !important;
-            border-radius: 24px !important;
-            padding: 22px 24px !important;
-            margin: 16px 0 !important;
-            box-shadow: 0 10px 26px rgba(0, 153, 229, 0.22) !important;
+            background: linear-gradient(180deg, #ea580c 0%, #e0530a 58%, #d95206 100%) !important;
+            border-radius: 0 0 24px 24px !important;
+            padding: 8px 24px 28px 24px !important;
+            margin: -22px 0 22px 0 !important;
+            box-shadow: 0 12px 28px rgba(234, 88, 12, 0.22) !important;
             overflow: visible !important;
             box-sizing: border-box !important;
         }
-        .st-key-tks_edu_btn_0 button { background: linear-gradient(90deg,#ff6b6b,#fb923c) !important; color: #ffffff !important; border: none !important; border-radius: 12px !important; font-weight: 800 !important; }
-        .st-key-tks_edu_btn_1 button { background: linear-gradient(90deg,#ffd43b,#f59e0b) !important; color: #0f172a !important; border: none !important; border-radius: 12px !important; font-weight: 800 !important; }
-        .st-key-tks_edu_btn_2 button { background: linear-gradient(90deg,#20c997,#00a8e8) !important; color: #ffffff !important; border: none !important; border-radius: 12px !important; font-weight: 800 !important; }
-        .st-key-tks_edu_btn_3 button { background: linear-gradient(90deg,#8b5cf6,#6366f1) !important; color: #ffffff !important; border: none !important; border-radius: 12px !important; font-weight: 800 !important; }
+        .st-key-tks_edu_card_0,
+        .st-key-tks_edu_card_1,
+        .st-key-tks_edu_card_2,
+        .st-key-tks_edu_card_3 {
+            background: #ffffff !important;
+            border: none !important;
+            border-radius: 16px !important;
+            padding: 8px 8px 6px 8px !important;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14) !important;
+        }
+        /* Seamless white card title button (zero extra chunky frame, matches mockup 1-to-1) */
+        .st-key-tks_edu_btn_0 button,
+        .st-key-tks_edu_btn_1 button,
+        .st-key-tks_edu_btn_2 button,
+        .st-key-tks_edu_btn_3 button {
+            background: transparent !important;
+            color: #0f172a !important;
+            border: none !important;
+            border-radius: 10px !important;
+            font-weight: 800 !important;
+            font-size: 0.92rem !important;
+            min-height: 30px !important;
+            padding: 4px 4px !important;
+            box-shadow: none !important;
+        }
+        .st-key-tks_edu_btn_0 button:hover,
+        .st-key-tks_edu_btn_1 button:hover,
+        .st-key-tks_edu_btn_2 button:hover,
+        .st-key-tks_edu_btn_3 button:hover {
+            background: #fff7ed !important;
+            color: #ea580c !important;
+        }
+
+        /* Unified Golden-Sand Bottom Adventure Card with Exact Palm Tree & Smiling Sun Artwork */
+        .st-key-c1_bottom_cta {
+            background-color: #fef3c7 !important;
+            background-size: 100% 100% !important;
+            background-position: center center !important;
+            background-repeat: no-repeat !important;
+            border: 1.5px solid #fde68a !important;
+            border-radius: 20px !important;
+            padding: 22px 26px 22px 26px !important;
+            min-height: 145px !important;
+            box-shadow: 0 8px 22px rgba(217, 119, 6, 0.14) !important;
+            margin: 12px 0 10px 0 !important;
+        }
+        .st-key-c1_bottom_cta button {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 60%, #f97316 100%) !important;
+            color: #0f172a !important;
+            border: none !important;
+            border-radius: 10px !important;
+            font-weight: 800 !important;
+            font-size: 0.9rem !important;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25) !important;
+        }
 
         @media (max-width: 1024px) {
             div[data-testid="stHorizontalBlock"] {
@@ -771,55 +939,64 @@ def render_header():
 
     theme_t = ds.get_age_theme_tokens(active_cls)
     with st.container(key="c1_pill_nav"):
-        st.markdown(
-            f"""
-            <div style="background:{theme_t['header_grad']}; border-radius:{theme_t['radius']}; padding:12px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; box-shadow:0 6px 18px rgba(15,23,42,0.12);">
-                <div style="display:flex; align-items:center; gap:12px;">
+        hdr_l, hdr_cls, hdr_te, hdr_en = st.columns([3.4, 0.95, 0.72, 0.72], gap="small", vertical_alignment="center")
+        with hdr_l:
+            st.markdown(
+                f"""
+                <div style="display:flex; align-items:center; gap:10px;">
                     {logo_html}
-                    <div>
-                        <div style="font-family:{theme_t['heading_font']}; font-weight:800; font-size:1.28rem; color:#ffffff; line-height:1.15;">
-                            AksharaMitra <span style="font-weight:700; font-size:0.94rem; color:#fde047;">&bull; అక్షరమిత్ర</span>
+                    <div style="line-height:1.12;">
+                        <div style="font-family:'Lobster Two', 'Noto Sans Telugu', cursive; font-weight:700; font-size:1.32rem;">
+                            <span style="color:#0f3a7d;">Akshara</span><span style="color:#ea580c;">Mitra</span>
+                            <span style="font-family:'Noto Sans Telugu', sans-serif; font-weight:700; font-size:0.9rem; color:#ea580c;"> &bull; అక్షరమిత్ర</span>
                         </div>
-                        <div style="font-size:0.78rem; color:#e0f2fe; font-weight:700;">
-                            {_html.escape(theme_t['band_label'])} &bull; SHR Trinity
+                        <div style="font-size:0.74rem; color:#0f3a7d; font-weight:700;">
+                            AI Reading <span style="color:#ea580c;">Partner</span>
                         </div>
                     </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <span style="background:{theme_t['badge_bg']}; color:{theme_t['badge_fg']}; padding:6px 14px; border-radius:999px; font-size:0.84rem; font-weight:800;">
-                        🎓 Active Class: {_html.escape(active_cls)}
-                    </span>
-                    <span style="background:rgba(255,255,255,0.20); color:#ffffff; border:1.5px solid rgba(255,255,255,0.45); padding:5px 12px; border-radius:999px; font-size:0.82rem; font-weight:800;">
-                        🌐 {_html.escape(active_lang)}
+                """,
+                unsafe_allow_html=True,
+            )
+        with hdr_cls:
+            st.markdown(
+                f"""
+                <div style="text-align:right;">
+                    <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Active Class: {_html.escape(active_cls)}</span>
+                    <span style="background:#d1fae5; color:#065f46; border:1px solid #a7f3d0; padding:5px 14px; border-radius:999px; font-size:0.8rem; font-weight:800; display:inline-block; white-space:nowrap;">
+                        {_html.escape(active_cls)}
                     </span>
                 </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+                """,
+                unsafe_allow_html=True,
+            )
+        with hdr_te:
+            if st.button(
+                "తెలుగు",
+                key="home_lang_te",
+                type="primary" if active_lang == "Telugu" else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state["selected_language"] = "Telugu"
+                st.session_state["selected_lang"] = "Telugu"
+                st.session_state["custom_passage"] = None
+                st.rerun()
+        with hdr_en:
+            if st.button(
+                "English",
+                key="home_lang_en",
+                type="primary" if active_lang == "English" else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state["selected_language"] = "English"
+                st.session_state["selected_lang"] = "English"
+                st.session_state["custom_passage"] = None
+                st.rerun()
 
 
 def render_sidebar():
-    """Render the SINGLE left-side hamburger navigation menu with Branding, 11 App Links, Account Section, and Sign Out."""
-    logo_uri = get_aksharamitra_robot_logo_b64() or get_shr_trinity_logo_b64()
-    sidebar_logo_html = (
-        f'<img src="{logo_uri}" alt="SHR Trinity" style="width: 58px; height: 58px; border-radius: 50%; object-fit: contain; background: #ffffff; padding: 3px; border: 2px solid #0099e5; margin-bottom: 6px; box-shadow: 0 3px 8px rgba(0,0,0,0.12);" />'
-        if logo_uri
-        else '<div style="font-size: 2.2rem; margin-bottom: 4px;">📖</div>'
-    )
+    """Render the SINGLE slim left-side icon-above-label vertical navigation rail matching the approved mockup 1-to-1."""
     with st.sidebar:
-        st.markdown(
-            f"""
-            <div style="text-align: center; padding: 10px 0 14px 0; border-bottom: 1px solid #bae6fd;">
-                {sidebar_logo_html}
-                <div style="font-weight: 800; font-size: 1.08rem; color: #1e3a8a;">AksharaMitra (అక్షరమిత్ర)</div>
-                <div style="font-size: 0.78rem; font-weight: 600; color: #0d9488; margin-top: 2px;">Every Child Heard. Every Reader Empowered.</div>
-                <div style="font-size: 0.74rem; color: #64748b; margin-top: 2px;">An Innovation by <b>SHR Trinity</b></div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
         import akshara_class_content as cc_sb
         active_student = get_active_authenticated_student()
         auth_user = st.session_state.get("authenticated_user") or {}
@@ -837,99 +1014,84 @@ def render_sidebar():
             sb_lang_cur = "Telugu"
         sb_cur_scr = st.session_state.get("active_screen", "student_dashboard")
 
-        # Existing LEFT-SIDE Hamburger Menu Button (ONLY navigation entry point)
-        menu_btn_lbl = "✕  Close Menu" if st.session_state.get("left_menu_open", False) else "☰  Menu"
-        if st.button(menu_btn_lbl, key="sb_menu_hamburger", use_container_width=True):
-            st.session_state["left_menu_open"] = not st.session_state.get("left_menu_open", False)
-            st.rerun()
-
-        if st.session_state.get("left_menu_open", False):
-            with st.container(key="sb_menu_drawer"):
-                st.markdown(
-                    "<div style='font-size:0.74rem; font-weight:800; color:#0284c7; letter-spacing:0.06em; margin-bottom:6px;'>NAVIGATION MENU</div>",
-                    unsafe_allow_html=True,
-                )
-                # Exact 11 Navigation Items in Exact Required Order (Teacher & Parent right after Rhymes)
-                drawer_items = [
-                    ("🏠 Home", "student_dashboard", "Student"),
-                    ("🎯 Dashboard", "class_dashboard", "Student"),
-                    ("🎓 Class", "class_picker", "Student"),
-                    ("🔤 Phonics", "akshara_phonics_lab", "Student"),
-                    ("📚 Topics", "reading_topics", "Student"),
-                    ("📖 Stories", "stories_world", "Student"),
-                    ("🎮 Games", "learning_games", "Student"),
-                    ("🎵 Rhymes", "music_rhymes", "Student"),
-                    ("👩‍🏫 Teacher", "teacher_dashboard", "Teacher"),
-                    ("👪 Parent", "parent_dashboard", "Parent"),
-                    ("❓ Help", "help_guide", "Student"),
-                ]
-                for dlbl, dscr, drole in drawer_items:
-                    is_active = (sb_cur_scr == dscr)
-                    if st.button(
-                        dlbl,
-                        key=f"sb_drawer_{dscr}",
-                        type="primary" if is_active else "secondary",
-                        use_container_width=True,
-                    ):
-                        st.session_state["active_user_role"] = drole
-                        st.session_state["left_menu_open"] = False
-                        st.session_state["active_screen"] = dscr
-                        st.rerun()
-
-                # Visual divider between Learning Navigation & Account Section
-                st.markdown(
-                    "<hr style='border:none; border-top:2px solid #bae6fd; margin:12px 0;' />",
-                    unsafe_allow_html=True,
-                )
-                st.markdown(
-                    "<div style='font-size:0.74rem; font-weight:800; color:#0284c7; letter-spacing:0.06em; margin-bottom:6px;'>ACCOUNT</div>",
-                    unsafe_allow_html=True,
-                )
-
-                # 12. My Account
+        # Slim icon-above-label vertical navigation rail (matching approved mockup 1-to-1)
+        with st.container(key="sb_menu_drawer"):
+            # Exact 11 Navigation Items in Exact Required Order (Teacher & Parent right after Rhymes)
+            drawer_items = [
+                ("🏠\nHome", "student_dashboard", "Student"),
+                ("🎯\nDashboard", "class_dashboard", "Student"),
+                ("🎓\nClass", "class_picker", "Student"),
+                ("🔤\nPhonics", "akshara_phonics_lab", "Student"),
+                ("📚\nTopics", "reading_topics", "Student"),
+                ("📖\nStories", "stories_world", "Student"),
+                ("🎮\nGames", "learning_games", "Student"),
+                ("🎵\nRhymes", "music_rhymes", "Student"),
+                ("👩‍🏫\nTeacher", "teacher_dashboard", "Teacher"),
+                ("👪\nParent", "parent_dashboard", "Parent"),
+                ("🛟\nHelp", "help_guide", "Student"),
+            ]
+            for idx_d, (dlbl, dscr, drole) in enumerate(drawer_items):
+                if idx_d == 8:
+                    st.markdown(
+                        "<hr style='border:none; border-top:1px solid #e2e8f0; margin:6px 4px;' />",
+                        unsafe_allow_html=True,
+                    )
+                is_active = (sb_cur_scr == dscr)
                 if st.button(
-                    "👤 My Account",
-                    key="sb_drawer_my_account",
-                    type="primary" if sb_cur_scr == "my_account" else "secondary",
+                    dlbl,
+                    key=f"sb_drawer_{dscr}",
+                    type="primary" if is_active else "secondary",
                     use_container_width=True,
                 ):
-                    st.session_state["active_user_role"] = "Student"
-                    st.session_state["left_menu_open"] = False
-                    st.session_state["active_screen"] = "my_account"
+                    st.session_state["active_user_role"] = drole
+                    st.session_state["active_screen"] = dscr
                     st.rerun()
 
-                # 13. User Profile / Registered Email Address (dynamic, never hardcoded)
+            if st.button(
+                "👤\nMy Account",
+                key="sb_drawer_my_account",
+                type="primary" if sb_cur_scr == "my_account" else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state["active_user_role"] = "Student"
+                st.session_state["active_screen"] = "my_account"
+                st.rerun()
+
+            # Expandable Account Details & Settings toggle (keeps user email hidden until opened)
+            menu_btn_lbl = "✕\nHide" if st.session_state.get("left_menu_open", False) else "☰\nMenu"
+            if st.button(menu_btn_lbl, key="sb_menu_hamburger", use_container_width=True):
+                st.session_state["left_menu_open"] = not st.session_state.get("left_menu_open", False)
+                st.rerun()
+
+            if st.session_state.get("left_menu_open", False):
                 safe_sb_name = _html.escape(str(active_student.get("name") or "Learner"))
                 safe_sb_email = _html.escape(str(active_student.get("email") or "Not provided"))
                 safe_sb_id = _html.escape(str(active_student.get("student_id") or "USR-GUEST"))
                 st.markdown(
                     f"""
-                    <div style="background:#ffffff; border:1.5px solid #bae6fd; border-radius:12px; padding:10px 12px; margin:8px 0; font-size:0.82rem; color:#0f172a; line-height:1.45; word-break:break-word;">
-                        <div style="font-weight:800; color:#0099e5; margin-bottom:2px;">{safe_sb_name}</div>
+                    <div style="background:#f8fafc; border:1.5px solid #d1fae5; border-radius:12px; padding:10px 12px; margin:8px 0; font-size:0.82rem; color:#0f172a; line-height:1.45; word-break:break-word;">
+                        <div style="font-weight:800; color:#065f46; margin-bottom:2px;">{safe_sb_name}</div>
                         <div style="font-size:0.76rem; color:#475569;">ID: <code>{safe_sb_id}</code> &bull; Class: <b>{_html.escape(sb_cls_cur)}</b></div>
                         <div style="font-size:0.78rem; color:#0f172a; margin-top:4px;">📧 {safe_sb_email}</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
-
-                # 14. Account Settings
                 with st.expander("⚙️ Account Settings", expanded=False):
                     sb_lang = st.radio("Language (భాష):", ["Telugu", "English"], index=(0 if sb_lang_cur == "Telugu" else 1), horizontal=True, key="sb_set_lang")
                     sb_cls = st.selectbox("Class (తరగతి):", cc_sb.ALL_CLASSES, index=cc_sb.ALL_CLASSES.index(sb_cls_cur), key="sb_set_cls")
                     if st.button("Apply & Open Dashboard ➜", key="sb_set_apply", type="primary", use_container_width=True):
                         _activate_class_and_open_dashboard(sb_cls, sb_lang, "class_dashboard")
 
-                # 15. Sign Out at the very bottom of the hamburger menu
-                if st.button("🚪 Sign Out", key="sb_drawer_sign_out", use_container_width=True):
-                    try:
-                        if "guest" in st.query_params:
-                            del st.query_params["guest"]
-                    except Exception:
-                        pass
-                    st.session_state["left_menu_open"] = False
-                    auth_guard.clear_authenticated_session()
-                    st.rerun()
+            if st.button("🚪 Sign Out", key="sb_drawer_sign_out", use_container_width=True):
+                try:
+                    if "guest" in st.query_params:
+                        del st.query_params["guest"]
+                except Exception:
+                    pass
+                st.session_state["left_menu_open"] = False
+                auth_guard.clear_authenticated_session()
+                st.rerun()
 
         st.markdown("---")
         st.markdown("#### ℹ️ About AksharaMitra")
@@ -1109,12 +1271,7 @@ def render_student_dashboard():
                 return "data:image/png;base64," + _b64.b64encode(_f.read()).decode("utf-8")
         return ""
 
-    hero_scene_uri = _hs_uri("hero_scene.png")
-    scene_img_html = (
-        f'<img src="{hero_scene_uri}" alt="AksharaMitra Reading Park" style="width:100%; border-radius:30px; object-fit:cover; box-shadow:0 12px 28px rgba(0,143,213,0.18);" />'
-        if hero_scene_uri
-        else robot_img_html
-    )
+    hero_full_uri = _hs_uri("island_hero_full.png") or _hs_uri("island_hero_scene.png") or _hs_uri("hero_scene.png")
 
     import akshara_class_content as cc
     curr_lang = st.session_state.get("selected_language", "Telugu")
@@ -1170,132 +1327,86 @@ def render_student_dashboard():
                 st.session_state["active_screen"] = "reading_topics"
                 st.rerun()
     else:
-        with st.container(key="c1_hero_box"):
-            h_left, h_right = st.columns([1.35, 1.15], gap="large")
-            with h_left:
-                st.markdown(
-                    f"""
-                    <div style="background:#ffffff; border-radius:26px; padding:22px 24px; box-shadow:0 12px 28px rgba(15,23,42,0.10); box-sizing:border-box;">
-                        <span style="background:#e0f2fe; color:#0369a1; padding:4px 12px; border-radius:999px; font-weight:800; font-size:0.78rem; display:inline-block;">
-                            ✨ Welcome back, {safe_name}! &bull; {_html.escape(curr_cls)}
-                        </span>
-                        <h1 style="margin:12px 0 8px 0; color:#1e3a8a; font-family:'Fredoka','Nunito',sans-serif; font-size:2.05rem; line-height:1.15;">
-                            Where Young Readers<br>
-                            <span style="color:#d97706;">Grow</span> <span style="color:#db2777;">Big Dreams</span>
-                        </h1>
-                        <p style="margin:0; color:#334155; font-size:0.96rem; line-height:1.5;">
-                            A safe, joyful Telugu &amp; English reading universe where every child learns letters, stories, and fluency every single day.
-                        </p>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-            with h_right:
-                st.markdown(
-                    f"""
-                    <div style="border:4px solid #ffffff; border-radius:30px; overflow:hidden; background:#e0f7ff; box-shadow:0 14px 32px rgba(0,143,213,0.20);">
-                        {scene_img_html}
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-            st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
-            hc1, hc2, hc3 = st.columns(3, gap="medium")
-            with hc1:
-                if st.button(f"🎯 Open {curr_cls} Dashboard ➜", key="c1_hero_adv_btn", type="primary", use_container_width=True):
-                    st.session_state["active_screen"] = "class_dashboard"
-                    st.rerun()
-            with hc2:
-                if st.button("🎙️ Start Reading", key="c1_hero_read_btn", use_container_width=True):
-                    st.session_state["active_screen"] = "reading_assessment"
-                    st.rerun()
-            with hc3:
-                if st.button(f"⭐ {wallet['available_stars']} Shop", key="c1_hero_shop_btn", use_container_width=True):
-                    st.session_state["active_screen"] = "reward_shop"
-                    st.rerun()
+        import akshara_home_exact
+        logo_uri = get_aksharamitra_robot_logo_b64() or get_shr_trinity_logo_b64()
+        akshara_home_exact.render_exact_student_home(
+            curr_cls=curr_cls,
+            curr_lang=curr_lang,
+            safe_name=safe_name,
+            is_new_user=is_new_user,
+            logo_uri=logo_uri,
+            reading_progress_pct=float(summary.get("reading_progress_pct", 0.0)),
+            streak_days=int(summary.get("streak_days", 0)),
+            available_stars=int(wallet.get("available_stars", 0)),
+            completed_assessments=int(summary.get("completed_assessments", 0)),
+        )
+        return
 
-        # Overlapping Orange Mascot + 4-Icon White Trust Strip (for Early & Primary readers)
-        orange_uri = _hs_uri("orange_mascot.png")
-        om_col, strip_col = st.columns([0.55, 3.45], gap="small")
-        with om_col:
-            if orange_uri:
-                st.markdown(f'<div style="text-align:center; margin-top:6px;"><img src="{orange_uri}" alt="AksharaMitra Mascot" style="width:100%; max-width:96px; border-radius:18px;" /></div>', unsafe_allow_html=True)
-        with strip_col:
-            st.markdown(
-                """
-                <div style="background:#ffffff; border-radius:22px; padding:14px 20px; margin:14px 0 18px 0; box-shadow:0 8px 24px rgba(15,23,42,0.08); display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; text-align:center;">
-                    <div><div style="font-size:1.5rem;">📚</div><b style="color:#1e3a8a;font-size:0.9rem;">Play &amp; Learn</b><div style="font-size:0.78rem;color:#334155;">Learning through stories &amp; play</div></div>
-                    <div><div style="font-size:1.5rem;">🛡️</div><b style="color:#1e3a8a;font-size:0.9rem;">Safe Environment</b><div style="font-size:0.78rem;color:#334155;">Child-safe Telugu &amp; English</div></div>
-                    <div><div style="font-size:1.5rem;">👩‍🏫</div><b style="color:#1e3a8a;font-size:0.9rem;">Expert Teachers &amp; AI</b><div style="font-size:0.78rem;color:#334155;">Verified reading support</div></div>
-                    <div><div style="font-size:1.5rem;">💖</div><b style="color:#1e3a8a;font-size:0.9rem;">Happy Readers</b><div style="font-size:0.78rem;color:#334155;">Building confidence daily</div></div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-    if is_new_user:
+    if is_new_user and not st.session_state.get("is_guest_preview", False):
         st.info(
             "Your reading journey starts here! Complete your first reading activity to see your progress and achievements."
         )
+    elif is_new_user:
+        st.markdown(
+            '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Your reading journey starts here!</span>',
+            unsafe_allow_html=True,
+        )
 
-    # Compact Bilingual Language Toggle right above Our Programs
-    l_c1, l_c2, l_c3 = st.columns([1.1, 1.1, 1.8], gap="medium")
-    with l_c1:
-        if st.button(
-            "🅰️ తెలుగు (Telugu)",
-            key="home_lang_te",
-            type="primary" if curr_lang == "Telugu" else "secondary",
-            use_container_width=True,
-        ):
-            st.session_state["selected_language"] = "Telugu"
-            st.session_state["selected_lang"] = "Telugu"
-            st.session_state["custom_passage"] = None
-            st.rerun()
-    with l_c2:
-        if st.button(
-            "🔤 English",
-            key="home_lang_en",
-            type="primary" if curr_lang == "English" else "secondary",
-            use_container_width=True,
-        ):
-            st.session_state["selected_language"] = "English"
-            st.session_state["selected_lang"] = "English"
-            st.session_state["custom_passage"] = None
-            st.rerun()
-    with l_c3:
-        if st.button(f"🎯 Go to {curr_cls} Dashboard ({curr_lang}) ➔", key="home_open_active_cd", type="primary", use_container_width=True):
-            _activate_class_and_open_dashboard(curr_cls, curr_lang, "class_dashboard")
-
-    # Restored "Our Programs" 4 Pastel Rounded Cards in a spacious 2x2 Grid (zero clipped cards or buttons)
-    st.markdown("<h2 style='text-align:center; color:#1e3a8a; font-family:Fredoka,sans-serif; margin:14px 0 4px 0;'>Our Programs — Select Your Class</h2>", unsafe_allow_html=True)
-    st.markdown("<div style='text-align:center; color:#475569; font-size:0.9rem; margin-bottom:12px;'>Click any class below to open its dedicated dashboard, stories, rhymes, letters &amp; 500 learning items.</div>", unsafe_allow_html=True)
+    # READING ISLANDS — Select Your Class + Exact Mini Floating Palm Island & Dotted Trail Decoration
+    mini_deco_u = _hs_uri("mini_island_deco.png")
+    mini_deco_html = (
+        f'<img src="{mini_deco_u}" alt="" style="height:44px; width:auto; vertical-align:middle; margin-left:10px; display:inline-block;" />'
+        if mini_deco_u
+        else ""
+    )
+    st.markdown(
+        f"""
+        <div style="text-align:center; margin:10px 0 2px 0;">
+            <span style="background:#f87171; color:#ffffff; padding:4px 14px; border-radius:999px; font-size:0.7rem; font-weight:800; letter-spacing:0.06em;">READING ISLANDS</span>
+        </div>
+        <div style="text-align:center; margin:2px 0 16px 0; display:flex; align-items:center; justify-content:center;">
+            <h2 style='color:#0f172a; font-family:Fredoka,sans-serif; font-size:1.75rem; margin:0; display:inline-block;'>Select Your Class</h2>
+            {mini_deco_html}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     programs = [
-        ("Pre-Primary – UKG", "2.5 – 6 Years", "A joyful start with letters, sounds & stories.", "#fefce8", "#f59e0b", _hs_uri("prog_1.png"), ["Pre-Primary", "Nursery", "LKG", "UKG"]),
-        ("Classes 1 – 2", "6 – 8 Years", "Phonics, Guninthalu, simple words & reading.", "#f0f9ff", "#0099e5", _hs_uri("prog_2.png"), ["Class 1", "Class 2"]),
-        ("Classes 3 – 5", "8 – 11 Years", "Fluency, vocabulary, grammar & story comprehension.", "#fdf2f8", "#ec4899", _hs_uri("prog_3.png"), ["Class 3", "Class 4", "Class 5"]),
-        ("Classes 6 – 10", "11 – 16 Years", "Analytical reading, mastery & advanced skills.", "#f0fdf4", "#20c997", _hs_uri("prog_4.png"), ["Class 6", "Class 7", "Class 8", "Class 9", "Class 10"]),
+        ("Pre-Primary – UKG", _hs_uri("island_prog_1.png") or _hs_uri("prog_1.png"), ["Pre-Primary", "Nursery", "LKG", "UKG"]),
+        ("Classes 1 – 2", _hs_uri("island_prog_2.png") or _hs_uri("prog_2.png"), ["Class 1", "Class 2"]),
+        ("Classes 3 – 5", _hs_uri("island_prog_3.png") or _hs_uri("prog_3.png"), ["Class 3", "Class 4", "Class 5"]),
+        ("Classes 6 – 10", _hs_uri("island_prog_4.png") or _hs_uri("prog_4.png"), ["Class 6", "Class 7", "Class 8", "Class 9", "Class 10"]),
     ]
-    for row_i in range(0, len(programs), 2):
-        prog_cols = st.columns(2, gap="medium")
-        for col_j in range(2):
-            if row_i + col_j >= len(programs):
-                continue
-            p_title, p_age, p_desc, p_bg, p_acc, p_img, p_classes = programs[row_i + col_j]
-            with prog_cols[col_j]:
-                p_img_html = f'<img src="{p_img}" alt="{p_title}" style="width:96px; height:96px; object-fit:contain; border-radius:16px; margin-bottom:8px;" />' if p_img else '<div style="font-size:2.8rem;">📚</div>'
+    active_band_idx = next((i for i, (_, _, cls_l) in enumerate(programs) if curr_cls in cls_l), -1)
+    if active_band_idx >= 0:
+        st.markdown(
+            f"""<style>
+            .st-key-c1_island_card_{active_band_idx} {{ border: 2.5px solid #f59e0b !important; background: #fffdf5 !important; box-shadow: 0 8px 22px rgba(245, 158, 11, 0.16) !important; }}
+            .st-key-c1_island_card_{active_band_idx} button {{ background: #fef3c7 !important; color: #78350f !important; border-color: #fde68a !important; }}
+            .st-key-c1_island_card_{active_band_idx} .st-key-c1_island_exp_{active_band_idx} button {{ background: #fde68a !important; color: #0f172a !important; border-color: #f59e0b !important; }}
+            </style>""",
+            unsafe_allow_html=True,
+        )
+    prog_cols = st.columns(4, gap="medium")
+    for idx_p, (p_title, p_img, p_classes) in enumerate(programs):
+        with prog_cols[idx_p]:
+            with st.container(key=f"c1_island_card_{idx_p}"):
+                p_img_html = (
+                    f'<img src="{p_img}" alt="{p_title}" style="width:100%; aspect-ratio:16/11; object-fit:cover; border-radius:12px; margin-bottom:8px; display:block;" />'
+                    if p_img
+                    else '<div style="font-size:2.8rem; text-align:center;">🏝️</div>'
+                )
                 st.markdown(
                     f"""
-                    <div style="background:{p_bg}; border-radius:22px; padding:18px 16px; text-align:center; min-height:200px; height:auto; overflow:visible; box-sizing:border-box; border:2px solid #ffffff; box-shadow:0 8px 20px rgba(15,23,42,0.06); margin-bottom:10px;">
+                    <div style="text-align:center; margin-bottom:6px;">
                         {p_img_html}
-                        <h4 style="margin:4px 0; color:#1e3a8a; font-family:Fredoka,sans-serif;">{p_title}</h4>
-                        <div style="font-size:0.8rem; color:{p_acc}; font-weight:800; margin-bottom:6px;">({p_age})</div>
-                        <p style="font-size:0.86rem; color:#475569; line-height:1.45; margin:0;">{p_desc}</p>
+                        <div style="font-weight:800; font-size:0.95rem; color:#0f172a;">{p_title}</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
-                per_btn_row = 3 if len(p_classes) == 5 else 2
+                per_btn_row = 3 if len(p_classes) == 3 else (2 if len(p_classes) >= 4 else len(p_classes))
                 for pair_i in range(0, len(p_classes), per_btn_row):
                     row_cls = p_classes[pair_i : pair_i + per_btn_row]
                     sub_cols = st.columns(len(row_cls), gap="small")
@@ -1308,122 +1419,85 @@ def render_student_dashboard():
                                 use_container_width=True,
                             ):
                                 _activate_class_and_open_dashboard(c_name, curr_lang, "class_dashboard")
+                with st.container(key=f"c1_island_exp_{idx_p}"):
+                    default_band_cls = curr_cls if curr_cls in p_classes else p_classes[0]
+                    if st.button("Explore →", key=f"home_band_exp_{idx_p}", use_container_width=True):
+                        _activate_class_and_open_dashboard(default_band_cls, curr_lang, "class_dashboard")
 
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    # Restored Bright Blue "Fun Activities • Happy Learning" Section with full-width 4-Card Row
-    with st.container(key="tks_edu_section"):
-        fa_h1, fa_h2 = st.columns([2.2, 1.0], gap="medium")
-        with fa_h1:
-            st.markdown(
-                f"""
-                <div style="color:#ffffff; padding:4px 2px;">
-                    <h2 style="margin:0 0 6px 0; color:#ffffff; font-family:Fredoka,sans-serif; font-size:1.75rem; line-height:1.2;">
-                        Fun Activities &bull; Happy Learning
-                    </h2>
-                    <p style="color:#e0f2fe; font-size:0.92rem; line-height:1.5; margin:0;">
-                        From Telugu &amp; English letters to stories, rhymes and games for <b>{_html.escape(curr_cls)}</b>, every activity helps your child read confidently.
-                    </p>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-        with fa_h2:
-            st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
-            if st.button("📚 Explore 2,800 Topics ➜", key="ls_view_all_act", use_container_width=True):
-                st.session_state["active_screen"] = "reading_topics"
-                st.rerun()
-
-        st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
-        act_cols = st.columns(4, gap="medium")
-        circ_acts = [
-            (_hs_uri("act_1.png"), "Letters & Phonics", "akshara_phonics_lab", "#fef3c7"),
-            (_hs_uri("act_2.png"), "Music & Rhymes", "music_rhymes", "#fce7f3"),
-            (_hs_uri("act_3.png"), "Learning Games", "learning_games", "#dcfce7"),
-            (_hs_uri("act_4.png"), "Story Time", "stories_world", "#e0f2fe"),
-        ]
-        for a_idx, (a_img, a_lbl, a_scr, a_bg) in enumerate(circ_acts):
-            with act_cols[a_idx]:
-                a_inner = (
-                    f'<img src="{a_img}" alt="{a_lbl}" style="width:86px; height:86px; border-radius:50%; object-fit:cover; border:4px solid #ffffff; box-shadow:0 6px 14px rgba(0,0,0,0.14);" />'
-                    if a_img
-                    else f'<div style="width:86px;height:86px;border-radius:50%;background:{a_bg};border:4px solid #ffffff;margin:0 auto;"></div>'
-                )
-                st.markdown(
-                    f"""
-                    <div style="background:#ffffff; border-radius:20px; padding:14px 10px; text-align:center; box-shadow:0 8px 18px rgba(15,23,42,0.10); margin-bottom:8px; box-sizing:border-box;">
-                        {a_inner}
-                        <div style="color:#0f172a; font-weight:800; font-size:0.92rem; margin-top:8px;">{a_lbl}</div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-                with st.container(key=f"tks_edu_btn_{a_idx}"):
-                    if st.button("Open", key=f"tks_edu_go_{a_idx}", use_container_width=True):
-                        st.session_state["active_screen"] = a_scr
-                        st.rerun()
-
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    # Restored "Stay Connected With Our App" + Yellow "Quick Start Your Reading Lesson" Card (balanced 2-column layout)
-    phone_uri = _hs_uri("phone_app.png")
-    phone_img_html = f'<img src="{phone_uri}" alt="AksharaMitra App" style="width:160px; max-width:100%; border-radius:22px; box-shadow:0 12px 26px rgba(15,23,42,0.16); flex-shrink:0;" />' if phone_uri else ""
-
-    sc_left, sc_right = st.columns([1.25, 1.0], gap="large")
-    with sc_left:
-        st.markdown(
-            f"""
-            <div style="background:#ffffff; border-radius:24px; padding:18px 20px; box-shadow:0 8px 22px rgba(15,23,42,0.08); display:flex; align-items:center; gap:18px; flex-wrap:wrap; box-sizing:border-box;">
-                {phone_img_html}
-                <div style="flex:1; min-width:210px;">
-                    <h2 style="margin:0 0 8px 0; color:#1e3a8a; font-family:Fredoka,sans-serif; font-size:1.65rem; line-height:1.2;">
-                        Stay Connected<br>With <span style="color:#ec4899;">Our App</span>
-                    </h2>
-                    <p style="color:#475569; font-size:0.92rem; line-height:1.5; margin:0 0 10px 0;">
-                        Get updates, lessons, reading progress and more &ndash; all in one place.
-                    </p>
-                    <a href="https://aksharamitra.shrtrinity.com" target="_blank" style="display:inline-block; background:#0f172a; color:#ffffff; text-decoration:none; padding:9px 16px; border-radius:12px; font-weight:800; font-size:0.84rem;">
-                        🌐 Visit aksharamitra.shrtrinity.com
-                    </a>
-                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-                        <div style="background:#f8fafc; border:1.5px solid #bae6fd; border-radius:12px; padding:6px 10px; font-size:0.78rem;"><b>Sessions:</b> {summary['sessions_started']}</div>
-                        <div style="background:#f8fafc; border:1.5px solid #bae6fd; border-radius:12px; padding:6px 10px; font-size:0.78rem;"><b>Assessments:</b> {summary['completed_assessments']}</div>
-                        <div style="background:#f8fafc; border:1.5px solid #bae6fd; border-radius:12px; padding:6px 10px; font-size:0.78rem;"><b>Badges:</b> {summary['achievements_earned']}</div>
-                        <div style="background:#f8fafc; border:1.5px solid #bae6fd; border-radius:12px; padding:6px 10px; font-size:0.78rem;"><b>Progress:</b> {int(round(summary['reading_progress_pct']))}%</div>
-                    </div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with sc_right:
-        st.markdown(
-            """
-            <div style="background:linear-gradient(135deg,#fde047 0%,#ffd43b 100%); border-radius:24px; padding:18px 20px; box-shadow:0 12px 26px rgba(234,179,8,0.24); margin-bottom:8px; box-sizing:border-box;">
-                <h3 style="margin:0 0 6px 0; color:#1e3a8a; font-family:Fredoka,sans-serif; font-size:1.25rem;">
-                    Quick Start Your Reading Lesson
-                </h3>
-                <p style="margin:0; color:#334155; font-size:0.86rem;">Pick your class &amp; language to open your Class Dashboard right away.</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        qs_lang = st.selectbox("Language:", ["Telugu", "English"], index=0 if curr_lang == "Telugu" else 1, key="hs_qs_lang")
-        qs_cls = st.selectbox("Class:", cc.ALL_CLASSES, index=cc.ALL_CLASSES.index(curr_cls), key="hs_qs_cls")
-        if st.button("Start Lesson Now ➜", key="hs_qs_go", type="primary", use_container_width=True):
-            _activate_class_and_open_dashboard(qs_cls, qs_lang, "class_dashboard")
-
+    # Sculpted Organic Bright Vibrant Orange Wave Cap with translucent wave highlight (1-to-1 with mockup!)
     st.markdown(
         """
-        <div style="background:#ffffff; border-radius:22px; padding:12px 20px; margin:14px 0 6px 0; box-shadow:0 8px 22px rgba(15,23,42,0.08); display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; text-align:center;">
-            <div><span style="font-size:1.25rem;">🍎</span> <b style="color:#1e3a8a;font-size:0.88rem;">Bilingual Lessons</b></div>
-            <div><span style="font-size:1.25rem;">🎙️</span> <b style="color:#1e3a8a;font-size:0.88rem;">Voice AI Support</b></div>
-            <div><span style="font-size:1.25rem;">🛡️</span> <b style="color:#1e3a8a;font-size:0.88rem;">Safe &amp; Verified</b></div>
-            <div><span style="font-size:1.25rem;">🔔</span> <b style="color:#1e3a8a;font-size:0.88rem;">Regular Updates</b></div>
+        <div style="width:100%; line-height:0; margin-top:24px; overflow:hidden; border-radius:24px 24px 0 0;">
+            <svg viewBox="0 0 1200 64" preserveAspectRatio="none" style="width:100%; height:48px; display:block;">
+                <path d="M0,22 C240,-8 480,48 760,22 C960,4 1100,32 1200,12 L1200,64 L0,64 Z" fill="#fb923c" opacity="0.65"></path>
+                <path d="M0,30 C260,2 500,54 780,26 C980,8 1110,36 1200,18 L1200,64 L0,64 Z" fill="#ea580c"></path>
+            </svg>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+    # Bright Vibrant Orange "Fun Activities" Wave Section (matching finalized image 1-to-1!)
+    with st.container(key="tks_edu_section"):
+        st.markdown(
+            """
+            <div style="text-align:center; color:#ffffff; padding:0 0 16px 0;">
+                <h2 style="margin:0 0 4px 0; color:#ffffff; font-family:Fredoka,sans-serif; font-size:1.85rem; line-height:1.2;">
+                    Fun Activities
+                </h2>
+                <p style="color:#ffedd5; font-size:0.94rem; margin:0;">
+                    Discover learning through games, stories, and songs
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        act_cols = st.columns(4, gap="medium")
+        circ_acts = [
+            (_hs_uri("island_act_1.png") or _hs_uri("act_1.png"), "Letters & Phonics", "akshara_phonics_lab"),
+            (_hs_uri("island_act_2.png") or _hs_uri("act_4.png"), "Stories", "stories_world"),
+            (_hs_uri("island_act_3.png") or _hs_uri("act_3.png"), "Games", "learning_games"),
+            (_hs_uri("island_act_4.png") or _hs_uri("act_2.png"), "Music & Rhymes", "music_rhymes"),
+        ]
+        for a_idx, (a_img, a_lbl, a_scr) in enumerate(circ_acts):
+            with act_cols[a_idx]:
+                with st.container(key=f"tks_edu_card_{a_idx}"):
+                    a_inner = (
+                        f'<img src="{a_img}" alt="{a_lbl}" style="width:100%; aspect-ratio:16/11; border-radius:12px; object-fit:cover; display:block;" />'
+                        if a_img
+                        else '<div style="height:100px; border-radius:12px; background:#fff7ed;"></div>'
+                    )
+                    st.markdown(a_inner, unsafe_allow_html=True)
+                    with st.container(key=f"tks_edu_btn_{a_idx}"):
+                        if st.button(a_lbl, key=f"tks_edu_go_{a_idx}", use_container_width=True):
+                            st.session_state["active_screen"] = a_scr
+                            st.rerun()
+
+    # Unified Warm Golden-Sand Bottom Adventure CTA Card using exact cropped palm-tree & smiling-sun artwork!
+    bottom_cta_u = _hs_uri("bottom_cta_bg.png")
+    if bottom_cta_u:
+        st.markdown(
+            f"""<style>.st-key-c1_bottom_cta {{ background-image: url("{bottom_cta_u}") !important; }}</style>""",
+            unsafe_allow_html=True,
+        )
+    with st.container(key="c1_bottom_cta"):
+        st.markdown(
+            f"""
+            <div style="text-align:center; padding:4px 48px 10px 48px;">
+                <h2 style="margin:0 0 6px 0; color:#0f172a; font-family:Fredoka,sans-serif; font-size:1.52rem;">
+                    Ready for your next Reading Island Adventure?
+                </h2>
+                <p style="margin:0; color:#334155; font-size:0.9rem; font-weight:600;">
+                    Explore bilingual Telugu &amp; English stories, phonics, and fun language games for <b>{_html.escape(curr_cls)}</b>.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        _, cta_mid, _ = st.columns([1.45, 0.72, 1.45])
+        with cta_mid:
+            if st.button("Start Reading →", key="hs_qs_go", type="primary", use_container_width=True):
+                _activate_class_and_open_dashboard(curr_cls, curr_lang, "reading_assessment")
 
     if summary["completed_assessments"] > 0 and summary.get("recent_assessments"):
         st.markdown("<br>", unsafe_allow_html=True)
@@ -1521,7 +1595,7 @@ def render_reading_assessment():
     ds.render_module_hero(
         f"🎙️ AI Reading Assessment: {passage['title']}",
         f"{passage.get('grade_band', passage.get('grade', 'Nursery–Class 10'))} • Target Pace: {passage['target_wpm']} Words/Min • Voice: Manideep",
-        badge_text="CONCEPT 2 ACADEMY • READING STUDIO",
+        badge_text="READING STUDIO",
         icon="🎙️",
     )
     f_col1, f_col2 = st.columns([3, 1])
@@ -1585,7 +1659,7 @@ def render_reading_assessment():
         <div id="karaoke-status" style="font-size: 0.84rem; font-weight: 700; color: #1e3a8a; margin-bottom: 10px;">
             🎙️ Manideep Ready — Press Listen for instant sentence-by-sentence reading, or click any word.
         </div>
-        <div id="karaoke-passage-box" style="font-size: {font_px}; line-height: 2.25; color: #0f172a; font-weight: 500;">
+        <div id="karaoke-passage-box" style="font-size: {font_px}; line-height: 2.15; color: #0f172a; font-weight: 500; font-family: 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif; background: #fffdf7; border: 1.5px solid #e2e8f0; border-left: 5px solid #0284c7; border-radius: 16px; padding: 18px 22px; overflow-wrap: break-word;">
             {words_spans_html}
         </div>
     </div>
@@ -1743,7 +1817,7 @@ def render_reading_assessment():
                 try {{
                     for (let i = 0; i < sents.length; i++) {{
                         if (myRun !== _playRunId) return;
-                        if (i + 1 < sents.length) {{
+                        if (i + 1 < sents.length && _getVoiceboxApiBase().indexOf("127.0.0.1:17493") === -1) {{
                             fetchVoiceboxWavUrl("reading_assessment", sents[i + 1], VB_LANG, _lastRate).catch(() => null);
                         }}
                         const item = await fetchVoiceboxWavUrl("reading_assessment", sents[i], VB_LANG, _lastRate);
@@ -2056,7 +2130,7 @@ def render_reading_analysis():
     ds.render_module_hero(
         "🔍 AI Word-Level Reading Analysis",
         "Inspect word-by-word pronunciation accuracy, skipped words, and audio comparison.",
-        badge_text="CONCEPT 2 ACADEMY • DIAGNOSTICS",
+        badge_text="READING DIAGNOSTICS",
         icon="🔍",
     )
     student = get_active_authenticated_student()
@@ -2482,7 +2556,7 @@ def render_assessment_results():
     ds.render_module_hero(
         "📊 Reading Results, Remedial Plan & Certificate",
         "View your AI reading score, WPM pace, personalized practice drills, and official certificate.",
-        badge_text="CONCEPT 2 ACADEMY • RESULTS",
+        badge_text="ASSESSMENT RESULTS",
         icon="🏆",
     )
     student = get_active_authenticated_student()
@@ -2873,7 +2947,7 @@ def render_teacher_dashboard():
     ds.render_module_hero(
         "👩‍🏫 Teacher & Educator Reading Intelligence",
         f"Signed in as {active_user['name']} ({active_user['email'] or t_uid}) • Authorized Classroom Analytics",
-        badge_text="CONCEPT 2 ACADEMY • EDUCATOR PORTAL",
+        badge_text="EDUCATOR PORTAL",
         icon="👩‍🏫",
     )
 
@@ -3638,7 +3712,7 @@ def render_parent_dashboard():
     ds.render_module_hero(
         "👪 Parent Progress Portal & Offline Reading Mode (తల్లిదండ్రుల వేదిక)",
         f"Guardian Account: {student['name']} ({student['email'] or student['student_id']})",
-        badge_text="CONCEPT 1 • PLAYFUL PARENT PORTAL",
+        badge_text="PARENT PORTAL",
         icon="👪",
     )
 
@@ -3820,53 +3894,47 @@ def render_parent_dashboard():
 # 9. FOOTER & MAIN ORCHESTRATOR
 # ============================================================================
 def render_footer():
-    """Render Exact Reference-Style Bright Sky-Blue Footer (#008fd5) with SHR Trinity Contact & Mascot."""
-    import base64 as _fb64
-    fm_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "homescreen", "footer_mascot.png")
-    fm_html = ""
-    if os.path.exists(fm_path):
-        with open(fm_path, "rb") as _fmf:
-            fm_uri = "data:image/png;base64," + _fb64.b64encode(_fmf.read()).decode("utf-8")
-        fm_html = f'<img src="{fm_uri}" alt="AksharaMitra Mascot" style="width:125px; border-radius:16px;" />'
+    """Render clean, age-adaptive AksharaMitra footer preserving aksharamitra.shrtrinity.io without placeholder links."""
+    active_cls = str(st.session_state.get("selected_grade") or "Class 4")
+    t = ds.get_age_theme_tokens(active_cls)
+    footer_logo_uri = get_aksharamitra_robot_logo_b64() or get_shr_trinity_logo_b64()
+    f_logo_html = (
+        f'<img src="{footer_logo_uri}" alt="AksharaMitra Logo" style="width:52px; height:52px; border-radius:14px; object-fit:contain; flex-shrink:0; box-shadow:0 4px 12px rgba(0,0,0,0.28);" />'
+        if footer_logo_uri
+        else ""
+    )
 
     st.markdown(
         f"""
-        <div style="margin-top: 24px; padding: 28px 26px 18px 26px; background: linear-gradient(180deg, #0099e5 0%, #0077b6 100%); color: #ffffff; border-radius: 26px 26px 0 0; box-shadow: 0 -4px 20px rgba(0,153,229,0.18);">
-            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:18px; align-items:start;">
-                <div>
-                    <div style="font-family:'Fredoka',sans-serif; font-size:1.35rem; font-weight:800; color:#ffffff;">📖 AksharaMitra</div>
-                    <div style="font-size:0.76rem; color:#fde047; font-weight:700; margin-bottom:8px;">BY SHR TRINITY • అక్షరమిత్ర</div>
-                    <p style="font-size:0.82rem; color:#e0f2fe; line-height:1.5; margin:0;">
-                        Nurturing young readers with love, AI &amp; quality Telugu and English learning every day.
-                    </p>
-                </div>
-                <div>
-                    <div style="font-weight:800; font-size:0.92rem; margin-bottom:8px; color:#ffffff;">Quick Links</div>
-                    <div style="font-size:0.8rem; color:#e0f2fe; line-height:1.8;">
-                        Home<br>Our Programs<br>Activities<br>Stories<br>Help Guide
+        <div class="ak-enter ak-default-footer" style="margin-top: 28px; padding: 26px 32px 16px 32px; background: #0b254f; color: #ffffff; border-radius: {t['radius']} {t['radius']} 0 0; box-shadow: 0 -4px 18px rgba(15,23,42,0.16);">
+            <div style="display:grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap:20px; align-items:start;">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    {f_logo_html}
+                    <div>
+                        <div style="font-family:'Lobster Two', 'Noto Sans Telugu', cursive; font-size:1.28rem; font-weight:700; color:#ffffff;">AksharaMitra &bull; <span style="font-family:'Noto Sans Telugu',sans-serif; color:#fb923c;">అక్షరమిత్ర</span></div>
+                        <p style="font-size:0.84rem; color:#cbd5e1; line-height:1.45; margin:4px 0 0 0;">
+                            Making Every Child's Reading Journey Visible &mdash; Bilingual Telugu &amp; English AI Reading Platform by SHR Trinity.
+                        </p>
                     </div>
                 </div>
-                <div>
-                    <div style="font-weight:800; font-size:0.92rem; margin-bottom:8px; color:#ffffff;">Information</div>
-                    <div style="font-size:0.8rem; color:#e0f2fe; line-height:1.8;">
-                        Reading Assessment<br>Music &amp; Rhymes<br>Teacher Portal<br>Parent Portal<br>Mastery Certificates
-                    </div>
+                <div style="font-size:0.84rem; color:#e2e8f0; line-height:1.95;">
+                    <div style="color:#fb923c; font-weight:800;">Learning Modules</div>
+                    <div>Aksharamala &amp; Phonics</div>
+                    <div>Stories, Games &amp; Rhymes</div>
                 </div>
-                <div>
-                    <div style="font-weight:800; font-size:0.92rem; margin-bottom:8px; color:#ffffff;">Contact Us</div>
-                    <div style="font-size:0.8rem; color:#e0f2fe; line-height:1.85;">
-                        📞 +91-XXXXXXXXXX (SHR Trinity)<br>
-                        ✉️ contact@shrtrinity.com<br>
-                        🌐 <a href="https://aksharamitra.shrtrinity.com" target="_blank" style="color:#fde047; text-decoration:none; font-weight:700;">aksharamitra.shrtrinity.com</a><br>
-                        📺 YouTube: <b>@SHRTrinity</b> &bull; 📸 Instagram: <b>@shrtrinity</b>
-                    </div>
+                <div style="font-size:0.84rem; color:#e2e8f0; line-height:1.95;">
+                    <div style="color:#fb923c; font-weight:800;">Official Portal</div>
+                    <div><a href="https://aksharamitra.shrtrinity.io" target="_blank" rel="noopener" style="color:#fde047; text-decoration:none;">aksharamitra.shrtrinity.io</a></div>
+                    <div><a href="mailto:contact@shrtrinity.com" style="color:#cbd5e1; text-decoration:none;">contact@shrtrinity.com</a></div>
                 </div>
-                <div style="text-align:center;">
-                    {fm_html}
+                <div style="font-size:0.84rem; color:#e2e8f0; line-height:1.95;">
+                    <div style="color:#fb923c; font-weight:800;">Connect</div>
+                    <div><a href="https://www.youtube.com/@SHRTrinity" target="_blank" rel="noopener" style="color:#cbd5e1; text-decoration:none;">YouTube: @SHRTrinity</a></div>
+                    <div><a href="https://www.instagram.com/shrtrinity" target="_blank" rel="noopener" style="color:#cbd5e1; text-decoration:none;">Instagram: @shrtrinity</a></div>
                 </div>
             </div>
-            <div style="border-top:1px solid rgba(255,255,255,0.22); margin-top:16px; padding-top:10px; text-align:center; font-size:0.78rem; color:#e0f2fe;">
-                &copy; 2026 SHR Trinity &bull; AksharaMitra (అక్షరమిత్ర). Every Child Heard. Every Reader Empowered.
+            <div style="border-top:1px solid rgba(255,255,255,0.14); margin-top:16px; padding-top:10px; text-align:center; font-size:0.78rem; color:#94a3b8;">
+                &copy; 2026 AksharaMitra &bull; aksharamitra.shrtrinity.io &bull; SHR Trinity. All rights reserved.
             </div>
         </div>
         """,
@@ -3878,6 +3946,65 @@ def render_main_app():
     """Main application router handling styles, header, sidebar, all 5 screens, and footer."""
     inject_custom_styles()
     init_session_state()
+
+    # Handle interactive navigation & state updates from exact Student Main Page links
+    try:
+        qp = st.query_params
+        _q_nav = str(qp.get("ak_nav", "") or "").strip()
+        _q_cls = str(qp.get("ak_cls", "") or "").strip()
+        _q_lang = str(qp.get("ak_lang", "") or "").strip()
+        _q_quick = str(qp.get("ak_quick_read", "") or "").strip()
+        _qp_changed = False
+        if _q_lang in ("Telugu", "English"):
+            st.session_state["selected_language"] = _q_lang
+            st.session_state["selected_lang"] = _q_lang
+            st.session_state["custom_passage"] = None
+            qp.pop("ak_lang", None)
+            _qp_changed = True
+        if _q_cls:
+            import akshara_class_content as _cc_qp
+            if _q_cls in _cc_qp.ALL_CLASSES:
+                st.session_state["selected_grade"] = _q_cls
+                st.session_state["selected_class"] = _q_cls
+                st.session_state["custom_passage"] = None
+            qp.pop("ak_cls", None)
+            _qp_changed = True
+        if _q_quick == "1":
+            import akshara_topic_catalog as _cat_qp
+            _qr_cls = str(st.session_state.get("selected_grade") or "Pre-Primary")
+            _qr_lang = str(st.session_state.get("selected_language") or "Telugu")
+            _qr_topics = _cat_qp.get_topics_for_class(_qr_cls, _qr_lang)
+            if _qr_topics:
+                st.session_state["custom_passage"] = _qr_topics[0]
+            st.session_state["active_screen"] = "reading_assessment"
+            st.session_state["active_user_role"] = "Student"
+            qp.pop("ak_quick_read", None)
+            qp.pop("ak_nav", None)
+            _qp_changed = True
+        elif _q_nav:
+            _allowed_screens = {
+                "student_dashboard", "class_dashboard", "class_picker", "my_account",
+                "reading_topics", "spelling_practice", "reading_assessment",
+                "reading_analysis", "assessment_results", "akshara_phonics_lab",
+                "stories_world", "learning_games", "music_rhymes",
+                "teacher_dashboard", "parent_dashboard", "help_guide",
+                "daily_challenges", "reward_shop", "bilingual_library",
+            }
+            if _q_nav in _allowed_screens:
+                st.session_state["active_screen"] = _q_nav
+                if _q_nav == "teacher_dashboard":
+                    st.session_state["active_user_role"] = "Teacher"
+                elif _q_nav == "parent_dashboard":
+                    st.session_state["active_user_role"] = "Parent"
+                else:
+                    st.session_state["active_user_role"] = "Student"
+            qp.pop("ak_nav", None)
+            _qp_changed = True
+        if _qp_changed:
+            st.rerun()
+    except Exception:
+        pass
+
     ds.inject_age_adaptive_theme(
         str(st.session_state.get("selected_grade") or get_active_authenticated_student().get("grade", "Class 4"))
     )

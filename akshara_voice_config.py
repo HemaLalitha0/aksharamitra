@@ -152,6 +152,28 @@ def _detect_lang(text: str, language: str = "auto") -> str:
     return "en"
 
 
+_PROFILE_AVAIL_CACHE: Dict[str, Any] = {"ts": 0.0, "ids": set()}
+
+
+def _server_supports_profile(profile_id: str) -> bool:
+    """Return True if the active Voicebox server lists `profile_id` in /profiles (cached 60s)."""
+    import time
+
+    now = time.time()
+    if now - float(_PROFILE_AVAIL_CACHE.get("ts") or 0.0) > 60.0:
+        try:
+            client = VoiceboxClient()
+            if client.is_http_server_running():
+                profs = client.list_profiles() or []
+                _PROFILE_AVAIL_CACHE["ids"] = {
+                    str(p.get("id") or "").strip() for p in profs if isinstance(p, dict)
+                }
+                _PROFILE_AVAIL_CACHE["ts"] = now
+        except Exception:
+            pass
+    return profile_id in (_PROFILE_AVAIL_CACHE.get("ids") or set())
+
+
 def get_section_voicebox_audio(
     section_key: str,
     text: str,
@@ -164,6 +186,15 @@ def get_section_voicebox_audio(
     """
     cfg = get_section_voice_config(section_key)
     eff_lang = _detect_lang(text, language)
+    # Use Hema Telugu when available on the active Voicebox server; otherwise use the section's canonical Voicebox ID
+    hema_te_id = PERMANENT_VOICE_PROFILES.get("Hema Telugu", "")
+    if eff_lang == "te" and hema_te_id and _server_supports_profile(hema_te_id):
+        active_voice_name = "Hema Telugu"
+        active_voice_id = hema_te_id
+    else:
+        active_voice_name = cfg["voice_name"]
+        active_voice_id = cfg["voice_id"]
+
     vb_online = False
     try:
         vb_online = VoiceboxClient().is_running()
@@ -179,7 +210,7 @@ def get_section_voicebox_audio(
         sig = inspect.signature(fn)
         kwargs: Dict[str, Any] = {
             "text": text,
-            "voice_profile_id": cfg["voice_id"],
+            "voice_profile_id": active_voice_id,
         }
         if "language" in sig.parameters:
             kwargs["language"] = eff_lang
@@ -193,11 +224,11 @@ def get_section_voicebox_audio(
                 "status": "ok",
                 "wav_bytes": wav,
                 "source": res.get("source", "voicebox_cloned_http_api"),
-                "voice_name": cfg["voice_name"],
-                "voice_id": cfg["voice_id"],
+                "voice_name": active_voice_name,
+                "voice_id": active_voice_id,
                 "language": eff_lang,
                 "daemon_online": vb_online,
-                "message": f"Playing Voicebox teacher voice: {cfg['voice_name']}",
+                "message": f"Playing Voicebox teacher voice: {active_voice_name}",
             }
     except Exception as exc:
         err_detail = str(exc)
@@ -207,12 +238,12 @@ def get_section_voicebox_audio(
         "status": "voicebox_unavailable",
         "wav_bytes": None,
         "source": "none",
-        "voice_name": cfg["voice_name"],
-        "voice_id": cfg["voice_id"],
+        "voice_name": active_voice_name,
+        "voice_id": active_voice_id,
         "language": eff_lang,
         "daemon_online": vb_online,
         "message": (
-            f"Voicebox audio for {cfg['voice_name']} ({cfg['voice_id']}) is currently unavailable "
+            f"Voicebox audio for {active_voice_name} ({active_voice_id}) is currently unavailable "
             f"({'service returned an error' if vb_online else 'Voicebox service offline'}).{detail_suffix}"
         ),
     }
@@ -239,6 +270,7 @@ def get_voicebox_client_js_snippet() -> str:
     const _vbBlobCache = new Map();
     const _vbInflightCache = new Map();
     let _vbActiveAudio = null;
+    let _vbActiveAbort = null;
     let _vbPlayToken = 0;
 
     function _notifyBus(type, extra) {
@@ -258,14 +290,22 @@ def get_voicebox_client_js_snippet() -> str:
 
     function _getAksharaOrigin() {
       try {
-        if (window.location && window.location.origin && window.location.origin !== "null") {
-          return window.location.origin;
-        }
         if (window.parent && window.parent.location && window.parent.location.origin && window.parent.location.origin !== "null") {
           return window.parent.location.origin;
         }
+        if (window.location && window.location.origin && window.location.origin !== "null") {
+          return window.location.origin;
+        }
       } catch (e) {}
       return "";
+    }
+
+    function _getVoiceboxApiBase() {
+      const origin = _getAksharaOrigin();
+      if (!origin || origin === "null" || /^https?:\/\/(localhost|127\.0\.0\.1):(850\d|8510)$/i.test(origin)) {
+        return "http://127.0.0.1:17493/akshara";
+      }
+      return `${origin}/api/akshara-voice`;
     }
 
     function splitIntoSentences(text) {
@@ -287,6 +327,10 @@ def get_voicebox_client_js_snippet() -> str:
 
     function stopAksharaAudio() {
       _vbPlayToken++;
+      if (_vbActiveAbort) {
+        try { _vbActiveAbort.abort(); } catch (e) {}
+        _vbActiveAbort = null;
+      }
       if (_vbActiveAudio) {
         try {
           _vbActiveAudio.onended = null;
@@ -307,12 +351,20 @@ def get_voicebox_client_js_snippet() -> str:
       if (_vbBlobCache.has(key)) return _vbBlobCache.get(key);
       if (_vbInflightCache.has(key)) return _vbInflightCache.get(key);
 
-      const origin = _getAksharaOrigin();
+      const apiBase = _getVoiceboxApiBase();
+      if (_vbActiveAbort) {
+        try { _vbActiveAbort.abort(); } catch (e) {}
+      }
+      const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      _vbActiveAbort = ctrl;
+      const timeoutId = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 90000) : null;
+
       const reqPromise = (async () => {
         try {
-          const resp = await fetch(`${origin}/api/akshara-voice/speak`, {
+          const resp = await fetch(`${apiBase}/speak`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
+            signal: ctrl ? ctrl.signal : undefined,
             body: JSON.stringify({
               section: sectionKey,
               text: clean,
@@ -341,7 +393,14 @@ def get_voicebox_client_js_snippet() -> str:
           };
           _vbBlobCache.set(key, result);
           return result;
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            throw new Error("Voicebox request timed out or was superseded by a newer selection.");
+          }
+          throw err;
         } finally {
+          if (timeoutId) clearTimeout(timeoutId);
+          if (_vbActiveAbort === ctrl) _vbActiveAbort = null;
           _vbInflightCache.delete(key);
         }
       })();
@@ -350,12 +409,14 @@ def get_voicebox_client_js_snippet() -> str:
     }
 
     async function prefetchVoiceboxSentences(sectionKey, sentences, language, rate) {
+      // Do not saturate local CPU before an explicit user click; only prefetch on non-local (GPU/Nginx) hosts
+      const apiBase = _getVoiceboxApiBase();
+      if (apiBase.indexOf("127.0.0.1:17493") !== -1) return;
       if (!sentences || !sentences.length) return;
       try {
         await fetchVoiceboxWavUrl(sectionKey, sentences[0], language, rate || "normal");
         if (sentences.length > 1) {
-          const origin = _getAksharaOrigin();
-          fetch(`${origin}/api/akshara-voice/prefetch`, {
+          fetch(`${apiBase}/prefetch`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({

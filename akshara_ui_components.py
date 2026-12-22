@@ -838,7 +838,7 @@ def render_learning_games_arcade(student: Dict[str, Any]) -> None:
     ds.render_module_hero(
         "🎮 Interactive Learning Games Arcade (ఆటలతో అభ్యాసం)",
         "Play Picture-to-Word, Missing Letter, Word Building, Memory Match, Sentence Order, Telugu Grammar & Story Games!",
-        badge_text="CONCEPT 2 ACADEMY • PLAY & LEARN",
+        badge_text="PLAY & LEARN",
         icon="🎮",
     )
 
@@ -1151,7 +1151,7 @@ def render_daily_challenges_hub(student: Dict[str, Any]) -> None:
     ds.render_module_hero(
         "📅 Daily Learning Challenges & Weekly Goals (రోజువారీ అభ్యాస సవాళ్లు)",
         "Complete today's fun missions to earn Stars, XP, Streaks, and Achievement Badges!",
-        badge_text="CONCEPT 2 ACADEMY • DAILY QUESTS",
+        badge_text="DAILY QUESTS",
         icon="📅",
     )
 
@@ -1497,7 +1497,7 @@ def render_voice_player_box(section_key: str, text_to_speak: str, lang_code: str
               }}
               const item = await fetchVoiceboxWavUrl(_sectionKey, _vpSentences[sIdx], _vbLang, _vpLastRate);
               if (myToken !== _vbPlayToken) return;
-              if (sIdx + 1 < _vpSentences.length) {{
+              if (sIdx + 1 < _vpSentences.length && _getVoiceboxApiBase().indexOf("127.0.0.1:17493") === -1) {{
                 fetchVoiceboxWavUrl(_sectionKey, _vpSentences[sIdx + 1], _vbLang, _vpLastRate).catch(() => {{}});
               }}
               await new Promise((resolve, reject) => {{
@@ -1861,7 +1861,7 @@ def render_robot_reward_shop(student: Dict[str, Any]) -> None:
     ds.render_module_hero(
         "🛍️ Robot Buddy Reward Shop (నక్షత్ర బహుమతులు)",
         f"Spend your earned Stars to unlock Robot Outfits, Stickers & Themes! • Available: {wallet['available_stars']} ⭐ (Earned: {wallet['earned_stars']} ⭐)",
-        badge_text="CONCEPT 2 ACADEMY • REWARDS",
+        badge_text="REWARDS",
         icon="⭐",
     )
 
@@ -2011,7 +2011,7 @@ def render_help_guide() -> None:
     ds.render_module_hero(
         "❓ Help & How to Use AksharaMitra (సహాయం & మార్గదర్శి)",
         "Step-by-step instructions for Students, Parents, and Teachers — Telugu & English (Nursery to Class 10)",
-        badge_text="CONCEPT 2 ACADEMY • USER GUIDE",
+        badge_text="USER GUIDE",
         icon="📘",
     )
 
@@ -2332,7 +2332,7 @@ def render_progressive_mastery_hub(student: Dict[str, Any]) -> None:
     ds.render_module_hero(
         f"🏆 {cls_lvl} Learning Levels, Challenges & Mastery Pathway",
         "Continuous Level 1 -> Level 8 Progression • Daily, Weekly & Monthly Challenges • Skill & Class Mastery Certificates",
-        badge_text="CONCEPT 1 • CONTINUOUS MASTERY UNIVERSE",
+        badge_text="CONTINUOUS MASTERY",
         icon="🏆",
     )
 
@@ -2703,33 +2703,46 @@ def render_class_dashboard_page(student: Dict[str, Any]) -> None:
     cls = str(st.session_state.get("selected_grade") or student.get("grade") or "Class 4")
     if cls not in cc.ALL_CLASSES:
         cls = "Class 4"
+
+    # Stage 2: Dedicated Pre-Primary & Nursery playful early-years experience
+    if cls in ("Pre-Primary", "Nursery"):
+        import akshara_early_years_ui as _ey_ui
+        _ey_ui.render_early_years_dashboard(student, cls)
+        return
+
+    # Stage 3+: Unified 4-band age-calibrated dashboards for LKG through Class 10
+    if cls in cc.ALL_CLASSES:
+        import akshara_class_dashboard_ui as _cd_ui
+        _cd_ui.render_class_dashboard_unified(student, cls)
+        return
+
     prof = cc.get_class_profile(cls)
     ds.inject_age_adaptive_theme(cls)
 
     cur_lang = st.session_state.get("selected_language", "Telugu")
     safe_name = _html.escape(student.get("name") or "Learner")
 
-    # Clean hero banner for the selected class
-    grad = "linear-gradient(135deg,#0284c7 0%,#6366f1 100%)" if prof["is_young"] else "linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%)"
+    # Age-adaptive 4-band hero banner for the selected class
+    theme_t = ds.get_age_theme_tokens(cls)
     st.markdown(
         f"""
-        <div style="background:{grad}; color:#ffffff; border-radius:20px; padding:20px 26px; margin-bottom:16px; box-shadow:0 10px 24px rgba(15,23,42,0.12);">
+        <div class="ak-enter" style="background:{theme_t['hero_grad']}; color:#ffffff; border-radius:{theme_t['radius']}; padding:20px 26px; margin-bottom:16px; box-shadow:{theme_t['hero_shadow']}; border-bottom:{theme_t['border_bottom']};">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div>
-              <span style="background:rgba(255,255,255,0.20); padding:4px 12px; border-radius:999px; font-size:0.78rem; font-weight:800;">
+              <span style="background:{theme_t['badge_bg']}; color:{theme_t['badge_fg']}; padding:4px 12px; border-radius:999px; font-size:0.78rem; font-weight:800;">
                 🎓 {_html.escape(cls.upper())} DASHBOARD • {_html.escape(prof['age'])}
               </span>
-              <h2 style="margin:8px 0 4px 0; color:#ffffff; font-family:'Fredoka','Plus Jakarta Sans',sans-serif;">
-                Hello {safe_name}! Ready for { _html.escape(cls) } ({_html.escape(cur_lang)})
+              <h2 style="margin:8px 0 4px 0; color:#ffffff; font-family:{theme_t['heading_font']};">
+                Hello {safe_name}! Ready for {_html.escape(cls)} ({_html.escape(cur_lang)})
               </h2>
-              <p style="margin:0; font-size:0.92rem; color:#e0f2fe;">
+              <p style="margin:0; font-size:0.92rem; color:{theme_t['sub_fg']};">
                 Focus: {_html.escape(prof['focus'])}
               </p>
             </div>
             <div style="background:rgba(255,255,255,0.16); border-radius:14px; padding:10px 16px; text-align:center;">
               <div style="font-size:1.35rem; font-weight:800;">500 Items</div>
-              <div style="font-size:0.72rem; color:#fef08a;">200 Passages • 100 Stories • 100 Poems • 100 Spelling</div>
-              <div style="font-size:0.72rem; color:#e0f2fe;">Target {prof['wpm_te'] if cur_lang=='Telugu' else prof['wpm_en']} WPM</div>
+              <div style="font-size:0.74rem; color:#fef08a;">200 Passages • 100 Stories • 100 Poems • 100 Spelling</div>
+              <div style="font-size:0.74rem; color:{theme_t['sub_fg']};">Target {prof['wpm_te'] if cur_lang=='Telugu' else prof['wpm_en']} WPM</div>
             </div>
           </div>
         </div>
@@ -2769,12 +2782,13 @@ def render_class_dashboard_page(student: Dict[str, Any]) -> None:
                 continue
             m = mods[r_i + c_j]
             with cols[c_j]:
+                delay_cls = f"ak-delay-{(c_j % 3) + 1}"
                 st.markdown(
                     f"""
-                    <div style="background:#ffffff; border-top:5px solid {m['color']}; border-radius:16px; padding:18px 16px; margin-bottom:8px; box-shadow:0 6px 18px rgba(15,23,42,0.06); min-height:140px;">
+                    <div class="ak-card-interactive ak-enter {delay_cls}" style="border-top:5px solid {m['color']}; margin-bottom:10px; min-height:162px; display:flex; flex-direction:column; justify-content:flex-start; word-wrap:break-word; overflow-wrap:anywhere;">
                       <div style="font-size:2rem; line-height:1.1;">{m['icon']}</div>
                       <div style="font-weight:800; font-size:1.06rem; color:#0f172a; margin-top:8px;">{_html.escape(m['title'])}</div>
-                      <div style="font-size:0.84rem; color:#475569; margin-top:4px; line-height:1.45;">{_html.escape(m['desc'])}</div>
+                      <div style="font-size:0.86rem; color:#334155; margin-top:4px; line-height:1.5;">{_html.escape(m['desc'])}</div>
                     </div>
                     """,
                     unsafe_allow_html=True,

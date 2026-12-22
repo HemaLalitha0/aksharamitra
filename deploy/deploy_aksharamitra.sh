@@ -3,7 +3,7 @@
 # Safe, Isolated Docker Deployment Script for AksharaMitra (SHR Trinity)
 # Host Directory: /opt/shrtrinity/aksharamitra
 # Host Port:      127.0.0.1:8510 -> Container Port 8501
-# Target Domain:  https://aksharamitra.shrtrinity.com
+# Target Domain:  https://aksharamitra.shrtrinity.io
 #
 # SAFETY GUARANTEES:
 # - Never touches, stops, or restarts FinPilot AI or unrelated services
@@ -47,15 +47,17 @@ cd "${APP_DIR}"
 echo ""
 echo "[3/6] Ensuring persistent data directories and SQLite database exist..."
 mkdir -p "${APP_DIR}/data" "${APP_DIR}/kb_cache" "${APP_DIR}/pdfs" "${APP_DIR}/.streamlit"
-if [ ! -f "${APP_DIR}/users.db" ]; then
-    touch "${APP_DIR}/users.db"
+if [ ! -f "${APP_DIR}/data/auth_users.db" ]; then
+    touch "${APP_DIR}/data/auth_users.db"
 fi
-chmod 755 "${APP_DIR}/data" "${APP_DIR}/kb_cache" "${APP_DIR}/pdfs"
-chown -R 1000:1000 "${APP_DIR}/data" "${APP_DIR}/kb_cache" "${APP_DIR}/pdfs" "${APP_DIR}/users.db" || true
+chmod 700 "${APP_DIR}/data"
+chmod 755 "${APP_DIR}/kb_cache" "${APP_DIR}/pdfs"
+chmod 600 "${APP_DIR}/data/auth_users.db" || true
+chown -R 1000:1000 "${APP_DIR}/data" "${APP_DIR}/kb_cache" "${APP_DIR}/pdfs" || true
 
-if [ ! -f "${APP_DIR}/.streamlit/secrets.toml" ]; then
-    echo "WARNING: ${APP_DIR}/.streamlit/secrets.toml not found."
-    echo "         Copy .streamlit/secrets.toml.example to .streamlit/secrets.toml and add your API keys if needed."
+if [ ! -f "${APP_DIR}/.streamlit/secrets.toml" ] && [ ! -f "${APP_DIR}/secrets.yaml" ]; then
+    echo "WARNING: Neither .streamlit/secrets.toml nor secrets.yaml found in ${APP_DIR}."
+    echo "         Copy secrets.yaml.example to secrets.yaml and add your OAuth/SMTP/LLM keys if needed."
 fi
 
 echo ""
@@ -81,4 +83,4 @@ echo ""
 echo "[6/6] Deployment complete! Container status:"
 docker ps --filter "name=${CONTAINER_NAME}" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 echo ""
-echo "Next (if not yet configured): Enable Nginx site and run Certbot for https://aksharamitra.shrtrinity.com"
+echo "Next (if not yet configured): Enable Nginx site and run Certbot for https://aksharamitra.shrtrinity.io"

@@ -33,9 +33,12 @@ from telugu_reading_app import render_main_app
 # Support direct open without sign-in ONLY when explicitly enabled for local preview
 try:
     _allow_guest = os.environ.get("AKSHARA_ALLOW_GUEST_PREVIEW", "").strip() == "1"
-    _is_guest = _allow_guest and str(st.query_params.get("guest", "")).lower() in ("1", "true", "yes")
+    _is_guest = _allow_guest
 except Exception:
     _is_guest = False
+
+if _is_guest:
+    st.session_state["is_guest_preview"] = True
 
 if _is_guest and not st.session_state.get("logged_in"):
     st.session_state["logged_in"] = True
