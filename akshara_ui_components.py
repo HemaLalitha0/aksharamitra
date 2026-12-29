@@ -1931,8 +1931,9 @@ def _legacy_render_stories_world_unused(student: Dict[str, Any]) -> None:
         key_suffix=f"legacy_{active_story['id']}",
     )
 
-    # Word-highlighting Read-Along Karaoke Reader
-    tts_lang = "te-IN" if active_story["language"] == "Telugu" else "en-IN"
+    # Word-highlighting Read-Along Karaoke Reader (strictly Voicebox-powered, zero browser TTS)
+    vb_lang = "te" if active_story["language"] == "Telugu" else "en"
+    vb_js = voice_cfg.get_voicebox_client_js_snippet()
     words = active_story["story_text"].split()
     words_spans = " ".join(
         f'<span id="st-w-{i}" onclick="speakStoryWord(this.innerText)" style="padding:2px 5px; border-radius:6px; cursor:pointer; transition:all 0.15s;">{_html.escape(w)}</span>'
@@ -1942,15 +1943,16 @@ def _legacy_render_stories_world_unused(student: Dict[str, Any]) -> None:
     reader_html = f"""
     <div style="font-family:'Nunito','Noto Sans Telugu',sans-serif; background:#fffbeb; border:2px solid #fbbf24; border-radius:20px; padding:18px 22px;">
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
-        <button onclick="startStoryRead(0.95)" style="background:#2563eb; color:white; border:none; border-radius:999px; padding:8px 16px; font-weight:800; cursor:pointer;">▶️ Read Along</button>
-        <button onclick="startStoryRead(0.68)" style="background:#0d9488; color:white; border:none; border-radius:999px; padding:8px 16px; font-weight:800; cursor:pointer;">🐢 Slow Narration</button>
+        <button onclick="startStoryRead('normal')" style="background:#2563eb; color:white; border:none; border-radius:999px; padding:8px 16px; font-weight:800; cursor:pointer;">▶️ Read Along</button>
+        <button onclick="startStoryRead('slow')" style="background:#0d9488; color:white; border:none; border-radius:999px; padding:8px 16px; font-weight:800; cursor:pointer;">🐢 Slow Narration</button>
         <button onclick="stopStoryRead()" style="background:#dc2626; color:white; border:none; border-radius:999px; padding:8px 16px; font-weight:800; cursor:pointer;">⏹ Stop</button>
       </div>
       <div style="font-size:1.28rem; line-height:2.2; color:#1e293b; font-weight:600;">{words_spans}</div>
     </div>
     <script>
+      {vb_js}
       const SWORDS = {words_json};
-      const SLANG = "{tts_lang}";
+      const VBLANG = "{vb_lang}";
       let stTimer = null;
       function clearStoryHl() {{
         for (let i = 0; i < SWORDS.length; i++) {{
@@ -1960,35 +1962,42 @@ def _legacy_render_stories_world_unused(student: Dict[str, Any]) -> None:
       }}
       function stopStoryRead() {{
         if (stTimer) clearInterval(stTimer);
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        stopAksharaAudio();
         clearStoryHl();
       }}
-      function speakStoryWord(txt) {{
+      async function speakStoryWord(txt) {{
         stopStoryRead();
-        if (!window.speechSynthesis) return;
-        const u = new SpeechSynthesisUtterance(txt);
-        u.lang = SLANG; u.rate = 0.8;
-        window.speechSynthesis.speak(u);
+        try {{
+          const item = await fetchVoiceboxWavUrl("stories", txt, VBLANG, "slow");
+          const aud = new Audio(item.url);
+          _vbActiveAudio = aud;
+          aud.onplay = () => _notifyBus("speech_start");
+          aud.onended = () => _notifyBus("speech_end");
+          await aud.play();
+        }} catch (e) {{ _notifyBus("speech_end"); }}
       }}
-      function startStoryRead(rate) {{
+      async function startStoryRead(rateMode) {{
         stopStoryRead();
-        if (window.speechSynthesis) {{
-          const u = new SpeechSynthesisUtterance(SWORDS.join(" "));
-          u.lang = SLANG; u.rate = rate;
-          u.onend = () => {{ if (stTimer) clearInterval(stTimer); setTimeout(clearStoryHl, 500); }};
-          window.speechSynthesis.speak(u);
-        }}
-        let i = 0;
-        stTimer = setInterval(() => {{
-          clearStoryHl();
-          if (i < SWORDS.length) {{
-            const el = document.getElementById("st-w-" + i);
-            if (el) {{ el.style.background = "#fde047"; el.style.color = "#7c2d12"; }}
-            i++;
-          }} else {{
-            clearInterval(stTimer);
-          }}
-        }}, Math.round(460 / rate));
+        try {{
+          const item = await fetchVoiceboxWavUrl("stories", SWORDS.join(" "), VBLANG, rateMode || "normal");
+          const aud = new Audio(item.url);
+          _vbActiveAudio = aud;
+          aud.onplay = () => {{
+            _notifyBus("speech_start");
+            const stepMs = Math.max(220, Math.round(((aud.duration || (SWORDS.length * 0.45)) * 1000) / Math.max(1, SWORDS.length)));
+            let i = 0;
+            stTimer = setInterval(() => {{
+              clearStoryHl();
+              if (i < SWORDS.length) {{
+                const el = document.getElementById("st-w-" + i);
+                if (el) {{ el.style.background = "#fde047"; el.style.color = "#7c2d12"; }}
+                i++;
+              }} else {{ clearInterval(stTimer); }}
+            }}, stepMs);
+          }};
+          aud.onended = () => {{ if (stTimer) clearInterval(stTimer); _notifyBus("speech_end"); setTimeout(clearStoryHl, 500); }};
+          await aud.play();
+        }} catch (e) {{ _notifyBus("speech_end"); }}
       }}
     </script>
     """
