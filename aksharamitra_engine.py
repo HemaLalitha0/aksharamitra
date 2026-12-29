@@ -38,61 +38,104 @@ from auth_guard import get_db_connection, init_auth_tables
 # ============================================================================
 
 TELUGU_ACHULU: List[Dict[str, str]] = [
-    {"letter": "అ", "trans": "a", "type": "Hrasva (Short Vowel)", "example": "అమ్మ (Amma - Mother)"},
-    {"letter": "ఆ", "trans": "aa", "type": "Deergha (Long Vowel)", "example": "ఆవు (Aavu - Cow)"},
-    {"letter": "ఇ", "trans": "i", "type": "Hrasva (Short Vowel)", "example": "ఇల్లు (Illu - House)"},
-    {"letter": "ఈ", "trans": "ee", "type": "Deergha (Long Vowel)", "example": "ఈగ (Eega - Fly)"},
-    {"letter": "ఉ", "trans": "u", "type": "Hrasva (Short Vowel)", "example": "ఉడుత (Udutha - Squirrel)"},
-    {"letter": "ఊ", "trans": "oo", "type": "Deergha (Long Vowel)", "example": "ఊయల (Ooyala - Cradle)"},
-    {"letter": "ఋ", "trans": "ru", "type": "Hrasva (Vocalic R)", "example": "ఋషి (Rushi - Sage)"},
-    {"letter": "ౠ", "trans": "roo", "type": "Deergha (Long Vocalic R)", "example": "ౠక (Rooka)"},
-    {"letter": "ఎ", "trans": "e", "type": "Hrasva (Short Vowel)", "example": "ఎలుక (Eluka - Mouse)"},
-    {"letter": "ఏ", "trans": "ae", "type": "Deergha (Long Vowel)", "example": "ఏనుగు (Aenugu - Elephant)"},
-    {"letter": "ఐ", "trans": "ai", "type": "Sandhyakshara (Diphthong)", "example": "ఐదు (Aidu - Five)"},
-    {"letter": "ఒ", "trans": "o", "type": "Hrasva (Short Vowel)", "example": "ఒంటె (Onte - Camel)"},
-    {"letter": "ఓ", "trans": "oh", "type": "Deergha (Long Vowel)", "example": "ఓడ (Oda - Ship)"},
-    {"letter": "ఔ", "trans": "au", "type": "Sandhyakshara (Diphthong)", "example": "ఔషధం (Aushadham - Medicine)"},
-    {"letter": "అం", "trans": "am", "type": "Ubhayakshara (Anusvara)", "example": "అందం (Andam - Beauty)"},
-    {"letter": "అః", "trans": "aha", "type": "Ubhayakshara (Visarga)", "example": "దుఃఖం (Duhkham)"},
+    {"letter": "అ", "trans": "a", "type": "Hrasva (Short Vowel)", "category": "pure_vowel", "example": "అమ్మ (Amma - Mother)"},
+    {"letter": "ఆ", "trans": "aa", "type": "Deergha (Long Vowel)", "category": "pure_vowel", "example": "ఆవు (Aavu - Cow)"},
+    {"letter": "ఇ", "trans": "i", "type": "Hrasva (Short Vowel)", "category": "pure_vowel", "example": "ఇల్లు (Illu - House)"},
+    {"letter": "ఈ", "trans": "ee", "type": "Deergha (Long Vowel)", "category": "pure_vowel", "example": "ఈగ (Eega - Fly)"},
+    {"letter": "ఉ", "trans": "u", "type": "Hrasva (Short Vowel)", "category": "pure_vowel", "example": "ఉడుత (Udutha - Squirrel)"},
+    {"letter": "ఊ", "trans": "oo", "type": "Deergha (Long Vowel)", "category": "pure_vowel", "example": "ఊయల (Ooyala - Cradle)"},
+    {"letter": "ఋ", "trans": "ru", "type": "Hrasva (Vocalic R)", "category": "pure_vowel", "example": "ఋషి (Rushi - Sage)"},
+    {"letter": "ౠ", "trans": "roo", "type": "Deergha (Long Vocalic R - Rare)", "category": "pure_vowel", "example": "పితౄణం (Pitrūṇam - Classical Sanskrit sandhi)"},
+    {"letter": "ఎ", "trans": "e", "type": "Hrasva (Short Vowel)", "category": "pure_vowel", "example": "ఎలుక (Eluka - Mouse)"},
+    {"letter": "ఏ", "trans": "ae", "type": "Deergha (Long Vowel)", "category": "pure_vowel", "example": "ఏనుగు (Aenugu - Elephant)"},
+    {"letter": "ఐ", "trans": "ai", "type": "Sandhyakshara (Diphthong)", "category": "pure_vowel", "example": "ఐదు (Aidu - Five)"},
+    {"letter": "ఒ", "trans": "o", "type": "Hrasva (Short Vowel)", "category": "pure_vowel", "example": "ఒంటె (Onte - Camel)"},
+    {"letter": "ఓ", "trans": "oh", "type": "Deergha (Long Vowel)", "category": "pure_vowel", "example": "ఓడ (Oda - Ship)"},
+    {"letter": "ఔ", "trans": "au", "type": "Sandhyakshara (Diphthong)", "category": "pure_vowel", "example": "ఔషధం (Aushadham - Medicine)"},
+    {"letter": "అం", "trans": "am", "type": "Ubhayakshara Marker (Anusvara / Sunna)", "category": "ubhayakshara_marker", "example": "అందం (Andam - Beauty)"},
+    {"letter": "అః", "trans": "aha", "type": "Ubhayakshara Marker (Visarga)", "category": "ubhayakshara_marker", "example": "దుఃఖం (Duhkham - Sorrow)"},
 ]
 
 TELUGU_HALLULU: List[Dict[str, Any]] = [
-    {"letter": "క", "trans": "ka", "varga": "Ka-varga (Velar)", "is_mahaprana": False, "example": "కమలం (Lotus)"},
-    {"letter": "ఖ", "trans": "kha", "varga": "Ka-varga (Velar)", "is_mahaprana": True, "example": "ఖడ్గం (Sword)"},
-    {"letter": "గ", "trans": "ga", "varga": "Ka-varga (Velar)", "is_mahaprana": False, "example": "గంట (Bell)"},
-    {"letter": "ఘ", "trans": "gha", "varga": "Ka-varga (Velar)", "is_mahaprana": True, "example": "ఘటం (Pot)"},
-    {"letter": "ఙ", "trans": "nga", "varga": "Ka-varga (Nasal)", "is_mahaprana": False, "example": "వాఙ్మయం (Literature)"},
-    {"letter": "చ", "trans": "cha", "varga": "Cha-varga (Palatal)", "is_mahaprana": False, "example": "చక్రం (Wheel)"},
-    {"letter": "ఛ", "trans": "chha", "varga": "Cha-varga (Palatal)", "is_mahaprana": True, "example": "ఛత్రం (Umbrella)"},
-    {"letter": "జ", "trans": "ja", "varga": "Cha-varga (Palatal)", "is_mahaprana": False, "example": "జడ (Braid)"},
-    {"letter": "ఝ", "trans": "jha", "varga": "Cha-varga (Palatal)", "is_mahaprana": True, "example": "ఝషం (Fish)"},
-    {"letter": "ఞ", "trans": "nya", "varga": "Cha-varga (Nasal)", "is_mahaprana": False, "example": "జ్ఞానం (Knowledge)"},
-    {"letter": "ట", "trans": "ta", "varga": "Ta-varga (Retroflex)", "is_mahaprana": False, "example": "టమాట (Tomato)"},
-    {"letter": "ఠ", "trans": "tha", "varga": "Ta-varga (Retroflex)", "is_mahaprana": True, "example": "కంఠం (Throat)"},
-    {"letter": "డ", "trans": "da", "varga": "Ta-varga (Retroflex)", "is_mahaprana": False, "example": "డబ్బా (Box)"},
-    {"letter": "ఢ", "trans": "dha", "varga": "Ta-varga (Retroflex)", "is_mahaprana": True, "example": "ఢంకా (Drum)"},
-    {"letter": "ణ", "trans": "na", "varga": "Ta-varga (Nasal)", "is_mahaprana": False, "example": "వీణ (Veena)"},
-    {"letter": "త", "trans": "tha", "varga": "Tha-varga (Dental)", "is_mahaprana": False, "example": "తల (Head)"},
-    {"letter": "థ", "trans": "thha", "varga": "Tha-varga (Dental)", "is_mahaprana": True, "example": "రథం (Chariot)"},
-    {"letter": "ద", "trans": "da", "varga": "Tha-varga (Dental)", "is_mahaprana": False, "example": "దండ (Garland)"},
-    {"letter": "ధ", "trans": "dha", "varga": "Tha-varga (Dental)", "is_mahaprana": True, "example": "ధనుస్సు (Bow)"},
-    {"letter": "న", "trans": "na", "varga": "Tha-varga (Nasal)", "is_mahaprana": False, "example": "నక్క (Fox)"},
-    {"letter": "ప", "trans": "pa", "varga": "Pa-varga (Labial)", "is_mahaprana": False, "example": "పలక (Slate)"},
-    {"letter": "ఫ", "trans": "pha", "varga": "Pa-varga (Labial)", "is_mahaprana": True, "example": "ఫలం (Fruit)"},
-    {"letter": "బ", "trans": "ba", "varga": "Pa-varga (Labial)", "is_mahaprana": False, "example": "బంతి (Ball)"},
-    {"letter": "భ", "trans": "bha", "varga": "Pa-varga (Labial)", "is_mahaprana": True, "example": "భవనం (Building)"},
-    {"letter": "మ", "trans": "ma", "varga": "Pa-varga (Nasal)", "is_mahaprana": False, "example": "మంచం (Cot)"},
-    {"letter": "య", "trans": "ya", "varga": "Antastha (Approximant)", "is_mahaprana": False, "example": "యంత్రం (Machine)"},
-    {"letter": "ర", "trans": "ra", "varga": "Antastha (Liquid)", "is_mahaprana": False, "example": "రవి (Sun)"},
-    {"letter": "ల", "trans": "la", "varga": "Antastha (Lateral)", "is_mahaprana": False, "example": "లత (Creeper)"},
-    {"letter": "వ", "trans": "va", "varga": "Antastha (Labio-dental)", "is_mahaprana": False, "example": "వల (Net)"},
-    {"letter": "శ", "trans": "sha", "varga": "Ushma (Sibilant)", "is_mahaprana": False, "example": "శంఖం (Conch)"},
-    {"letter": "ష", "trans": "ssha", "varga": "Ushma (Retroflex Sibilant)", "is_mahaprana": False, "example": "షట్పదం (Bee)"},
-    {"letter": "స", "trans": "sa", "varga": "Ushma (Dental Sibilant)", "is_mahaprana": False, "example": "సబ్బు (Soap)"},
-    {"letter": "హ", "trans": "ha", "varga": "Ushma (Glottal)", "is_mahaprana": False, "example": "హంస (Swan)"},
-    {"letter": "ళ", "trans": "la", "varga": "Retroflex Lateral", "is_mahaprana": False, "example": "తాళం (Lock)"},
-    {"letter": "క్ష", "trans": "ksha", "varga": "Samyuktakshara", "is_mahaprana": False, "example": "అక్షరం (Letter)"},
-    {"letter": "ఱ", "trans": "rra", "varga": "Bandira", "is_mahaprana": False, "example": "గుఱ్ఱం (Horse)"},
+    {"letter": "క", "trans": "ka", "varga": "Ka-varga (Velar)", "is_mahaprana": False, "category": "atomic_consonant", "example": "కమలం (Lotus)"},
+    {"letter": "ఖ", "trans": "kha", "varga": "Ka-varga (Velar)", "is_mahaprana": True, "category": "atomic_consonant", "example": "ఖడ్గం (Sword)"},
+    {"letter": "గ", "trans": "ga", "varga": "Ka-varga (Velar)", "is_mahaprana": False, "category": "atomic_consonant", "example": "గంట (Bell)"},
+    {"letter": "ఘ", "trans": "gha", "varga": "Ka-varga (Velar)", "is_mahaprana": True, "category": "atomic_consonant", "example": "ఘటం (Pot)"},
+    {"letter": "ఙ", "trans": "nga", "varga": "Ka-varga (Nasal)", "is_mahaprana": False, "category": "atomic_consonant", "example": "వాఙ్మయం (Literature)"},
+    {"letter": "చ", "trans": "cha", "varga": "Cha-varga (Palatal)", "is_mahaprana": False, "category": "atomic_consonant", "example": "చక్రం (Wheel)"},
+    {"letter": "ఛ", "trans": "chha", "varga": "Cha-varga (Palatal)", "is_mahaprana": True, "category": "atomic_consonant", "example": "ఛత్రం (Umbrella)"},
+    {"letter": "జ", "trans": "ja", "varga": "Cha-varga (Palatal)", "is_mahaprana": False, "category": "atomic_consonant", "example": "జడ (Braid)"},
+    {"letter": "ఝ", "trans": "jha", "varga": "Cha-varga (Palatal)", "is_mahaprana": True, "category": "atomic_consonant", "example": "ఝషం (Fish)"},
+    {"letter": "ఞ", "trans": "nya", "varga": "Cha-varga (Nasal)", "is_mahaprana": False, "category": "atomic_consonant", "example": "జ్ఞానం (Knowledge)"},
+    {"letter": "ట", "trans": "ta", "varga": "Ta-varga (Retroflex)", "is_mahaprana": False, "category": "atomic_consonant", "example": "టమాట (Tomato)"},
+    {"letter": "ఠ", "trans": "tha", "varga": "Ta-varga (Retroflex)", "is_mahaprana": True, "category": "atomic_consonant", "example": "కంఠం (Throat)"},
+    {"letter": "డ", "trans": "da", "varga": "Ta-varga (Retroflex)", "is_mahaprana": False, "category": "atomic_consonant", "example": "డబ్బా (Box)"},
+    {"letter": "ఢ", "trans": "dha", "varga": "Ta-varga (Retroflex)", "is_mahaprana": True, "category": "atomic_consonant", "example": "ఢంకా (Drum)"},
+    {"letter": "ణ", "trans": "na", "varga": "Ta-varga (Nasal)", "is_mahaprana": False, "category": "atomic_consonant", "example": "వీణ (Veena)"},
+    {"letter": "త", "trans": "tha", "varga": "Tha-varga (Dental)", "is_mahaprana": False, "category": "atomic_consonant", "example": "తల (Head)"},
+    {"letter": "థ", "trans": "thha", "varga": "Tha-varga (Dental)", "is_mahaprana": True, "category": "atomic_consonant", "example": "థైలి (Pouch / Bag)"},
+    {"letter": "ద", "trans": "da", "varga": "Tha-varga (Dental)", "is_mahaprana": False, "category": "atomic_consonant", "example": "దండ (Garland)"},
+    {"letter": "ధ", "trans": "dha", "varga": "Tha-varga (Dental)", "is_mahaprana": True, "category": "atomic_consonant", "example": "ధనుస్సు (Bow)"},
+    {"letter": "న", "trans": "na", "varga": "Tha-varga (Nasal)", "is_mahaprana": False, "category": "atomic_consonant", "example": "నక్క (Fox)"},
+    {"letter": "ప", "trans": "pa", "varga": "Pa-varga (Labial)", "is_mahaprana": False, "category": "atomic_consonant", "example": "పలక (Slate)"},
+    {"letter": "ఫ", "trans": "pha", "varga": "Pa-varga (Labial)", "is_mahaprana": True, "category": "atomic_consonant", "example": "ఫలం (Fruit)"},
+    {"letter": "బ", "trans": "ba", "varga": "Pa-varga (Labial)", "is_mahaprana": False, "category": "atomic_consonant", "example": "బంతి (Ball)"},
+    {"letter": "భ", "trans": "bha", "varga": "Pa-varga (Labial)", "is_mahaprana": True, "category": "atomic_consonant", "example": "భవనం (Building)"},
+    {"letter": "మ", "trans": "ma", "varga": "Pa-varga (Nasal)", "is_mahaprana": False, "category": "atomic_consonant", "example": "మంచం (Cot)"},
+    {"letter": "య", "trans": "ya", "varga": "Antastha (Approximant)", "is_mahaprana": False, "category": "atomic_consonant", "example": "యంత్రం (Machine)"},
+    {"letter": "ర", "trans": "ra", "varga": "Antastha (Liquid)", "is_mahaprana": False, "category": "atomic_consonant", "example": "రవి (Sun)"},
+    {"letter": "ల", "trans": "la", "varga": "Antastha (Lateral)", "is_mahaprana": False, "category": "atomic_consonant", "example": "లత (Creeper)"},
+    {"letter": "వ", "trans": "va", "varga": "Antastha (Labio-dental)", "is_mahaprana": False, "category": "atomic_consonant", "example": "వల (Net)"},
+    {"letter": "శ", "trans": "sha", "varga": "Ushma (Sibilant)", "is_mahaprana": False, "category": "atomic_consonant", "example": "శంఖం (Conch)"},
+    {"letter": "ష", "trans": "ssha", "varga": "Ushma (Retroflex Sibilant)", "is_mahaprana": False, "category": "atomic_consonant", "example": "షట్పదం (Bee)"},
+    {"letter": "స", "trans": "sa", "varga": "Ushma (Dental Sibilant)", "is_mahaprana": False, "category": "atomic_consonant", "example": "సబ్బు (Soap)"},
+    {"letter": "హ", "trans": "ha", "varga": "Ushma (Glottal)", "is_mahaprana": False, "category": "atomic_consonant", "example": "హంస (Swan)"},
+    {"letter": "ళ", "trans": "la", "varga": "Retroflex Lateral", "is_mahaprana": False, "category": "atomic_consonant", "example": "తాళం (Lock)"},
+    {"letter": "క్ష", "trans": "ksha", "varga": "Samyuktakshara (Conjunct: క్ + ష్ + అ)", "is_mahaprana": False, "category": "conjunct", "example": "అక్షరం (Letter)"},
+    {"letter": "ఱ", "trans": "rra", "varga": "Bandira", "is_mahaprana": False, "category": "atomic_consonant", "example": "గుఱ్ఱం (Horse)"},
+]
+
+TELUGU_PRIMER_CHART_META: Dict[str, Any] = {
+    "total_chart_positions": 52,
+    "label": "Traditional 52-Character School-Primer Chart Inventory (SCERT Telugu Thota)",
+    "pure_vowels": 14,
+    "ubhayakshara_vowel_row_markers": 2,  # అం, అః (already counted in the 16-tile vowel chart)
+    "atomic_consonants": 35,
+    "conjuncts_in_chart": 1,  # క్ష (క్ + ష్ + అ), included by school-primer convention
+    "additional_ubhayakshara_note": "అరసున్న (ఁ) is the 3rd ఉభయాక్షరం taught separately in upper-primary/classical grammar.",
+}
+
+TELUGU_CLASSICAL_INVENTORY: Dict[str, Any] = {
+    "total_characters": 56,
+    "source": "Paravastu Chinnaya Suri, Bala Vyakaranamu — Sanjna Parichhedamu (Sutras 1, 3, 4, 14, 15)",
+    "vowels_count": 16,
+    "vowels": [
+        "అ", "ఆ", "ఇ", "ఈ", "ఉ", "ఊ", "ఋ", "ౠ",
+        "ఌ [Classical/Historical]", "ౡ [Classical/Historical]",
+        "ఎ", "ఏ", "ఐ", "ఒ", "ఓ", "ఔ",
+    ],
+    "consonants_count": 37,
+    "consonants_note": "25 Varga + 8 Antastha/Ushma + 2 Dravidian (ళ, ఱ) + 2 Historic Dental Affricates (ౘ, ౙ). క్ష is excluded as a conjunct (క్+ష్+అ).",
+    "historic_variants": [
+        {"char": "ౘ", "unicode": "U+0C58", "modern": "చ", "note": "[Historic Variant] Dental-alveolar 'tsa'; merged into చ in modern standard print."},
+        {"char": "ౙ", "unicode": "U+0C59", "modern": "జ", "note": "[Historic Variant] Dental-alveolar 'dza'; merged into జ in modern standard print."},
+        {"char": "ఌ / ౡ", "unicode": "U+0C0C / U+0C61", "modern": "లు / క్లు", "note": "[Classical / Historical] Rare Sanskrit vocalic L; modern print uses క్లుప్తము rather than ఌ."},
+    ],
+    "ubhayaksharalu_count": 3,
+    "ubhayaksharalu": [
+        {"symbol": "ం", "name": "సున్న / పూర్ణబిందువు (Anusvara)", "example": "అందం, కంఠం"},
+        {"symbol": "ఁ", "name": "అరసున్న / ఖండబిందువు (Arasunna)", "example": "అడఁకువ ⇄ ఆడంకువ, అరఁటి ⇄ అరంటి (Sutra 14); వాఁడు, రాఁడు (Sutra 15) [Classical / Literary]"},
+        {"symbol": "ః", "name": "విసర్గ (Visarga)", "example": "దుఃఖం, అంతఃపురం"},
+    ],
+}
+
+TELUGU_CONFUSABLE_PAIRS: List[Dict[str, str]] = [
+    {"group": "Sibilants (ఊష్మములు)", "letters": "స • శ • ష", "tip": "స (sa - dental, సబ్బు), శ (sha - palatal, శంఖం), ష (ssha - retroflex, షట్పదం)"},
+    {"group": "Nasals (అనునాసికాలు)", "letters": "న • ణ", "tip": "న (dental 'na', నక్క), ణ (retroflex 'ṇa', వీణ)"},
+    {"group": "Laterals (పార్శ్వకాలు)", "letters": "ల • ళ", "tip": "ల (dental 'la', లత), ళ (retroflex 'ḷa', తాళం)"},
+    {"group": "Rhotics (కంపితాలు)", "letters": "ర • ఱ", "tip": "ర (sarala 'ra', రవి), ఱ (bandira 'ṟa', గుఱ్ఱం)"},
+    {"group": "Aspiration (అల్ప/మహాప్రాణం)", "letters": "క / ఖ • చ / ఛ • త / థ • ప / ఫ", "tip": "Mahaprana consonants (ఖ, ఛ, థ, ఫ) release a strong burst of breath."},
+    {"group": "Vowel Length (హ్రస్వ / దీర్ఘ)", "letters": "అ / ఆ • ఇ / ఈ • ఉ / ఊ • ఎ / ఏ • ఒ / ఓ", "tip": "Hold long vowels (దీర్ఘాలు) for twice the duration of short vowels."},
 ]
 
 TELUGU_GUNINTHALU_SIGNS: List[Dict[str, str]] = [
@@ -118,7 +161,7 @@ TELUGU_VIRAMA = "్"  # Halant / Pollu used to construct Ottulu (Vattulu)
 
 
 def generate_gunintham_chart(base_consonant: str = "క") -> List[Dict[str, str]]:
-    """Generate the complete 15-step Gunintham series for any Telugu consonant."""
+    """Generate the complete 16-step Gunintham series (16 గుణింతపు గుర్తులు) for any Telugu consonant."""
     base = (base_consonant or "క").strip()
     if len(base) > 1 and base != "క్ష":
         base = base[0]
@@ -136,7 +179,7 @@ def generate_gunintham_chart(base_consonant: str = "క") -> List[Dict[str, str]
 
 
 def generate_ottulu_examples() -> List[Dict[str, str]]:
-    """Return structured Ottulu (Vattulu) categories: Dvitvaksharamulu & Samyuktaksharamulu."""
+    """Return structured Ottulu (Vattulu) categories: 10 Dvitvaksharamulu & 10 Samyuktaksharamulu."""
     return [
         {"base": "క", "ottu": "్క", "combined": "క్క", "type": "Dvitvaksharam (ద్విత్వాక్షరం)", "word": "అక్క (Akka - Sister)"},
         {"base": "మ", "ottu": "్మ", "combined": "మ్మ", "type": "Dvitvaksharam (ద్విత్వాక్షరం)", "word": "అమ్మ (Amma - Mother)"},
@@ -144,13 +187,46 @@ def generate_ottulu_examples() -> List[Dict[str, str]]:
         {"base": "చ", "ottu": "్చ", "combined": "చ్చ", "type": "Dvitvaksharam (ద్విత్వాక్షరం)", "word": "పచ్చ (Pachha - Green)"},
         {"base": "ట", "ottu": "్ట", "combined": "ట్ట", "type": "Dvitvaksharam (ద్విత్వాక్షరం)", "word": "చెట్టు (Chettu - Tree)"},
         {"base": "ప", "ottu": "్ప", "combined": "ప్ప", "type": "Dvitvaksharam (ద్విత్వాక్షరం)", "word": "గొప్ప (Goppa - Great)"},
+        {"base": "న", "ottu": "్న", "combined": "న్న", "type": "Dvitvaksharam (ద్విత్వాక్షరం)", "word": "అన్నం (Annam - Rice)"},
+        {"base": "త", "ottu": "్త", "combined": "త్త", "type": "Dvitvaksharam (ద్విత్వాక్షరం)", "word": "అత్త (Attha - Aunt)"},
+        {"base": "ద", "ottu": "్ద", "combined": "ద్ద", "type": "Dvitvaksharam (ద్విత్వాక్షరం)", "word": "అద్దం (Addam - Mirror)"},
+        {"base": "ఱ", "ottu": "్ఱ", "combined": "ఱ్ఱ", "type": "Dvitvaksharam (ద్విత్వాక్షరం)", "word": "గుఱ్ఱం (Gurram - Horse)"},
         {"base": "స", "ottu": "్త", "combined": "స్త", "type": "Samyuktaksharam (సంయుక్తాక్షరం)", "word": "పుస్తకం (Pustakam - Book)"},
         {"base": "ప", "ottu": "్ర", "combined": "ప్ర", "type": "Samyuktaksharam (సంయుక్తాక్షరం)", "word": "ప్రగతి (Pragathi - Progress)"},
         {"base": "వ", "ottu": "్య", "combined": "వ్య", "type": "Samyuktaksharam (సంయుక్తాక్షరం)", "word": "విద్య (Vidya - Education)"},
         {"base": "ద", "ottu": "్య", "combined": "ద్య", "type": "Samyuktaksharam (సంయుక్తాక్షరం)", "word": "ఉద్యానవనం (Garden)"},
         {"base": "ష", "ottu": "్ట", "combined": "ష్ట", "type": "Samyuktaksharam (సంయుక్తాక్షరం)", "word": "కష్టం (Kashtam - Effort)"},
         {"base": "త", "ottu": "్మ", "combined": "త్మ", "type": "Samyuktaksharam (సంయుక్తాక్షరం)", "word": "ఆత్మవిశ్వాసం (Confidence)"},
+        {"base": "క", "ottu": "్ష", "combined": "క్ష", "type": "Samyuktaksharam (సంయుక్తాక్షరం)", "word": "అక్షరం (Aksharam - Letter)"},
+        {"base": "త", "ottu": "్య", "combined": "త్య", "type": "Samyuktaksharam (సంయుక్తాక్షరం)", "word": "సత్యం (Satyam - Truth)"},
+        {"base": "స", "ottu": "్వ", "combined": "స్వ", "type": "Samyuktaksharam (సంయుక్తాక్షరం)", "word": "స్వరం (Swaram - Voice)"},
+        {"base": "స", "ottu": "్య", "combined": "స్య", "type": "Samyuktaksharam (సంయుక్తాక్షరం)", "word": "సమస్య (Samasya - Problem)"},
     ]
+
+
+def generate_guninthalu_quiz_items(consonants: Optional[List[str]] = None, count: int = 5) -> List[Dict[str, Any]]:
+    """Generate interactive Gunintham Matra-combination quiz questions."""
+    import random as _rand
+    base_pool = consonants or ["క", "గ", "చ", "జ", "ట", "త", "ద", "న", "ప", "బ", "మ", "ర", "ల", "వ", "స"]
+    # Focus on everyday reading-ready Matras (exclude rare ౄ in primary drills)
+    sign_pool = [s for s in TELUGU_GUNINTHALU_SIGNS if s["sign"] not in ("", "ౄ")]
+    items: List[Dict[str, Any]] = []
+    for _ in range(max(1, count)):
+        c = _rand.choice(base_pool)
+        s = _rand.choice(sign_pool)
+        target = c + s["sign"]
+        other_signs = [x["sign"] for x in sign_pool if x["sign"] != s["sign"]]
+        distractors = [c + osign for osign in _rand.sample(other_signs, k=min(3, len(other_signs)))]
+        options = [target] + distractors
+        _rand.shuffle(options)
+        items.append({
+            "consonant": c,
+            "marker_name": s["name"],
+            "sign": s["sign"],
+            "target": target,
+            "options": options,
+        })
+    return items
 
 
 def segment_telugu_aksharas(text: str) -> List[Dict[str, Any]]:
@@ -268,6 +344,101 @@ def segment_telugu_aksharas(text: str) -> List[Dict[str, Any]]:
     return analyzed
 
 
+TELUGU_PRONUNCIATION_DRILLS: Dict[str, List[Dict[str, str]]] = {
+    "Basic (సరళ పదాలు — Simple Words)": [
+        {"word": "అమ్మ", "pronunciation": "am-ma", "focus": "Short vowel అ + doubled మ్మ (Dvitvaksharam stress)"},
+        {"word": "ఆవు", "pronunciation": "aa-vu", "focus": "Long vowel ఆ (hold 2x longer than అ) + వు"},
+        {"word": "కమలం", "pronunciation": "ka-ma-lam", "focus": "Three short Sarala Hallulu + trailing సున్నా (మ్)"},
+        {"word": "పలక", "pronunciation": "pa-la-ka", "focus": "Clear crisp short syllables without extra aspiration"},
+        {"word": "ఋషి", "pronunciation": "ru-shi", "focus": "Vocalic ఋ ('ru') + గుడి 'షి'"},
+    ],
+    "Intermediate (సున్నా ం & ప్రాణ భేదాలు — Sunna & Prana)": [
+        {"word": "గంప", "pronunciation": "gum-pa (మ్)", "focus": "ం before పవర్గం (ప) sounds like 'మ్' (lips close: gum-pa)"},
+        {"word": "గంట", "pronunciation": "gun-ta (ణ్)", "focus": "ం before టవర్గం (ట) sounds like 'ణ్' (tongue curls up: gun-ta)"},
+        {"word": "బంతి", "pronunciation": "ban-ti (న్)", "focus": "ం before తవర్గం (త) sounds like 'న్' (tongue touches teeth: ban-ti)"},
+        {"word": "మంచం", "pronunciation": "man-cham (ఞ్ / మ్)", "focus": "ం before చవర్గం (చ) sounds like 'ఞ్'; final ం sounds like 'మ్'"},
+        {"word": "అంకె", "pronunciation": "ang-ke (ఙ్)", "focus": "ం before కవర్గం (క) sounds like 'ఙ్' (throat nasal: ang-ke)"},
+        {"word": "ఖడ్గం", "pronunciation": "khad-gam", "focus": "Mahaprana ఖ (strong breath burst) vs Alpaprana క"},
+    ],
+    "Advanced (ఒత్తులు & సంయుక్తాక్షరాలు — Clusters)": [
+        {"word": "పుస్తకం", "pronunciation": "pus-ta-kam", "focus": "Samyuktaksharam స్త (స + ్ + త) + final ం ('మ్')"},
+        {"word": "విద్యార్థి", "pronunciation": "vid-yaar-thi", "focus": "ద్య (ద + ్ + య) + దీర్ఘం + ర్థి (ర + ్ + థి)"},
+        {"word": "గ్రంథాలయం", "pronunciation": "gran-thaa-la-yam", "focus": "గ్ర + ం before థ ('న్') + దీర్ఘం + final ం ('మ్')"},
+        {"word": "సీతాకోకచిలుకలు", "pronunciation": "see-taa-ko-ka-chi-lu-ka-lu", "focus": "Long vowels (సీ, తా, కో) followed by crisp short syllables"},
+        {"word": "ఆత్మవిశ్వాసం", "pronunciation": "aat-ma-vish-vaa-sam", "focus": "త్మ (త + ్ + మ) + శ్వా (శ + ్ + వా) + final ం ('మ్')"},
+    ],
+}
+
+
+def analyze_telugu_word_pronunciation(word: str) -> Dict[str, Any]:
+    """
+    Analyze any Telugu word for exact spelling (వర్ణక్రమం), Sunna (ం) Varga nasal sound
+    (e.g., గంప -> మ్ vs గంట -> ణ్), aspiration, long-vowel hold, and Ottu stress tips.
+    """
+    cleaned = unicodedata.normalize("NFC", (word or "").strip())
+    seg = segment_telugu_aksharas(cleaned)
+    matra_names = {m["sign"]: m["name"] for m in TELUGU_GUNINTHALU_SIGNS if m["sign"]}
+
+    # Varga nasal assimilation map for Sunna (ం)
+    sunna_varga_rules = [
+        ({"క", "ఖ", "గ", "ఘ", "ఙ"}, "ఙ్ (ng — throat nasal)", "కవర్గం"),
+        ({"చ", "ఛ", "జ", "ఝ", "ఞ"}, "ఞ్ (ny — palatal nasal)", "చవర్గం"),
+        ({"ట", "ఠ", "డ", "ఢ", "ణ"}, "ణ్ (ṇ — tongue curls up, e.g. గంట = gun-ta)", "టవర్గం"),
+        ({"త", "థ", "ద", "ధ", "న"}, "న్ (n — tongue touches teeth, e.g. బంతి = ban-ti)", "తవర్గం"),
+        ({"ప", "ఫ", "బ", "భ", "మ"}, "మ్ (m — lips close, e.g. గంప = gum-pa)", "పవర్గం"),
+    ]
+
+    spelling_parts: List[str] = []
+    tips: List[str] = []
+    sunna_notes: List[str] = []
+
+    for idx, s in enumerate(seg):
+        ak = s["akshara"]
+        # Build letter-by-letter spelling breakdown
+        pieces: List[str] = []
+        for ch in ak:
+            if ch == TELUGU_VIRAMA:
+                pieces.append("్ (పొల్లు)")
+            elif ch == "ం":
+                next_ak = seg[idx + 1]["akshara"] if idx + 1 < len(seg) else ""
+                next_c = next_ak[0] if next_ak else ""
+                matched_sound = "మ్ (m — lips close)"
+                matched_varga = "పదాంతం / సాధారణ"
+                for c_set, snd_lbl, v_lbl in sunna_varga_rules:
+                    if next_c in c_set:
+                        matched_sound = snd_lbl
+                        matched_varga = v_lbl
+                        break
+                pieces.append(f"ం (సున్నా → {matched_sound.split(' — ')[0]})")
+                sunna_notes.append(f"In **{ak}**, `ం` before `{next_c or 'end'}` ({matched_varga}) is pronounced **{matched_sound}**.")
+            elif ch == "ః":
+                pieces.append("ః (విసర్గ — soft 'ha' breath)")
+            elif ch in matra_names:
+                pieces.append(f"{ch} ({matra_names[ch]})")
+            else:
+                pieces.append(ch)
+        spelling_parts.append(" + ".join(pieces))
+
+        if s["has_mahaprana"]:
+            tips.append(f"**{ak}**: Release a clear burst of breath (మహాప్రాణం).")
+        if s["has_ottu"]:
+            tips.append(f"**{ak}**: Pause slightly on the first consonant and stress the joined cluster ({s['category'].split()[0]}).")
+        if any(m in ak for m in ("ా", "ీ", "ూ", "ే", "ో", "ౄ")):
+            tips.append(f"**{ak}**: Hold this long vowel (దీర్ఘం) for 2 beats.")
+
+    if not tips and seg:
+        tips.append("Pronounce each short syllable evenly and crisply.")
+
+    return {
+        "word": cleaned,
+        "syllable_count": len(seg),
+        "syllables": [s["akshara"] for s in seg],
+        "exact_spelling": "  |  ".join(spelling_parts),
+        "sunna_notes": sunna_notes,
+        "pronunciation_tips": list(dict.fromkeys(tips)),
+    }
+
+
 # Phonetic English-to-Telugu transliteration map for Virtual Akshara Keyboard
 TRANSLITERATION_MAP: Dict[str, str] = {
     "amma": "అమ్మ",
@@ -364,6 +535,13 @@ ENGLISH_PHONICS_CATEGORIES: Dict[str, List[Dict[str, Any]]] = {
     "Multi-Syllable Academic Words": [
         {"pattern": "3-Syllable Nature Words", "words": ["butterfly", "energy", "library", "wonderful"], "blend": "but • ter • fly"},
         {"pattern": "4-Syllable Science Words", "words": ["environment", "education", "technology", "discovery"], "blend": "en • vi • ron • ment"},
+        {"pattern": "Prefixes (un-, re-, pre-)", "words": ["unhappy", "rebuild", "preview", "rewrite"], "blend": "re • build → rebuild"},
+        {"pattern": "Suffixes (-tion, -ment, -ful)", "words": ["creation", "movement", "helpful", "kindness"], "blend": "cre • a • tion → creation"},
+    ],
+    "Magic-E & Vowel Teams": [
+        {"pattern": "Silent-E (a_e, i_e, o_e, u_e)", "words": ["cap → cape", "kit → kite", "hop → hope", "cub → cube"], "blend": "Silent 'e' makes the vowel say its name"},
+        {"pattern": "R-Controlled Vowels (ar, er, ir, or, ur)", "words": ["star", "fern", "bird", "fork", "turn"], "blend": "st - ar → star"},
+        {"pattern": "Diphthongs (oi/oy, ou/ow)", "words": ["coin", "joy", "cloud", "flower"], "blend": "c - oi - n → coin"},
     ],
 }
 
@@ -1527,6 +1705,7 @@ def transcribe_reading_audio(
                 headers={
                     "Authorization": f"Bearer {groq_key}",
                     "Content-Type": f"multipart/form-data; boundary={boundary}",
+                    "User-Agent": "AksharaMitra/1.0 (+https://aksharamitra.shrtrinity.com)",
                 },
                 method="POST",
             )

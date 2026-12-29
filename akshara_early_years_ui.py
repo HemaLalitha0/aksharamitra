@@ -35,6 +35,12 @@ def _build_href(
     params: List[str] = []
     if is_guest:
         params.append("guest=1")
+    try:
+        _tok = str(st.session_state.get("_akshara_session_token") or st.query_params.get("shr_session") or "").strip()
+        if _tok and not is_guest:
+            params.append(f"shr_session={quote_plus(_tok)}")
+    except Exception:
+        pass
     if nav:
         params.append(f"ak_nav={quote_plus(nav)}")
     if cls:

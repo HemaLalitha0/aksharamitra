@@ -82,11 +82,18 @@ def run_tests() -> None:
         assert len(at_a.exception) == 0, at_a.exception
         html_a = "\n".join(str(m.value) for m in at_a.markdown) + "\n".join(str(i.value) for i in at_a.info)
         check(
-            "User A dashboard displays Hema, hema@gmail.com, zero stats & friendly empty state",
+            "User A dashboard displays Hema, zero stats & friendly empty state without top email bar",
             "Welcome back, Hema!" in html_a
-            and "hema@gmail.com" in html_a
+            and "hema@gmail.com" not in html_a
             and "Your reading journey starts here!" in html_a
             and "Ananya Reddy" not in html_a,
+        )
+        at_a.sidebar.button(key="sb_menu_hamburger").click().run()
+        assert len(at_a.exception) == 0, at_a.exception
+        sb_html_a = "\n".join(str(m.value) for m in at_a.sidebar.markdown)
+        check(
+            "User A dynamic email appears inside left hamburger menu",
+            "hema@gmail.com" in sb_html_a,
         )
 
         # User B starts session and completes a real reading assessment
@@ -117,12 +124,16 @@ def run_tests() -> None:
         at_b.run()
         assert len(at_b.exception) == 0, at_b.exception
         html_b = "\n".join(str(m.value) for m in at_b.markdown) + "\n".join(str(i.value) for i in at_b.info)
+        at_b.sidebar.button(key="sb_menu_hamburger").click().run()
+        assert len(at_b.exception) == 0, at_b.exception
+        sb_html_b = "\n".join(str(m.value) for m in at_b.sidebar.markdown)
         sum_b1 = engine.get_student_dashboard_summary(id_b)
         sum_a1 = engine.get_student_dashboard_summary(id_a)
         check(
-            "User B dashboard updates dynamically & persists after fresh login",
+            "User B dashboard updates dynamically, keeps email in hamburger menu & persists after fresh login",
             "Welcome back, Rahul!" in html_b
-            and "rahul123@gmail.com" in html_b
+            and "rahul123@gmail.com" not in html_b
+            and "rahul123@gmail.com" in sb_html_b
             and "Your reading journey starts here!" not in html_b
             and sum_b1["sessions_started"] == 1
             and sum_b1["completed_assessments"] == 1

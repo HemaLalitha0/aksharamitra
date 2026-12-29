@@ -44,6 +44,12 @@ def _build_href(is_guest: bool, nav: str = "", cls: str = "", lang: str = "") ->
     params = []
     if is_guest:
         params.append("guest=1")
+    try:
+        _tok = str(st.session_state.get("_akshara_session_token") or st.query_params.get("shr_session") or "").strip()
+        if _tok and not is_guest:
+            params.append(f"shr_session={quote_plus(_tok)}")
+    except Exception:
+        pass
     if nav:
         params.append(f"ak_nav={quote_plus(nav)}")
     if cls:
@@ -929,8 +935,11 @@ def render_exact_student_home(
         .ak-ftr-top {{ grid-template-columns: repeat(2, 1fr); }}
     }}
     @media (max-width: 680px) {{
-        .ak-pill-header {{ border-radius: 22px; padding: 8px 12px; }}
+        .ak-pill-header {{ border-radius: 22px; padding: 8px 10px; }}
         .ak-brand-sub, .ak-acct-pill {{ display: none; }}
+        .ak-brand-name {{ font-size: 1.02rem; line-height: 1.15; }}
+        .ak-brand-te {{ font-size: 0.78rem; }}
+        .ak-brand-row {{ gap: 6px; }}
         .ak-content-pad {{ padding: 14px 14px 0 14px; }}
         .ak-hero {{ aspect-ratio: auto; padding: 22px 18px; }}
         .ak-island-grid, .ak-act-grid, .ak-ftr-top {{ grid-template-columns: 1fr; }}

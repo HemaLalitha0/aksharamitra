@@ -328,14 +328,19 @@ def inject_age_adaptive_theme(class_level: str) -> None:
         .ak-delay-2 {{ animation-delay: 95ms; }}
         .ak-delay-3 {{ animation-delay: 145ms; }}
 
+        @keyframes akCardFadeUp {{
+            from {{ opacity: 0; transform: translateY(10px) scale(0.99); }}
+            to {{ opacity: 1; transform: translateY(0) scale(1); }}
+        }}
         .ak-card {{
             background: #ffffff;
             border: 1.5px solid var(--ak-border);
             {left_accent}
             border-radius: var(--ak-radius);
             padding: 18px 20px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
             box-sizing: border-box;
+            animation: akCardFadeUp 300ms var(--ak-ease) both;
         }}
         .ak-card-interactive {{
             background: #ffffff;
@@ -343,13 +348,14 @@ def inject_age_adaptive_theme(class_level: str) -> None:
             {left_accent}
             border-radius: var(--ak-radius);
             padding: 16px 18px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-            transition: transform 200ms var(--ak-ease), box-shadow 200ms var(--ak-ease), border-color 180ms ease;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+            transition: transform 220ms var(--ak-ease), box-shadow 220ms var(--ak-ease), border-color 180ms ease;
             box-sizing: border-box;
+            animation: akCardFadeUp 320ms var(--ak-ease) both;
         }}
         .ak-card-interactive:hover {{
-            transform: translateY(var(--ak-lift));
-            box-shadow: 0 12px 26px -6px rgba(15, 23, 42, 0.12);
+            transform: perspective(900px) translateY(-4px) rotateX(1.5deg);
+            box-shadow: 0 14px 30px -6px rgba(15, 23, 42, 0.14);
             border-color: var(--ak-accent);
         }}
 
@@ -459,10 +465,63 @@ def inject_age_adaptive_theme(class_level: str) -> None:
     )
 
 
+def _pick_page_visual_theme(title: str, badge_text: str, icon: str) -> Dict[str, str]:
+    """Select a vibrant 3D animated kid-friendly theme per module (Rainbow, Animal, Water, Sky, Music, Treasure)."""
+    sig = f"{title} {badge_text} {icon}".lower()
+    if any(k in sig for k in ("game", "arcade", "play", "ఆట")):
+        return {
+            "name": "Jungle Animal Safari",
+            "bg": "linear-gradient(135deg, #059669 0%, #10b981 48%, #f59e0b 100%)",
+            "floats": "🦁 🐘 🦒 🦜",
+            "shadow": "0 14px 32px rgba(5, 150, 105, 0.28)",
+            "border": "4px solid #fbbf24",
+        }
+    if any(k in sig for k in ("alphabet", "phonics", "akshara", "వర్ణమాల", "letter")):
+        return {
+            "name": "Rainbow Sky",
+            "bg": "linear-gradient(135deg, #ec4899 0%, #8b5cf6 35%, #3b82f6 70%, #10b981 100%)",
+            "floats": "🌈 ☀️ 🦋 ✨",
+            "shadow": "0 14px 32px rgba(139, 92, 246, 0.28)",
+            "border": "4px solid #f472b6",
+        }
+    if any(k in sig for k in ("reading", "fluency", "assessment", "library", "topic", "పఠన")):
+        return {
+            "name": "Ocean Water Adventure",
+            "bg": "linear-gradient(135deg, #0284c7 0%, #0ea5e9 52%, #14b8a6 100%)",
+            "floats": "🌊 🐬 ⛵ 🐚",
+            "shadow": "0 14px 32px rgba(2, 132, 199, 0.28)",
+            "border": "4px solid #38bdf8",
+        }
+    if any(k in sig for k in ("stor", "కథ", "sky")):
+        return {
+            "name": "Enchanted Sky Castle",
+            "bg": "linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%)",
+            "floats": "☁️ 🎈 🦄 ⭐",
+            "shadow": "0 14px 32px rgba(124, 58, 237, 0.28)",
+            "border": "4px solid #c084fc",
+        }
+    if any(k in sig for k in ("music", "rhyme", "గేయ", "పాట")):
+        return {
+            "name": "Starlight Music Stage",
+            "bg": "linear-gradient(135deg, #db2777 0%, #f97316 55%, #facc15 100%)",
+            "floats": "🎵 🎶 🌟 🎸",
+            "shadow": "0 14px 32px rgba(219, 39, 119, 0.28)",
+            "border": "4px solid #fb7185",
+        }
+    return {
+        "name": "Treasure Island",
+        "bg": "linear-gradient(135deg, #1d4ed8 0%, #0d9488 55%, #f59e0b 100%)",
+        "floats": "🏆 💎 🌴 ⭐",
+        "shadow": "0 14px 32px rgba(29, 78, 216, 0.26)",
+        "border": "4px solid #60a5fa",
+    }
+
+
 def render_module_hero(title: str, subtitle: str, badge_text: str = "AKSHARAMITRA LEARNING UNIVERSE", icon: str = "✨") -> None:
-    """Render a 4-band age-adaptive hero banner with WCAG AA contrast, subtle entrance, and dynamic class badge."""
+    """Render a 3D animated, theme-rich age-adaptive hero banner (Rainbow, Animal, Water, Sky) with WCAG AA contrast."""
     active_cls = str(st.session_state.get("selected_grade") or "Class 4")
     t = get_age_theme_tokens(active_cls)
+    pt = _pick_page_visual_theme(title, badge_text, icon)
     clean_badge = (
         (badge_text or t["band_label"])
         .replace("CONCEPT 2 ACADEMY • ", "")
@@ -473,16 +532,49 @@ def render_module_hero(title: str, subtitle: str, badge_text: str = "AKSHARAMITR
 
     st.markdown(
         f"""
-        <div class="ak-enter" style="background: {t['hero_grad']}; color: #ffffff; border-radius: {t['radius']}; padding: 20px 24px; margin-bottom: 18px; box-shadow: {t['hero_shadow']}; border-bottom: {t['border_bottom']};">
-            <span style="background: {t['badge_bg']}; color: {t['badge_fg']}; padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.04em; display: inline-block;">
-                {icon} {_html.escape(clean_badge)} &bull; {_html.escape(active_cls)}
-            </span>
-            <h2 style="margin: 10px 0 4px 0; font-size: 1.5rem; color: #ffffff; font-family: {t['heading_font']};">
-                {_html.escape(title)}
-            </h2>
-            <p style="margin: 0; color: {t['sub_fg']}; font-size: 0.94rem; line-height: 1.5;">
-                {_html.escape(subtitle)}
-            </p>
+        <style>
+          @keyframes akFloat3D {{
+            0%, 100% {{ transform: translateY(0px) rotate(-2deg) scale(1); }}
+            50% {{ transform: translateY(-7px) rotate(3deg) scale(1.06); }}
+          }}
+          .ak-hero-3d {{
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+          }}
+          .ak-hero-3d:hover {{
+            transform: translateY(-2px);
+          }}
+          .ak-hero-floats {{
+            position: absolute;
+            right: 22px;
+            top: 16px;
+            font-size: 1.85rem;
+            letter-spacing: 6px;
+            animation: akFloat3D 3.6s ease-in-out infinite;
+            filter: drop-shadow(0 6px 10px rgba(15,23,42,0.28));
+            pointer-events: none;
+          }}
+          @media (max-width: 680px) {{
+            .ak-hero-floats {{ position: static; margin-bottom: 6px; font-size: 1.35rem; }}
+          }}
+          @media (prefers-reduced-motion: reduce) {{
+            .ak-hero-floats {{ animation: none !important; }}
+          }}
+        </style>
+        <div class="ak-enter ak-hero-3d" style="background: {pt['bg']}; color: #ffffff; border-radius: 22px; padding: 22px 26px; margin-bottom: 18px; box-shadow: {pt['shadow']}; border-bottom: {pt['border']};">
+            <div class="ak-hero-floats">{pt['floats']}</div>
+            <div style="background: rgba(15, 23, 42, 0.22); border-radius: 16px; padding: 14px 18px; backdrop-filter: blur(4px);">
+              <span style="background: #ffffff; color: #0f172a; padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.04em; display: inline-block;">
+                  {icon} {_html.escape(clean_badge)} &bull; {_html.escape(active_cls)} &bull; {pt['name']}
+              </span>
+              <h2 style="margin: 10px 0 4px 0; font-size: 1.5rem; color: #ffffff; font-family: {t['heading_font']}; text-shadow: 0 2px 6px rgba(15,23,42,0.28);">
+                  {_html.escape(title)}
+              </h2>
+              <p style="margin: 0; color: #f8fafc; font-size: 0.94rem; line-height: 1.5; font-weight: 600;">
+                  {_html.escape(subtitle)}
+              </p>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,

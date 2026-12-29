@@ -159,15 +159,17 @@ def inject_custom_styles():
             font-size: 0.78rem !important;
             border-radius: 999px !important;
         }
-        .st-key-c1_pill_nav button[kind="primary"] {
+        .st-key-c1_pill_nav button[kind="primary"],
+        .st-key-c1_pill_nav button[kind="primary"] * {
             background: #0f3a7d !important;
             color: #ffffff !important;
-            border: 1px solid #0f3a7d !important;
+            border-color: #0f3a7d !important;
         }
-        .st-key-c1_pill_nav button[kind="secondary"] {
+        .st-key-c1_pill_nav button[kind="secondary"],
+        .st-key-c1_pill_nav button[kind="secondary"] * {
             background: #f1f5f9 !important;
-            color: #475569 !important;
-            border: 1px solid #cbd5e1 !important;
+            color: #334155 !important;
+            border-color: #cbd5e1 !important;
         }
 
         /* Tighten Streamlit default top header chrome */
@@ -194,18 +196,17 @@ def inject_custom_styles():
             height: auto !important;
         }
 
-        /* Hero Banner Box (Seamless Full-Bleed Reading Island Artwork + Floating Two-Tone Headline) */
+        /* Hero Banner Box (Full Artwork Visible Without Cropped Edges) */
         .st-key-c1_hero_box {
             background-color: #7cc4f5 !important;
-            background-size: 100% 100% !important;
-            background-position: center center !important;
+            background-size: contain !important;
+            background-position: right center !important;
             background-repeat: no-repeat !important;
             border-radius: 22px !important;
             padding: 28px 36px 26px 36px !important;
-            min-height: 310px !important;
+            min-height: 320px !important;
             box-shadow: 0 12px 30px rgba(2, 132, 199, 0.16) !important;
             margin-bottom: 16px !important;
-            overflow: hidden !important;
             box-sizing: border-box !important;
         }
         .st-key-c1_hero_box .st-key-c1_hero_read_wrap button {
@@ -233,9 +234,9 @@ def inject_custom_styles():
         section[data-testid="stSidebar"] {
             background: #ffffff !important;
             border-right: 1px solid #e2e8f0 !important;
-            width: 112px !important;
-            min-width: 104px !important;
-            max-width: 120px !important;
+            width: 132px !important;
+            min-width: 128px !important;
+            max-width: 140px !important;
         }
         section[data-testid="stSidebar"] > div:first-child {
             padding-top: 0.5rem !important;
@@ -244,10 +245,12 @@ def inject_custom_styles():
         }
         section[data-testid="stSidebar"] .stButton > button {
             white-space: pre-line !important;
+            word-break: keep-all !important;
+            overflow-wrap: normal !important;
             text-align: center !important;
-            font-size: 0.72rem !important;
+            font-size: 0.7rem !important;
             line-height: 1.25 !important;
-            padding: 7px 4px !important;
+            padding: 7px 3px !important;
             min-height: 46px !important;
             border-radius: 14px !important;
         }
@@ -3259,27 +3262,44 @@ def render_akshara_phonics_lab():
         active_cls = "Class 4"
     lcfg = cc.get_letters_config_for_class(active_cls)
 
+    active_lang = str(st.session_state.get("selected_language") or st.session_state.get("selected_lang") or "Telugu")
+    if active_lang not in ("Telugu", "English"):
+        active_lang = "Telugu"
+
     top_l, top_r = st.columns([1.05, 3])
     with top_l:
         if st.button("← Class Dashboard", key="ph_back_cd", use_container_width=True):
             st.session_state["active_screen"] = "class_dashboard"
             st.rerun()
     with top_r:
-        st.caption(f"Class: **{active_cls}** • {lcfg['title']}")
+        st.caption(f"Class: **{active_cls}** • Language: **{active_lang}** • {lcfg['title']}")
 
-    ds.render_module_hero(
-        f"🔤 {lcfg['title']}",
-        lcfg["subtitle"],
-        badge_text=f"{active_cls.upper()} • ALPHABET & PHONICS",
-        icon="🔤",
-    )
-
-    tab_te, tab_en, tab_kb, tab_coach = st.tabs([
-        "🅰️ 1. Telugu Akshara Intelligence",
-        "🔤 2. English Phonics & Word Decoding",
-        "⌨️ 3. Telugu Virtual Akshara Keyboard",
-        "🎙️ 4. AI Pronunciation Coach",
-    ])
+    if active_lang == "Telugu":
+        ds.render_module_hero(
+            f"🅰️ {active_cls} Telugu Akshara & Pronunciation Studio",
+            "Explore all 52 Telugu letters, Achulu, Hallulu, Guninthalu, Ottulu, Virtual Keyboard & Sunna Pronunciation Coach.",
+            badge_text=f"{active_cls.upper()} • TELUGU AKSHARAMALA",
+            icon="🅰️",
+        )
+        tab_te, tab_kb, tab_coach = st.tabs([
+            "🅰️ 1. Telugu Akshara Intelligence",
+            "⌨️ 2. Telugu Virtual Akshara Keyboard",
+            "🎙️ 3. Telugu Pronunciation Coach",
+        ])
+        tab_en = None
+    else:
+        ds.render_module_hero(
+            f"🔤 {active_cls} English Alphabet & Phonics Studio",
+            "Explore A–Z letters, vowel/consonant sounds, CVC & digraph blending, syllable decoding, and English pronunciation.",
+            badge_text=f"{active_cls.upper()} • ENGLISH PHONICS",
+            icon="🔤",
+        )
+        tab_en, tab_coach = st.tabs([
+            "🔤 1. English Alphabet, Phonics & Word Decoding",
+            "🎙️ 2. English Pronunciation Coach",
+        ])
+        tab_te = None
+        tab_kb = None
 
     ui_comp.render_voice_badge("aksharamala_phonics")
     voice_cfg.render_akshara_audio_bus_and_music_widget(
@@ -3293,11 +3313,17 @@ def render_akshara_phonics_lab():
     class_achulu = engine.TELUGU_ACHULU[lcfg["achulu_slice"][0]:ach_end]
     class_hallulu = engine.TELUGU_HALLULU[hal_start:hal_end]
 
-    with tab_te:
+    if tab_te is not None:
+      with tab_te:
         st.markdown(f"#### 🅰️ {active_cls} Telugu Letters — Tap Any Letter to Hear Sushma!")
-        te_options = [f"అచ్చులు (Achulu - {len(class_achulu)})"]
+        st.caption(
+            "School-Primer Chart Inventory (**52 positions**): **14 Pure Vowels** (`అ–ఔ`) + "
+            "**2 Vowel-Row Markers** (`అం, అః`) + **35 Atomic Consonants** + **1 Conjunct (`క్ష`)**."
+        )
+        te_options = ["🌟 పూర్తి వర్ణమాల (All 52 Letters)", f"అచ్చులు (Vowel Chart - {len(class_achulu)})"]
         if class_hallulu:
-            te_options.append(f"హల్లులు (Hallulu - {len(class_hallulu)})")
+            te_options.append(f"హల్లులు (Varga Consonants - {len(class_hallulu)})")
+        te_options.append("🎧 Listening Quiz & Confusables")
         te_options.append("🎴 Flashcard Carousel")
         if lcfg.get("show_ottulu"):
             te_options.append("అల్పప్రాణ vs మహాప్రాణ (Pronunciation Pairs)")
@@ -3308,7 +3334,9 @@ def render_akshara_phonics_lab():
             horizontal=True,
             key="te_lab_mode",
         )
-        if te_mode == "🎴 Flashcard Carousel":
+        if te_mode.startswith("🌟 పూర్తి వర్ణమాల"):
+            ui_comp.render_telugu_all_52_letters_grid()
+        elif te_mode == "🎴 Flashcard Carousel":
             fc_cards = [
                 {"letter": a["letter"], "sub": a["trans"], "example": a["example"], "speak": a["letter"]}
                 for a in (class_achulu + class_hallulu)
@@ -3330,23 +3358,29 @@ def render_akshara_phonics_lab():
                 ui_comp._celebrate_reward(res, "Telugu Achulu Practice")
         elif te_mode.startswith("హల్లులు"):
             only_maha = st.checkbox("Show only Mahapranalu in this class set", value=False)
-            h_list = [h for h in class_hallulu if (not only_maha or h["is_mahaprana"])]
-            h_cards = [
-                {
-                    "letter": h["letter"],
-                    "sub": f"{h['trans']} {'(Maha)' if h['is_mahaprana'] else ''}",
-                    "example": h["example"],
-                    "speak": h["letter"],
-                }
-                for h in h_list
-            ]
-            ui_comp.render_interactive_letter_cards(h_cards, tts_lang="te-IN", height=340)
+            ui_comp.render_telugu_hallulu_varga_grid(class_hallulu, only_mahaprana=only_maha)
+        elif te_mode.startswith("🎧 Listening Quiz"):
+            ui_comp.render_telugu_listening_quiz_and_confusables(student, class_achulu, class_hallulu, active_cls)
         elif te_mode == "అల్పప్రాణ vs మహాప్రాణ (Pronunciation Pairs)":
             st.dataframe(pd.DataFrame(curr_data.TELUGU_PRANA_PAIRS), use_container_width=True, hide_index=True)
         else:
-            te_trace_choices = [a["letter"] for a in engine.TELUGU_ACHULU[:10]] + [h["letter"] for h in engine.TELUGU_HALLULU[:10]]
-            chosen_te_l = st.selectbox("Select Telugu letter to trace:", te_trace_choices, key="te_trace_sel")
+            te_trace_choices = [a["letter"] for a in class_achulu] + [h["letter"] for h in class_hallulu]
+            if not te_trace_choices:
+                te_trace_choices = [a["letter"] for a in engine.TELUGU_ACHULU]
+            chosen_te_l = st.selectbox(f"Select Telugu letter to trace ({len(te_trace_choices)} available):", te_trace_choices, key="te_trace_sel")
             ui_comp.render_tracing_pad_with_scoring(student, chosen_te_l, "Telugu", "Trace slowly along the curves and top Talakattu (తలకట్టు).", pad_id="te_pad")
+
+        if lcfg.get("show_classical_ref"):
+            cl_inv = engine.TELUGU_CLASSICAL_INVENTORY
+            with st.expander("📜 Optional Classical 56-Character Reference (Bala Vyakaranam — Class 5+)"):
+                st.caption(f"Source: {cl_inv['source']}")
+                st.markdown(
+                    f"- **16 Classical Vowels (`అచ్చులు`):** {', '.join(cl_inv['vowels'])}\n"
+                    f"- **37 Classical Consonants (`హల్లులు`):** {cl_inv['consonants_note']}\n"
+                    f"- **3 Dual-Role Markers (`ఉభయాక్షరాలు`):** " + ", ".join(f"`{u['symbol']}` ({u['name']})" for u in cl_inv["ubhayaksharalu"])
+                )
+                st.dataframe(pd.DataFrame(cl_inv["historic_variants"]), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame(cl_inv["ubhayaksharalu"]), use_container_width=True, hide_index=True)
 
         if lcfg.get("show_guninthalu") or lcfg.get("show_ottulu"):
             st.markdown("---")
@@ -3365,7 +3399,7 @@ def render_akshara_phonics_lab():
             with g_col1:
                 st.markdown("#### 🔡 గుణింతాల పట్టిక (Interactive Guninthalu Generator)")
                 consonant_choices = [h["letter"] for h in engine.TELUGU_HALLULU if h["letter"] != "క్ష"]
-                chosen_c = st.selectbox("Select Hallu (Consonant) to build full 15-step Gunintham:", consonant_choices, index=0)
+                chosen_c = st.selectbox("Select Hallu (Consonant) to build full 16-step Gunintham:", consonant_choices, index=0)
                 import html as _h
                 g_series = engine.generate_gunintham_chart(chosen_c)
                 vb_js_g = voice_cfg.get_voicebox_client_js_snippet()
@@ -3405,12 +3439,14 @@ def render_akshara_phonics_lab():
                     scrolling=True,
                 )
                 st.dataframe(pd.DataFrame(g_series), use_container_width=True, hide_index=True, height=210)
+                ui_comp.render_guninthalu_quiz_widget(student, active_cls)
 
         if g_col2 is not None:
             with g_col2:
                 st.markdown("#### 🔗 ఒత్తులు / సంయుక్తాక్షరాలు (Ottulu & Vattulu)")
                 ottu_df = pd.DataFrame(engine.generate_ottulu_examples())
                 st.dataframe(ottu_df, use_container_width=True, hide_index=True, height=240)
+                ui_comp.render_ottulu_practice_widget(student, active_cls)
 
                 st.markdown("##### 🔍 Live Telugu Akshara Word Analyzer (అక్షర విభజన)")
                 sample_te_word = st.text_input("Enter any Telugu word to segment into Aksharas:", value="సీతాకోకచిలుకలు", key="te_seg_input")
@@ -3422,11 +3458,12 @@ def render_akshara_phonics_lab():
                     )
                     st.markdown(f'<div style="margin: 10px 0;">{seg_pills}</div>', unsafe_allow_html=True)
                     st.dataframe(pd.DataFrame(seg_res), use_container_width=True, hide_index=True)
-    with tab_en:
+    if tab_en is not None:
+      with tab_en:
         ui_comp.render_english_alphabet_module(student, max_letters=int(lcfg["en_slice"][1]))
         if lcfg.get("show_blending"):
             st.markdown("---")
-            ui_comp.render_phonics_blending_and_quiz(student)
+            ui_comp.render_phonics_blending_and_quiz(student, locked_language="English")
         if lcfg.get("show_blending") or lcfg.get("show_grammar"):
             st.markdown("---")
             st.markdown("#### 🔤 English Phonics Reference & Syllable Decoder")
@@ -3459,7 +3496,8 @@ def render_akshara_phonics_lab():
                         unsafe_allow_html=True,
                     )
 
-    with tab_kb:
+    if tab_kb is not None:
+      with tab_kb:
         st.markdown("#### ⌨️ Telugu Virtual Akshara Keyboard & Phonetic Transliteration")
         st.caption("Click Achulu, Hallulu, Guninthalu markers, or Virama (్) below to construct Telugu words, or type in English to transliterate.")
 
@@ -3522,34 +3560,71 @@ def render_akshara_phonics_lab():
             st.dataframe(pd.DataFrame(kb_seg), use_container_width=True, hide_index=True)
 
     with tab_coach:
-        st.markdown("#### 🎙️ AI Pronunciation Coach (ఉచ్చారణ శిక్షకుడు)")
-        practice_words = ["సీతాకోకచిలుకలు", "గ్రంథాలయం", "ప్రోత్సహిస్తారు", "శ్రీకృష్ణదేవరాయలు", "harvesting", "environment", "transforming"]
-        target_p_word = st.selectbox("Select or practice a challenging word:", practice_words, key="coach_target_word")
-        custom_p_word = st.text_input("Or type any custom Telugu/English word to practice:", value=target_p_word, key="coach_custom_word")
+        if active_lang == "Telugu":
+            st.markdown("#### 🎙️ Telugu Word Spelling & Pronunciation Coach (ఉచ్చారణ & వర్ణక్రమ శిక్షకుడు)")
+            st.markdown("##### 💡 Key Telugu Sound Difference: `గంప` vs `గంట` (సున్నా `ం` Rule)")
+            sc1, sc2 = st.columns(2, gap="medium")
+            with sc1:
+                st.info("**గంప (gum-pa):** `ం` before **ప** (`పవర్గం`) sounds like **మ్ (`m` — lips close)**.")
+                if st.button("🔊 Hear గంప (gum-pa)", key="coach_gampa_btn", use_container_width=True):
+                    st.session_state["coach_diff_vb"] = ("గంప", "గంప — gum-pa (మ్ sound)")
+            with sc2:
+                st.info("**గంట (gun-ta):** `ం` before **ట** (`టవర్గం`) sounds like **ణ్ (`ṇ` — tongue curls up)**.")
+                if st.button("🔊 Hear గంట (gun-ta)", key="coach_ghanta_btn", use_container_width=True):
+                    st.session_state["coach_diff_vb"] = ("గంట", "గంట — gun-ta (ణ్ sound)")
+            if st.session_state.get("coach_diff_vb"):
+                cd_t, cd_l = st.session_state["coach_diff_vb"]
+                ui_comp._play_akshara_voicebox_clip(cd_t, cd_l, language="te", key_suffix="coach_diff")
 
-        is_te_word = any(0x0C00 <= ord(c) <= 0x0C7F for c in custom_p_word)
-        if is_te_word:
-            seg = engine.segment_telugu_aksharas(custom_p_word)
-            guide_str = "  +  ".join(s["akshara"] for s in seg)
+            st.markdown("---")
+            drill_levels = list(engine.TELUGU_PRONUNCIATION_DRILLS.keys())
+            sel_level = st.selectbox("Choose Practice Level (Basic → Intermediate → Advanced):", drill_levels, key="coach_drill_lvl")
+            drill_rows = engine.TELUGU_PRONUNCIATION_DRILLS[sel_level]
+            practice_words = [d["word"] for d in drill_rows]
+            drill_note_map = {d["word"]: f"**{d['pronunciation']}** — {d['focus']}" for d in drill_rows}
+
+            target_p_word = st.selectbox("Select a Telugu word to spell & pronounce:", practice_words, key="coach_target_word")
+            if target_p_word in drill_note_map:
+                st.caption(f"🎯 Coaching Focus: {drill_note_map[target_p_word]}")
+            custom_p_word = st.text_input("Or type any custom Telugu word to practice:", value=target_p_word, key="coach_custom_word")
+
+            p_info = engine.analyze_telugu_word_pronunciation(custom_p_word)
+            guide_str = "  +  ".join(p_info["syllables"])
+            st.info(f"**Syllables (`అక్షరాలు` - {p_info['syllable_count']}):** `{guide_str}`")
+            st.success(f"**Exact Letter Spelling (`వర్ణక్రమం`):** `{p_info['exact_spelling']}`")
+            for sn in p_info["sunna_notes"]:
+                st.markdown(f"- 🔔 {sn}")
+            for pt in p_info["pronunciation_tips"]:
+                st.markdown(f"- 🗣️ {pt}")
+
+            if st.button(f"🔊 Listen to '{custom_p_word}' (Sushma Voicebox)", key="btn_coach_listen_vb"):
+                ui_comp._play_akshara_voicebox_clip(custom_p_word, custom_p_word, language="te", key_suffix="coach_w")
+            spoken_attempt = st.text_input("Speak or enter your Telugu pronunciation attempt:", value=custom_p_word, key="coach_attempt_in")
+            if st.button("🎯 Evaluate My Pronunciation", key="btn_eval_coach", type="primary"):
+                res = engine.align_and_evaluate_reading(custom_p_word, spoken_attempt, duration_sec=3.0, language="Telugu")
+                score = res["pronunciation_score"]
+                if score >= 85:
+                    st.success(f"🌟 **Excellent Pronunciation ({score}%)!** You articulated '{custom_p_word}' accurately.")
+                else:
+                    st.warning(f"🟠 **Keep Practicing ({score}%)!** Focus on blending each syllable slowly: `{guide_str}`")
         else:
-            guide_str = engine.decode_english_word_phonics(custom_p_word)["blend_guide"]
-
-        st.info(f"**Expected Phonetic Breakdown:** `{guide_str}`")
-        if st.button(f"🔊 Listen to '{custom_p_word}' (Sushma Voicebox)", key="btn_coach_listen_vb"):
-            ui_comp._play_akshara_voicebox_clip(
-                custom_p_word,
-                custom_p_word,
-                language=("te" if is_te_word else "en"),
-                key_suffix="coach_w",
-            )
-        spoken_attempt = st.text_input("Speak or enter your pronunciation attempt:", value=custom_p_word, key="coach_attempt_in")
-        if st.button("🎯 Evaluate My Pronunciation", key="btn_eval_coach", type="primary"):
-            res = engine.align_and_evaluate_reading(custom_p_word, spoken_attempt, duration_sec=3.0, language="Telugu" if is_te_word else "English")
-            score = res["pronunciation_score"]
-            if score >= 85:
-                st.success(f"🌟 **Excellent Pronunciation ({score}%)!** You articulated '{custom_p_word}' accurately.")
-            else:
-                st.warning(f"🟠 **Keep Practicing ({score}%)!** Focus on blending each syllable slowly: `{guide_str}`")
+            st.markdown("#### 🎙️ English Word Spelling & Pronunciation Coach")
+            en_words = ["harvesting", "environment", "transforming", "pronunciation", "responsibility", "education", "butterfly"]
+            target_en_w = st.selectbox("Select an English word to decode & pronounce:", en_words, key="coach_en_target")
+            custom_en_w = st.text_input("Or type any custom English word:", value=target_en_w, key="coach_en_custom")
+            dec = engine.decode_english_word_phonics(custom_en_w)
+            guide_str = dec["blend_guide"]
+            st.info(f"**Syllable & Phonetic Breakdown ({dec['syllable_count']} Syllables):** `{guide_str}`")
+            if st.button(f"🔊 Listen to '{custom_en_w}' (Sushma Voicebox)", key="btn_coach_en_vb"):
+                ui_comp._play_akshara_voicebox_clip(custom_en_w, custom_en_w, language="en", key_suffix="coach_en")
+            spoken_en = st.text_input("Speak or enter your English pronunciation attempt:", value=custom_en_w, key="coach_en_attempt")
+            if st.button("🎯 Evaluate English Pronunciation", key="btn_eval_coach_en", type="primary"):
+                res = engine.align_and_evaluate_reading(custom_en_w, spoken_en, duration_sec=3.0, language="English")
+                score = res["pronunciation_score"]
+                if score >= 85:
+                    st.success(f"🌟 **Excellent Pronunciation ({score}%)!** You articulated '{custom_en_w}' accurately.")
+                else:
+                    st.warning(f"🟠 **Keep Practicing ({score}%)!** Blend slowly: `{guide_str}`")
 
 
 # ============================================================================
@@ -3946,6 +4021,23 @@ def render_main_app():
     """Main application router handling styles, header, sidebar, all 5 screens, and footer."""
     inject_custom_styles()
     init_session_state()
+
+    # Ensure authenticated session token is always synced to session_state & query_params so <a href> navigation never logs out
+    try:
+        _au = st.session_state.get("authenticated_user")
+        if isinstance(_au, dict) and _au.get("auth_provider") != "guest":
+            _tok = str(st.session_state.get("_akshara_session_token") or st.query_params.get("shr_session") or "").strip()
+            if not _tok:
+                _em = str(_au.get("email") or _au.get("username") or "").strip().lower()
+                if _em:
+                    import auth_guard as _ag_sync
+                    _tok = _ag_sync._create_signed_session_token(_em)
+            if _tok:
+                st.session_state["_akshara_session_token"] = _tok
+                if not st.query_params.get("shr_session"):
+                    st.query_params["shr_session"] = _tok
+    except Exception:
+        pass
 
     # Handle interactive navigation & state updates from exact Student Main Page links
     try:

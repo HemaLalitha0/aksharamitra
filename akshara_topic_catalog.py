@@ -386,14 +386,23 @@ def _build_rich_passage(
     concept: str,
     en_act: str,
     te_act: str,
+    topic_num: int = 0,
+    diff_level: str = "",
 ) -> str:
     band = _class_band(class_level)
     if language == "Telugu":
+        _te_cls_map = {
+            "Pre-Primary": "పూర్వ ప్రాథమిక", "Nursery": "నర్సరీ", "LKG": "ఎల్.కె.జి", "UKG": "యు.కె.జి",
+            "Class 1": "1వ తరగతి", "Class 2": "2వ తరగతి", "Class 3": "3వ తరగతి", "Class 4": "4వ తరగతి",
+            "Class 5": "5వ తరగతి", "Class 6": "6వ తరగతి", "Class 7": "7వ తరగతి", "Class 8": "8వ తరగతి",
+            "Class 9": "9వ తరగతి", "Class 10": "10వ తరగతి",
+        }
+        te_cls = _te_cls_map.get(class_level, class_level)
         if base_te in _REAL_TELUGU_PADYALU:
             verse = _REAL_TELUGU_PADYALU[base_te]
             if band in ("foundational", "primary_early"):
                 return f"{verse} భావం: {te_act}. ప్రతిరోజూ స్పష్టంగా చదువుదాం."
-            return f"{verse} తాత్పర్యం ({class_level}): {te_act}. ఈ పద్యంలోని విలువలు మన జీవితానికి దారిదీపం."
+            return f"{verse} తాత్పర్యం ({te_cls}): {te_act}. ఈ పద్యంలోని విలువలు మన జీవితానికి దారిదీపం."
         if band == "foundational":
             return f"{base_te}. {te_act}. చిన్న పదాలు స్పష్టంగా పలుకుదాం."
         if band == "primary_early":
@@ -403,18 +412,18 @@ def _build_rich_passage(
             )
         if band == "primary_upper":
             return (
-                f"{base_te} అనే అంశం {class_level} విద్యార్థులకు ఎంతో ఉపయుక్తమైనది. "
+                f"{base_te} అనే అంశం {te_cls} విద్యార్థులకు ఎంతో ఉపయుక్తమైనది. "
                 f"ప్రధానంగా {te_act}. "
                 f"సరైన ఉచ్చారణతో వాక్యాలను కలిపి చదివితే భావం త్వరగా అర్థమవుతుంది."
             )
         if band == "middle":
             return (
-                f"{class_level} స్థాయిలో '{base_te}' అంశాన్ని పరిశీలిస్తే ముఖ్యమైన విషయం స్పష్టమవుతుంది. "
+                f"{te_cls} స్థాయిలో '{base_te}' అంశాన్ని పరిశీలిస్తే ముఖ్యమైన విషయం స్పష్టమవుతుంది. "
                 f"{te_act}. "
                 f"విరామ చిహ్నాలను గమనిస్తూ ధారాళంగా పఠించడం ద్వారా భాషా నైపుణ్యం బలపడుతుంది."
             )
         return (
-            f"'{base_te}' అనే పాఠ్యాంశం {class_level} విద్యార్థుల విశ్లేషణాత్మక పఠనానికి చక్కని ఉదాహరణ. "
+            f"'{base_te}' అనే పాఠ్యాంశం {te_cls} విద్యార్థుల విశ్లేషణాత్మక పఠనానికి చక్కని ఉదాహరణ. "
             f"{te_act}. "
             f"పదజాలంలోని సూక్ష్మ అర్థాలను గ్రహిస్తూ స్పష్టమైన శైలితో పఠించడం ఉత్తమ అభ్యాసం."
         )
@@ -499,7 +508,11 @@ def _cached_class_topics(cls: str, lang: str) -> Tuple[Dict[str, Any], ...]:
                 "language": lang,
                 "target_wpm": wpm,
                 "reference_text": _build_rich_passage(
-                    cls, lang, seed["en"], seed["te"], c_name, seed["en_act"], seed["te_act"]
+                    cls, lang, seed["en"], seed["te"], c_name, seed["en_act"], seed["te_act"],
+                    topic_num=local_i + 1, diff_level=d_lvl,
+                ) + (
+                    f" (అభ్యాసం #{local_i + 1}: {d_lvl} స్థాయి)" if lang == "Telugu"
+                    else f" (Practice #{local_i + 1}: {d_lvl} level)"
                 ),
                 "source": "AksharaMitra 2,800-Passage Library",
             }
@@ -593,18 +606,18 @@ def smart_search_topics_or_llm(
             f"Use exactly {sent_count} clear sentences suitable for reading aloud. "
             f"Return JSON only: {{\"title\": \"...\", \"passage\": \"...\"}}"
         )
-        raw, meta = call_llm(
-            messages=[
-                {"role": "system", "content": "You are a bilingual Telugu and English children's reading educator. Output valid JSON only."},
-                {"role": "user", "content": prompt},
-            ],
+        raw = call_llm(
+            prompt=prompt,
+            system_prompt="You are a bilingual Telugu and English children's reading educator. Output valid JSON only.",
+            max_tokens=450,
             temperature=0.4,
             json_mode=True,
         )
-        parsed = clean_json_response(raw)
+        parsed = clean_json_response(raw) if raw else {}
         llm_text = str(parsed.get("passage") or "").strip()
         llm_title = str(parsed.get("title") or q.title()).strip()
-        provider_label = f"AI Generated ({(meta or {}).get('provider', 'Gemini / Groq LLM')})"
+        if llm_text:
+            provider_label = "AI Generated (LLM)"
     except Exception:
         pass
 

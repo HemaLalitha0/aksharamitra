@@ -12,6 +12,7 @@ _tmp_db = os.path.join(tempfile.gettempdir(), "akshara_multiuser_music_test.db")
 if os.path.exists(_tmp_db):
     os.remove(_tmp_db)
 os.environ["SHR_AUTH_DB_PATH"] = _tmp_db
+os.environ["AKSHARA_TEACHER_VERIFY_CODE"] = "TEST-TEACHER-CODE-2026"
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -29,7 +30,7 @@ def run_all_tests() -> None:
     unverified_cls = rel.create_teacher_class("TCH-UNVERIFIED", "Class 4")
     assert unverified_cls["ok"] is False
 
-    vr = rel.verify_teacher_account("TCH-01", "SHR High School", educator_code="SHR-TEACHER-2026")
+    vr = rel.verify_teacher_account("TCH-01", "SHR High School", educator_code="TEST-TEACHER-CODE-2026")
     assert vr["ok"] is True
     assert rel.is_verified_teacher("TCH-01") is True
 
@@ -69,7 +70,7 @@ def run_all_tests() -> None:
     print("[PASS] Method B pending enrollment blocks access until confirmed")
 
     # 4. Multiple teachers can link to one student + Transfer & Revoke without deleting student
-    rel.verify_teacher_account("TCH-02", "Another School", educator_code="SHR-TEACHER-2026")
+    rel.verify_teacher_account("TCH-02", "Another School", educator_code="TEST-TEACHER-CODE-2026")
     cls_t2 = rel.create_teacher_class("TCH-02", "Class 4", section="A")
     inv_t2 = rel.create_class_invitation("TCH-02", cls_t2["class_id"])
     assert rel.accept_class_invitation(inv_t2["code"], "STU-001", "STU-001")["ok"] is True

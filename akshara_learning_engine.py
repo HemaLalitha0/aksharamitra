@@ -127,6 +127,33 @@ def _update_streak_and_award(
 # 2. LEARNING ACTIVITY PERSISTENCE (AKSHARAMALA, PHONICS, MUSIC, GAMES)
 # ============================================================================
 
+def calculate_accuracy_stars(score_pct: float, completed: bool = True) -> float:
+    """
+    Approved star-based achievement scale (Section 9):
+      - Incomplete: 0.0 stars
+      - Completed < 70%: 1.0 star
+      - 70% - 79.99%: 3.0 stars
+      - 80% - 84.99%: 3.5 stars
+      - 85% - 89.99%: 4.0 stars
+      - 90% - 99.99%: 4.5 stars
+      - 100%: 5.0 stars
+    """
+    if not completed:
+        return 0.0
+    s = max(0.0, min(100.0, float(score_pct)))
+    if s >= 100.0:
+        return 5.0
+    if s >= 90.0:
+        return 4.5
+    if s >= 85.0:
+        return 4.0
+    if s >= 80.0:
+        return 3.5
+    if s >= 70.0:
+        return 3.0
+    return 1.0
+
+
 def record_learning_activity(
     student_id: str,
     module_name: str,
@@ -146,8 +173,8 @@ def record_learning_activity(
         return {"points_earned": 0, "stars_earned": 0, "unlocked_now": []}
 
     score_clamped = max(0.0, min(100.0, float(score_pct)))
-    stars_earned = 3 if score_clamped >= 85.0 else (2 if score_clamped >= 60.0 else 1)
-    points_earned = max(5, int(round(score_clamped * 0.25)) + stars_earned * 2)
+    stars_earned = calculate_accuracy_stars(score_clamped, completed=True)
+    points_earned = max(5, int(round(score_clamped * 0.25)) + int(round(stars_earned * 2)))
 
     candidate_badges: List[str] = []
     if module_name == "Aksharamala":
@@ -212,6 +239,186 @@ def record_learning_activity(
         "total_points": gam_res["points"],
         "streak_days": gam_res["streak_days"],
         "unlocked_now": gam_res["unlocked_now"],
+    }
+
+
+def get_telugu_akshara_mastery_status(student_id: str) -> Dict[str, Any]:
+    """
+    Compute Telugu Aksharamala mastery from append-only activity logs.
+    - Distinguishes Practice Score (latest round) from Confirmed Proficiency (>= 2 passing attempts >= 80%).
+    - Tracks per-letter weak items & retry history without overwriting existing student records.
+    """
+    init_auth_tables()
+    empty = {
+        "total_attempts": 0,
+        "passing_attempts": 0,
+        "latest_practice_score": None,
+        "confirmed_proficiency": False,
+        "active_weak_letters": [],
+        "letter_stats": {},
+        "retry_history": [],
+    }
+    if not student_id:
+        return empty
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        SELECT id, activity_type, score_pct, weak_items_json, details_json, created_at
+        FROM akshara_learning_activities
+        WHERE student_id = ? AND module_name = 'Aksharamala' AND language = 'Telugu'
+          AND (
+              activity_type LIKE 'Telugu Akshara%'
+              OR activity_type LIKE 'Telugu Guninthalu%'
+              OR activity_type LIKE 'Telugu Ottulu%'
+          )
+        ORDER BY id ASC
+        """,
+        (student_id,),
+    )
+    rows = cur.fetchall()
+    conn.close()
+
+    if not rows:
+        return empty
+
+    passing_attempts = 0
+    latest_score = None
+    letter_stats: Dict[str, Dict[str, int]] = {}
+    retry_history: List[Dict[str, Any]] = []
+
+    for r in rows:
+        score = float(r["score_pct"] or 0.0)
+        latest_score = score
+        if score >= 80.0:
+            passing_attempts += 1
+
+        try:
+            weak_list = json.loads(r["weak_items_json"] or "[]")
+        except Exception:
+            weak_list = []
+        try:
+            details = json.loads(r["details_json"] or "{}")
+        except Exception:
+            details = {}
+
+        correct_list = details.get("correct_items") or []
+
+        for ch in weak_list:
+            st_entry = letter_stats.setdefault(ch, {"misses": 0, "consecutive_clears": 0})
+            st_entry["misses"] += 1
+            st_entry["consecutive_clears"] = 0
+
+        for ch in correct_list:
+            st_entry = letter_stats.setdefault(ch, {"misses": 0, "consecutive_clears": 0})
+            st_entry["consecutive_clears"] += 1
+
+        retry_history.append({
+            "id": r["id"],
+            "activity_type": r["activity_type"],
+            "score_pct": score,
+            "weak_items": weak_list,
+            "correct_items": correct_list,
+            "created_at": r["created_at"],
+        })
+
+    active_weak_letters = [
+        ch for ch, st_entry in letter_stats.items()
+        if st_entry["misses"] > 0 and st_entry["consecutive_clears"] < 2
+    ]
+
+    return {
+        "total_attempts": len(rows),
+        "passing_attempts": passing_attempts,
+        "latest_practice_score": latest_score,
+        "confirmed_proficiency": passing_attempts >= 2,
+        "active_weak_letters": active_weak_letters,
+        "letter_stats": letter_stats,
+        "retry_history": list(reversed(retry_history[-10:])),
+    }
+
+
+def get_english_phonics_mastery_status(student_id: str) -> Dict[str, Any]:
+    """
+    Compute English Alphabet & Phonics mastery from append-only activity logs.
+    Requires >= 2 passing attempts (>= 80%) for Confirmed Proficiency and tracks weak items.
+    """
+    init_auth_tables()
+    empty = {
+        "total_attempts": 0,
+        "passing_attempts": 0,
+        "latest_practice_score": None,
+        "confirmed_proficiency": False,
+        "active_weak_items": [],
+        "retry_history": [],
+    }
+    if not student_id:
+        return empty
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        SELECT id, activity_type, score_pct, weak_items_json, details_json, created_at
+        FROM akshara_learning_activities
+        WHERE student_id = ? AND module_name IN ('Aksharamala', 'Phonics') AND language = 'English'
+        ORDER BY id ASC
+        """,
+        (student_id,),
+    )
+    rows = cur.fetchall()
+    conn.close()
+    if not rows:
+        return empty
+
+    passing_attempts = 0
+    latest_score = None
+    item_stats: Dict[str, Dict[str, int]] = {}
+    retry_history: List[Dict[str, Any]] = []
+
+    for r in rows:
+        score = float(r["score_pct"] or 0.0)
+        latest_score = score
+        if score >= 80.0:
+            passing_attempts += 1
+        try:
+            weak_list = json.loads(r["weak_items_json"] or "[]")
+        except Exception:
+            weak_list = []
+        try:
+            details = json.loads(r["details_json"] or "{}")
+        except Exception:
+            details = {}
+        correct_list = details.get("correct_items") or []
+
+        for ch in weak_list:
+            st_entry = item_stats.setdefault(ch, {"misses": 0, "consecutive_clears": 0})
+            st_entry["misses"] += 1
+            st_entry["consecutive_clears"] = 0
+        for ch in correct_list:
+            st_entry = item_stats.setdefault(ch, {"misses": 0, "consecutive_clears": 0})
+            st_entry["consecutive_clears"] += 1
+
+        retry_history.append({
+            "id": r["id"],
+            "activity_type": r["activity_type"],
+            "score_pct": score,
+            "weak_items": weak_list,
+            "created_at": r["created_at"],
+        })
+
+    active_weak_items = [
+        ch for ch, st_entry in item_stats.items()
+        if st_entry["misses"] > 0 and st_entry["consecutive_clears"] < 2
+    ]
+    return {
+        "total_attempts": len(rows),
+        "passing_attempts": passing_attempts,
+        "latest_practice_score": latest_score,
+        "confirmed_proficiency": passing_attempts >= 2,
+        "active_weak_items": active_weak_items,
+        "retry_history": list(reversed(retry_history[-10:])),
     }
 
 
@@ -796,10 +1003,11 @@ def evaluate_tracing_strokes(
     canvas_h: float = 190.0,
 ) -> Dict[str, Any]:
     """
-    Evaluate HTML5 canvas letter tracing strokes using real geometric metrics:
-    - Stroke count & total path length
-    - Centering within the letter target box
-    - Bounding-box aspect coverage
+    Evaluate HTML5 canvas letter tracing strokes using real geometric + shape-template metrics:
+    - Centering within the letter target box (30 pts)
+    - Size & bounding-box coverage (30 pts)
+    - Shape & stroke-structure similarity (25 pts: rejects circles/zigzags/single-lines on multi-stroke letters)
+    - Smoothness & path completeness (15 pts)
     """
     if not strokes or not any(len(s) >= 2 for s in strokes):
         return {
@@ -835,31 +1043,70 @@ def evaluate_tracing_strokes(
 
     xs = [float(p["x"]) for p in all_pts]
     ys = [float(p["y"]) for p in all_pts]
-    cx = (min(xs) + max(xs)) / 2.0
-    cy = (min(ys) + max(ys)) / 2.0
+    min_x, max_x = min(xs), max(xs)
+    min_y, max_y = min(ys), max(ys)
+    box_w = max(1.0, max_x - min_x)
+    box_h = max(1.0, max_y - min_y)
+    cx = (min_x + max_x) / 2.0
+    cy = (min_y + max_y) / 2.0
     target_cx, target_cy = canvas_w / 2.0, canvas_h / 2.0
 
-    # Centering score (max 40 pts): closer to canvas center = higher score
+    # 1. Centering score (max 30 pts)
     dist_norm = (((cx - target_cx) / (canvas_w * 0.5)) ** 2 + ((cy - target_cy) / (canvas_h * 0.5)) ** 2) ** 0.5
-    center_score = max(0.0, 40.0 * (1.0 - min(1.0, dist_norm)))
+    center_score = max(0.0, 30.0 * (1.0 - min(1.0, dist_norm)))
 
-    # Size & coverage score (max 40 pts): ideal height ~40%-85% of canvas_h, width ~12%-55% of canvas_w
-    span_h = (max(ys) - min(ys)) / max(1.0, canvas_h)
-    span_w = (max(xs) - min(xs)) / max(1.0, canvas_w)
-    h_score = 22.0 if 0.30 <= span_h <= 0.90 else max(4.0, 22.0 * (1.0 - abs(span_h - 0.55)))
-    w_score = 18.0 if 0.08 <= span_w <= 0.65 else max(4.0, 18.0 * (1.0 - abs(span_w - 0.25)))
+    # 2. Size & coverage score (max 30 pts) — penalize oversized (>92% width) or flat single lines
+    span_h = box_h / max(1.0, canvas_h)
+    span_w = box_w / max(1.0, canvas_w)
+    h_score = 16.0 if 0.30 <= span_h <= 0.90 else max(2.0, 16.0 * (1.0 - abs(span_h - 0.55)))
+    w_score = 14.0 if 0.08 <= span_w <= 0.58 else max(2.0, 14.0 * (1.0 - min(1.0, abs(span_w - 0.25) * 1.4)))
 
-    # Smoothness / length score (max 20 pts)
-    len_score = min(20.0, (total_len / 180.0) * 20.0)
-    accuracy = round(min(98.0, max(10.0, center_score + h_score + w_score + len_score)), 1)
+    # 3. Shape & structural template score (max 25 pts)
+    # Compute 3x3 normalized quadrant occupancy + closed-loop / straight-line / zigzag checks
+    cells = set()
+    for pt in all_pts:
+        gx = min(2, int(((float(pt["x"]) - min_x) / box_w) * 3.0))
+        gy = min(2, int(((float(pt["y"]) - min_y) / box_h) * 3.0))
+        cells.add((gx, gy))
+    first_pt = strokes[0][0]
+    last_pt = strokes[-1][-1]
+    end_dist = ((float(first_pt["x"]) - float(last_pt["x"])) ** 2 + (float(first_pt["y"]) - float(last_pt["y"])) ** 2) ** 0.5
+    is_closed_loop = len(strokes) == 1 and end_dist < min(box_w, box_h) * 0.30 and (1, 1) not in cells
+    is_flat_line = span_h < 0.14 or span_w < 0.05
+    is_zigzag_wide = span_w > 0.65 and len(cells) >= 6
+
+    ch = (letter or "").strip()[:1].upper()
+    angular_latin = {"A", "E", "F", "H", "I", "K", "L", "M", "N", "T", "V", "W", "X", "Y", "Z"}
+    linear_letters = {"I", "L", "T", "1"}
+    shape_score = 25.0
+    if is_flat_line and ch not in {"I", "L"}:
+        shape_score -= 18.0
+    if is_zigzag_wide:
+        shape_score -= 16.0
+    if is_closed_loop and ch in angular_latin:
+        shape_score -= 16.0
+    if len(cells) < 3 and ch not in linear_letters:
+        shape_score -= 10.0
+    shape_score = max(2.0, shape_score)
+
+    # 4. Smoothness / length score (max 15 pts)
+    len_score = min(15.0, (total_len / 180.0) * 15.0)
+    raw_acc = center_score + h_score + w_score + shape_score + len_score
+    if is_flat_line and ch not in {"I", "L"}:
+        raw_acc = min(raw_acc, 42.0)
+    elif is_zigzag_wide:
+        raw_acc = min(raw_acc, 44.0)
+    elif is_closed_loop and ch in angular_latin:
+        raw_acc = min(raw_acc, 52.0)
+    accuracy = round(min(98.0, max(10.0, raw_acc)), 1)
     passed = accuracy >= 65.0
 
     if accuracy >= 85.0:
-        fb = f"🌟 Great tracing of '{letter}'! Well centered and smooth strokes."
+        fb = f"🌟 Great tracing of '{letter}'! Well centered and shaped."
     elif passed:
-        fb = f"👍 Good attempt on '{letter}' ({accuracy}%)! Try keeping strokes steady along the guide."
+        fb = f"👍 Good attempt on '{letter}' ({accuracy}%)! Keep strokes steady along the guide."
     else:
-        fb = f"🔄 Keep practicing '{letter}' ({accuracy}%). Center your strokes over the dotted letter."
+        fb = f"🔄 Keep practicing '{letter}' ({accuracy}%). Follow the exact shape over the dotted letter."
 
     return {
         "accuracy_pct": accuracy,

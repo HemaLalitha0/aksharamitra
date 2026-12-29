@@ -1882,6 +1882,7 @@ def restore_session_from_token() -> bool:
         st.session_state["username"] = u_dict["username"]
         st.session_state["is_premium"] = bool(u_dict.get("is_premium", 1))
         st.session_state["is_admin"] = bool(u_dict.get("is_admin", 0))
+        st.session_state["_akshara_session_token"] = str(tok)
         return True
     return False
 
@@ -2435,15 +2436,42 @@ def render_auth_page(
         st.markdown(
             """
             <style>
-            .stApp { background: linear-gradient(180deg, #e0f7ff 0%, #f8fdff 55%, #fefce8 100%) !important; }
-            .shr-auth-header {
-                background: linear-gradient(135deg, #0099e5 0%, #00a8e8 58%, #20c997 100%) !important;
-                border-radius: 22px !important; padding: 20px 24px !important;
-                border-bottom: 4px solid #ffd43b !important;
-                box-shadow: 0 10px 24px rgba(0, 153, 229, 0.22) !important; margin-bottom: 14px !important;
+            @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+Telugu:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+            @keyframes akAuthFade {
+                from { opacity: 0; transform: translateY(10px); }
+                to   { opacity: 1; transform: translateY(0); }
             }
-            .shr-auth-title { color: #ffffff !important; }
-            .shr-auth-subtitle { color: #f0f9ff !important; }
+            .stApp {
+                background: linear-gradient(180deg, #fffaf0 0%, #f0f9ff 52%, #fefce8 100%) !important;
+                font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif !important;
+            }
+            .shr-auth-header {
+                background: linear-gradient(135deg, #0369a1 0%, #0284c7 55%, #0d9488 100%) !important;
+                border-radius: 20px !important; padding: 20px 24px !important;
+                border-bottom: 4px solid #facc15 !important;
+                box-shadow: 0 12px 28px rgba(3, 105, 161, 0.22) !important; margin-bottom: 16px !important;
+                animation: akAuthFade 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+            .shr-auth-title { color: #ffffff !important; font-family: 'Fredoka', 'Noto Sans Telugu', sans-serif !important; }
+            .shr-auth-subtitle { color: #e0f2fe !important; line-height: 1.5 !important; }
+            .stButton > button, .stFormSubmitButton > button {
+                min-height: 46px !important;
+                border-radius: 14px !important;
+                font-weight: 700 !important;
+                transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), filter 140ms ease !important;
+            }
+            .stButton > button:active, .stFormSubmitButton > button:active { transform: scale(0.97) !important; }
+            @media (max-width: 768px) {
+                .block-container { padding: 1rem 0.9rem !important; }
+                .shr-auth-header { padding: 16px 18px !important; border-radius: 16px !important; }
+            }
+            @media (max-width: 480px) {
+                .block-container { padding: 0.75rem 0.65rem !important; }
+                .shr-auth-title { font-size: 1.35rem !important; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+            }
             </style>
             """,
             unsafe_allow_html=True,
@@ -2505,13 +2533,15 @@ def render_auth_page(
 
                 st.markdown("### Create a new password")
                 st.caption(f"Resetting password for {tok_email}")
-                new_pw = st.text_input("New password", type="password", key="reset_pw_1", placeholder="At least 8 characters")
-                conf_pw = st.text_input("Confirm password", type="password", key="reset_pw_2", placeholder="Re-enter your password")
-                st.markdown(
-                    '<div class="shr-pw-rules">Use 8+ characters with uppercase, lowercase, a number, and a special symbol.</div>',
-                    unsafe_allow_html=True,
-                )
-                if st.button("Update password", type="primary", use_container_width=True, key="save_reset_pw_btn"):
+                with st.form("shr_reset_pw_form", border=False):
+                    new_pw = st.text_input("New password", type="password", key="reset_pw_1", placeholder="At least 8 characters")
+                    conf_pw = st.text_input("Confirm password", type="password", key="reset_pw_2", placeholder="Re-enter your password")
+                    st.markdown(
+                        '<div class="shr-pw-rules">Use 8+ characters with uppercase, lowercase, a number, and a special symbol.</div>',
+                        unsafe_allow_html=True,
+                    )
+                    save_reset_submitted = st.form_submit_button("Update password", type="primary", use_container_width=True)
+                if save_reset_submitted:
                     ok_done, msg_done = complete_password_reset(reset_token_param, new_pw, conf_pw)
                     if ok_done:
                         try:
@@ -2546,9 +2576,11 @@ def render_auth_page(
             with st.container(border=True):
                 st.markdown("### Reset your password")
                 st.caption("Enter your registered email address and we will send you a time-limited reset link.")
-                forgot_email = st.text_input("Email address", key="forgot_email_input", placeholder="name@company.com")
-                if st.button("Send reset link", type="primary", use_container_width=True, key="send_reset_link_btn"):
-                    ok_send, msg_send = request_password_reset_link(forgot_email)
+                with st.form("shr_forgot_form", border=False):
+                    forgot_email = st.text_input("Email address", key="forgot_email_input", placeholder="name@company.com")
+                    send_reset_submitted = st.form_submit_button("Send reset link", type="primary", use_container_width=True)
+                if send_reset_submitted:
+                    ok_send, msg_send = request_password_reset_link((forgot_email or "").strip())
                     if ok_send:
                         st.success(msg_send)
                     else:
@@ -2582,11 +2614,13 @@ def render_auth_page(
                     )
                     st.markdown('<div class="shr-divider">or</div>', unsafe_allow_html=True)
 
-                login_email = st.text_input("Email", key="login_email_input", placeholder="you@example.com")
-                login_pass = st.text_input("Password", type="password", key="login_pass_input", placeholder="Enter your password")
+                with st.form("shr_signin_form", border=False):
+                    login_email = st.text_input("Email", key="login_email_input", placeholder="you@example.com")
+                    login_pass = st.text_input("Password", type="password", key="login_pass_input", placeholder="Enter your password")
+                    sign_in_submitted = st.form_submit_button("Sign in", type="primary", use_container_width=True)
 
-                if st.button("Sign in", type="primary", use_container_width=True, key="login_email_btn"):
-                    success, msg, u_dict = authenticate_credentials(login_email, login_pass)
+                if sign_in_submitted:
+                    success, msg, u_dict = authenticate_credentials((login_email or "").strip(), login_pass or "")
                     if success and u_dict:
                         persist_authenticated_session(u_dict)
                         st.rerun()
@@ -2607,30 +2641,34 @@ def render_auth_page(
                     )
                     st.markdown('<div class="shr-divider">or create with email</div>', unsafe_allow_html=True)
 
-                reg_name = st.text_input("Full name", key="reg_name_input", placeholder="Hema Lalitha")
-                reg_email = st.text_input("Email address", key="reg_email_input", placeholder="you@example.com")
-                reg_pass = st.text_input("Password", type="password", key="reg_pass_input", placeholder="Create a strong password")
-                reg_pass_confirm = st.text_input("Confirm password", type="password", key="reg_pass_confirm_input", placeholder="Re-enter your password")
+                with st.form("shr_register_form", border=False):
+                    reg_name = st.text_input("Full name", key="reg_name_input", placeholder="Hema Lalitha")
+                    reg_email = st.text_input("Email address", key="reg_email_input", placeholder="you@example.com")
+                    reg_pass = st.text_input("Password", type="password", key="reg_pass_input", placeholder="Create a strong password")
+                    reg_pass_confirm = st.text_input("Confirm password", type="password", key="reg_pass_confirm_input", placeholder="Re-enter your password")
 
-                st.markdown(
-                    '<div class="shr-pw-rules">Minimum 8 characters with uppercase, lowercase, a number, and a special character.</div>',
-                    unsafe_allow_html=True,
-                )
+                    st.markdown(
+                        '<div class="shr-pw-rules">Minimum 8 characters with uppercase, lowercase, a number, and a special character.</div>',
+                        unsafe_allow_html=True,
+                    )
+                    reg_submitted = st.form_submit_button("Create account", type="primary", use_container_width=True)
 
-                if st.button("Create account", type="primary", use_container_width=True, key="register_submit_btn"):
-                    if not reg_name or not reg_email or not reg_pass or not reg_pass_confirm:
+                if reg_submitted:
+                    clean_name = (reg_name or "").strip()
+                    clean_email = (reg_email or "").strip()
+                    if not clean_name or not clean_email or not reg_pass or not reg_pass_confirm:
                         st.error("Please fill in all fields.")
                     elif reg_pass != reg_pass_confirm:
                         st.error("Passwords do not match.")
                     else:
                         success, msg = register_user_account(
-                            email=reg_email,
+                            email=clean_email,
                             password=reg_pass,
-                            full_name=reg_name,
+                            full_name=clean_name,
                             auth_provider="local",
                         )
                         if success:
-                            _, _, u_dict = authenticate_credentials(reg_email, reg_pass)
+                            _, _, u_dict = authenticate_credentials(clean_email, reg_pass)
                             if u_dict:
                                 persist_authenticated_session(u_dict)
                                 st.rerun()

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif; }
+  body { margin: 0; padding: 0; background: transparent; }
+  .card {
+    background: linear-gradient(135deg, #fffbeb 0%, #eff6ff 50%, #fdf2f8 100%);
+    border: 2.5px solid #f59e0b; border-radius: 18px; padding: 14px;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.12);
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .title { font-weight: 800; color: #1e3a8a; font-size: 0.98rem; }
+  .title b { font-size: 1.28rem; color: #db2777; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btns button { border: none; border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 0.78rem; font-weight: 700; color: #fff; }
+  .pad-wrap { position: relative; width: 100%; height: 195px; background: #fffdf7; border: 2.5px dashed #f472b6; border-radius: 14px; overflow: hidden; }
+  .ghost {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 8.5rem; font-weight: 600; font-family: 'Noto Sans Telugu', 'Nirmala UI', sans-serif;
+    color: rgba(99, 102, 241, 0.22); pointer-events: none; user-select: none;
+  }
+  canvas { width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  .bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .hint { font-size: 0.84rem; color: #1e3a8a; font-weight: 600; }
+  .submit-btn {
+    background: linear-gradient(135deg, #059669, #10b981); color: #fff; border: none;
+    border-radius: 10px; padding: 8px 16px; cursor: pointer; font-size: 0.86rem; font-weight: 800;
+    box-shadow: 0 3px 10px rgba(16, 185, 129, 0.25);
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <span class="title">🎨 ✍️ Trace Letter: <b id="lbl-letter"></b></span>
+    <div class="btns">
+      <button onclick="setColor('#1e40af')" style="background:#1e40af;">Blue</button>
+      <button onclick="setColor('#0d9488')" style="background:#0d9488;">Teal</button>
+      <button onclick="setColor('#ea580c')" style="background:#ea580c;">Orange</button>
+      <button onclick="setColor('#db2777')" style="background:#db2777;">Pink</button>
+      <button onclick="clearPad()" style="background:#ef4444;">🗑️ Clear</button>
+    </div>
+  </div>
+  <div class="pad-wrap">
+    <div class="ghost" id="ghost-letter"></div>
+    <canvas id="trace-canvas" width="520" height="195"></canvas>
+  </div>
+  <div class="bottom">
+    <div class="hint" id="hint-text"></div>
+    <button class="submit-btn" onclick="submitStrokes()">📊 Score My Tracing</button>
+  </div>
+</div>
+<script>
+  const canvas = document.getElementById("trace-canvas");
+  const ctx = canvas.getContext("2d");
+  let drawing = false;
+  let strokeColor = "#1e40af";
+  let strokes = [];
+  let currentStroke = [];
+  let activeLetter = "";
+
+  function sendMsg(type, data) {
+    window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, data || {}), "*");
+  }
+  function setColor(c) { strokeColor = c; }
+  function clearPad() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    strokes = [];
+    currentStroke = [];
+  }
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: Math.round((cx - r.left) * (canvas.width / Math.max(1, r.width)) * 10) / 10,
+      y: Math.round((cy - r.top) * (canvas.height / Math.max(1, r.height)) * 10) / 10
+    };
+  }
+  function start(e) {
+    drawing = true;
+    const p = getPos(e);
+    currentStroke = [p];
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  }
+  function move(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = getPos(e);
+    currentStroke.push(p);
+    ctx.lineWidth = 8;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = strokeColor;
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  }
+  function stop() {
+    if (drawing && currentStroke.length > 0) strokes.push(currentStroke);
+    drawing = false;
+    currentStroke = [];
+  }
+  function submitStrokes() {
+    sendMsg("streamlit:setComponentValue", {
+      value: { letter: activeLetter, strokes: strokes, ts: Date.now() }
+    });
+  }
+  canvas.addEventListener("pointerdown", start);
+  canvas.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", stop);
+
+  window.addEventListener("message", function(event) {
+    if (event.data && event.data.type === "streamlit:render") {
+      const args = event.data.args || {};
+      if (args.letter !== activeLetter) {
+        activeLetter = args.letter || "";
+        document.getElementById("lbl-letter").innerText = activeLetter;
+        document.getElementById("ghost-letter").innerText = activeLetter;
+        clearPad();
+      }
+      document.getElementById("hint-text").innerText = "💡 Stroke Guide: " + (args.stroke_hint || "");
+      sendMsg("streamlit:setFrameHeight", { height: 320 });
+    }
+  });
+  sendMsg("streamlit:componentReady", { apiVersion: 1 });
+  sendMsg("streamlit:setFrameHeight", { height: 320 });
+</script>
+</body>
+</html>

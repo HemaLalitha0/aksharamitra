@@ -186,9 +186,19 @@ def get_section_voicebox_audio(
     """
     cfg = get_section_voice_config(section_key)
     eff_lang = _detect_lang(text, language)
-    # Use Hema Telugu when available on the active Voicebox server; otherwise use the section's canonical Voicebox ID
+    # Route Telugu Reading & Spelling to Manideep Telugu, Rhymes/Audio to Varun Telugu,
+    # and Stories/Aksharamala to Hema Telugu (when registered on the Voicebox server);
+    # fall back cleanly to the section's canonical English Voicebox ID on servers without Telugu IDs.
+    manideep_te_id = PERMANENT_VOICE_PROFILES.get("Manideep Telugu", "")
     hema_te_id = PERMANENT_VOICE_PROFILES.get("Hema Telugu", "")
-    if eff_lang == "te" and hema_te_id and _server_supports_profile(hema_te_id):
+    varun_te_id = PERMANENT_VOICE_PROFILES.get("Varun Telugu", "")
+    if eff_lang == "te" and section_key == "reading_assessment" and manideep_te_id and _server_supports_profile(manideep_te_id):
+        active_voice_name = "Manideep Telugu"
+        active_voice_id = manideep_te_id
+    elif eff_lang == "te" and section_key == "music_rhymes" and varun_te_id and _server_supports_profile(varun_te_id):
+        active_voice_name = "Varun Telugu"
+        active_voice_id = varun_te_id
+    elif eff_lang == "te" and hema_te_id and _server_supports_profile(hema_te_id):
         active_voice_name = "Hema Telugu"
         active_voice_id = hema_te_id
     else:
@@ -269,8 +279,8 @@ def get_voicebox_client_js_snippet() -> str:
     const aksharaBus = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("akshara_audio_bus") : null;
     const _vbBlobCache = new Map();
     const _vbInflightCache = new Map();
+    const _vbActiveControllers = new Set();
     let _vbActiveAudio = null;
-    let _vbActiveAbort = null;
     let _vbPlayToken = 0;
 
     function _notifyBus(type, extra) {
@@ -327,10 +337,10 @@ def get_voicebox_client_js_snippet() -> str:
 
     function stopAksharaAudio() {
       _vbPlayToken++;
-      if (_vbActiveAbort) {
-        try { _vbActiveAbort.abort(); } catch (e) {}
-        _vbActiveAbort = null;
-      }
+      _vbActiveControllers.forEach(c => {
+        try { c.abort(); } catch (e) {}
+      });
+      _vbActiveControllers.clear();
       if (_vbActiveAudio) {
         try {
           _vbActiveAudio.onended = null;
@@ -352,11 +362,8 @@ def get_voicebox_client_js_snippet() -> str:
       if (_vbInflightCache.has(key)) return _vbInflightCache.get(key);
 
       const apiBase = _getVoiceboxApiBase();
-      if (_vbActiveAbort) {
-        try { _vbActiveAbort.abort(); } catch (e) {}
-      }
       const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-      _vbActiveAbort = ctrl;
+      if (ctrl) _vbActiveControllers.add(ctrl);
       const timeoutId = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 90000) : null;
 
       const reqPromise = (async () => {
@@ -400,7 +407,7 @@ def get_voicebox_client_js_snippet() -> str:
           throw err;
         } finally {
           if (timeoutId) clearTimeout(timeoutId);
-          if (_vbActiveAbort === ctrl) _vbActiveAbort = null;
+          if (ctrl) _vbActiveControllers.delete(ctrl);
           _vbInflightCache.delete(key);
         }
       })();

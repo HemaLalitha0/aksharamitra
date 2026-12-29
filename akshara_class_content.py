@@ -64,27 +64,27 @@ def _dashboard_modules_for_stage(stage: str, cls: str) -> List[Dict[str, str]]:
     if stage == "early_years":
         return [
             {"screen": "akshara_phonics_lab", "icon": "🔤", "title": f"{cls} Letters & Sounds", "desc": "Tap & hear Telugu & English letters with Sushma", "color": "#ec4899"},
-            {"screen": "stories_world", "icon": "📚", "title": f"{cls} Picture Stories", "desc": "4 exclusive visual stories narrated by Hema", "color": "#f59e0b"},
-            {"screen": "music_rhymes", "icon": "🎵", "title": f"{cls} Fun Rhymes", "desc": "Class rhymes & songs with Chirag's spoken intro", "color": "#06b6d4"},
-            {"screen": "spelling_practice", "icon": "✏️", "title": f"{cls} First Spelling", "desc": "Tap tiles or spell easy class words with audio", "color": "#10b981"},
-            {"screen": "reading_topics", "icon": "📖", "title": f"{cls} Reading Topics", "desc": "Short, joyful class sentences to read aloud", "color": "#6366f1"},
+            {"screen": "stories_world", "icon": "📚", "title": f"{cls} Picture Stories", "desc": "100 exclusive visual stories narrated by Hema", "color": "#f59e0b"},
+            {"screen": "music_rhymes", "icon": "🎵", "title": f"{cls} Fun Rhymes", "desc": "100 class rhymes & songs with Chirag's spoken intro", "color": "#06b6d4"},
+            {"screen": "spelling_practice", "icon": "✏️", "title": f"{cls} First Spelling", "desc": "100 easy class words with audio hints", "color": "#10b981"},
+            {"screen": "reading_topics", "icon": "📖", "title": f"{cls} Reading Topics", "desc": "200 joyful class sentences & passages to read aloud", "color": "#6366f1"},
             {"screen": "reading_assessment", "icon": "🎙️", "title": "Listen & Repeat", "desc": "Hear Manideep read and practice speaking aloud", "color": "#ef4444"},
         ]
     if stage == "primary":
         return [
-            {"screen": "reading_topics", "icon": "📖", "title": f"{cls} Reading Topics", "desc": "80+ class reading passages ready in 1 click", "color": "#0099e5"},
+            {"screen": "reading_topics", "icon": "📖", "title": f"{cls} Reading Topics", "desc": "200 class reading passages ready in 1 click", "color": "#0099e5"},
             {"screen": "reading_assessment", "icon": "🎙️", "title": "Read & Speak Coach", "desc": "Instant Manideep narration + live mic check", "color": "#ef4444"},
-            {"screen": "spelling_practice", "icon": "✏️", "title": f"{cls} Spelling Studio", "desc": "24 class Telugu & English words with hints", "color": "#10b981"},
-            {"screen": "stories_world", "icon": "📚", "title": f"{cls} Story World", "desc": "Unique moral stories for your class (Hema)", "color": "#f59e0b"},
-            {"screen": "music_rhymes", "icon": "🎵", "title": f"{cls} Rhymes & Songs", "desc": "Age-matched songs & poetry with Chirag", "color": "#8b5cf6"},
+            {"screen": "spelling_practice", "icon": "✏️", "title": f"{cls} Spelling Studio", "desc": "100 class Telugu & English words with hints", "color": "#10b981"},
+            {"screen": "stories_world", "icon": "📚", "title": f"{cls} Story World", "desc": "100 unique moral stories for your class (Hema)", "color": "#f59e0b"},
+            {"screen": "music_rhymes", "icon": "🎵", "title": f"{cls} Rhymes & Songs", "desc": "100 age-matched songs & poetry with Chirag", "color": "#8b5cf6"},
             {"screen": "akshara_phonics_lab", "icon": "🔤", "title": f"{cls} Letters & Phonics", "desc": "Guninthalu, Ottulu & phonics blending (Sushma)", "color": "#ec4899"},
         ]
     return [
-        {"screen": "reading_topics", "icon": "📖", "title": f"{cls} Curriculum Topics", "desc": "80+ prose, science & literature topics", "color": "#1d4ed8"},
+        {"screen": "reading_topics", "icon": "📖", "title": f"{cls} Curriculum Topics", "desc": "200 prose, science & literature topics", "color": "#1d4ed8"},
         {"screen": "reading_assessment", "icon": "🎙️", "title": "Fluency & Speech Lab", "desc": "Instant Manideep passage model & WPM check", "color": "#0d9488"},
-        {"screen": "spelling_practice", "icon": "✏️", "title": f"{cls} Academic Spelling", "desc": "24 class vocabulary & spelling drills", "color": "#7c3aed"},
-        {"screen": "stories_world", "icon": "📚", "title": f"{cls} Literary Stories", "desc": "4 thoughtful Telugu & English stories (Hema)", "color": "#d97706"},
-        {"screen": "music_rhymes", "icon": "🪔", "title": f"{cls} Padyalu & Poetry", "desc": "Classical Telugu Padyalu & English verse (Chirag)", "color": "#0284c7"},
+        {"screen": "spelling_practice", "icon": "✏️", "title": f"{cls} Academic Spelling", "desc": "100 class vocabulary & spelling drills", "color": "#7c3aed"},
+        {"screen": "stories_world", "icon": "📚", "title": f"{cls} Literary Stories", "desc": "100 thoughtful Telugu & English stories (Hema)", "color": "#d97706"},
+        {"screen": "music_rhymes", "icon": "🪔", "title": f"{cls} Padyalu & Poetry", "desc": "100 classical Telugu Padyalu & English verse (Chirag)", "color": "#0284c7"},
         {"screen": "akshara_phonics_lab", "icon": "🧩", "title": "Grammar & Pronunciation", "desc": "Sandhulu, Samasaalu & complex word speech", "color": "#db2777"},
     ]
 
@@ -123,40 +123,40 @@ def get_letters_config_for_class(class_level: str) -> Dict[str, Any]:
     cls = class_level if class_level in _CLASS_META else "Class 4"
     configs = {
         "Pre-Primary": {
-            "title": "Pre-Primary Letter First Steps (అ–ఎ & A–H)",
-            "subtitle": "Gentle introduction to the first 8 Telugu Achulu and English letters A to H with Sushma.",
-            "achulu_slice": (0, 8), "hallulu_slice": (0, 0), "en_slice": (0, 8),
-            "show_guninthalu": False, "show_ottulu": False, "show_blending": False, "show_grammar": False,
+            "title": "Pre-Primary First Vowels & A–H Steps (అ–ఊ & A–H)",
+            "subtitle": "Gentle introduction to the 6 core Telugu vowels (అ–ఊ) and English letters A to H with Sushma.",
+            "achulu_slice": (0, 6), "hallulu_slice": (0, 0), "en_slice": (0, 8),
+            "show_guninthalu": False, "show_ottulu": False, "show_blending": False, "show_grammar": False, "show_classical_ref": False,
         },
         "Nursery": {
             "title": "Nursery Achulu & A–M Explorer (అ–అః & A–M)",
-            "subtitle": "Learn all 16 Telugu Achulu vowels and English letters A through M with word pictures.",
-            "achulu_slice": (0, 16), "hallulu_slice": (0, 6), "en_slice": (0, 13),
-            "show_guninthalu": False, "show_ottulu": False, "show_blending": False, "show_grammar": False,
+            "subtitle": "Explore the 16-tile Telugu vowel chart (14 vowels + 2 markers అం, అః) and English letters A–M.",
+            "achulu_slice": (0, 16), "hallulu_slice": (0, 5), "en_slice": (0, 13),
+            "show_guninthalu": False, "show_ottulu": False, "show_blending": False, "show_grammar": False, "show_classical_ref": False,
         },
         "LKG": {
             "title": "LKG Telugu Consonants & Full A–Z Studio",
-            "subtitle": "Practice Telugu Achulu, Hallulu (క–న), and all 26 English Alphabet sounds.",
-            "achulu_slice": (0, 16), "hallulu_slice": (0, 18), "en_slice": (0, 26),
-            "show_guninthalu": False, "show_ottulu": False, "show_blending": True, "show_grammar": False,
+            "subtitle": "Practice Telugu Achulu, early Varga Hallulu (క–ణ), and all 26 English Alphabet sounds.",
+            "achulu_slice": (0, 16), "hallulu_slice": (0, 15), "en_slice": (0, 26),
+            "show_guninthalu": False, "show_ottulu": False, "show_blending": True, "show_grammar": False, "show_classical_ref": False,
         },
         "UKG": {
-            "title": "UKG Complete Aksharamala & CVC Blending Lab",
-            "subtitle": "Master all 36 Hallulu (క–క్ష), two-letter Telugu words, and English CVC word blending.",
+            "title": "UKG Complete School-Primer Chart & CVC Blending Lab",
+            "subtitle": "Explore the 52-character traditional school-primer chart (14 vowels, 2 markers, 35 atomic consonants, 1 conjunct క్ష) and English CVC blending.",
             "achulu_slice": (0, 16), "hallulu_slice": (0, 36), "en_slice": (0, 26),
-            "show_guninthalu": True, "show_ottulu": False, "show_blending": True, "show_grammar": False,
+            "show_guninthalu": True, "show_ottulu": False, "show_blending": True, "show_grammar": False, "show_classical_ref": False,
         },
         "Class 1": {
             "title": "Class 1 Guninthalu & English Digraphs Studio",
-            "subtitle": "Build 15-step Guninthalu charts and decode English digraph sounds (sh, ch, th, wh).",
+            "subtitle": "Build 16-step Guninthalu charts (16 గుణింతపు గుర్తులు) and decode English digraph sounds (sh, ch, th, wh).",
             "achulu_slice": (0, 16), "hallulu_slice": (0, 36), "en_slice": (0, 26),
-            "show_guninthalu": True, "show_ottulu": False, "show_blending": True, "show_grammar": False,
+            "show_guninthalu": True, "show_ottulu": False, "show_blending": True, "show_grammar": False, "show_classical_ref": False,
         },
         "Class 2": {
             "title": "Class 2 Ottulu & Word Decoding Studio",
             "subtitle": "Practice Telugu Vattulu/Ottulu, consonant clusters, and syllable segmentation.",
             "achulu_slice": (0, 16), "hallulu_slice": (0, 36), "en_slice": (0, 26),
-            "show_guninthalu": True, "show_ottulu": True, "show_blending": True, "show_grammar": False,
+            "show_guninthalu": True, "show_ottulu": True, "show_blending": True, "show_grammar": False, "show_classical_ref": False,
         },
     }
     if cls in configs:
@@ -167,12 +167,14 @@ def get_letters_config_for_class(class_level: str) -> Dict[str, Any]:
             "subtitle": "Compare Alpaprana vs Mahaprana consonants, decode multi-syllable words, and coach pronunciation.",
             "achulu_slice": (0, 16), "hallulu_slice": (0, 36), "en_slice": (0, 26),
             "show_guninthalu": True, "show_ottulu": True, "show_blending": True, "show_grammar": True,
+            "show_classical_ref": cls == "Class 5",
         }
     return {
-        "title": f"{cls} Sandhulu, Samasaalu & Pronunciation Lab",
-        "subtitle": "Explore classical Telugu Sandhulu, Samasaalu, Proverbs, and complex academic English articulation.",
+        "title": f"{cls} Classical Aksharamala Reference & Pronunciation Lab",
+        "subtitle": "Review the 56-character Bala Vyakaranam reference alongside academic Telugu & English pronunciation.",
         "achulu_slice": (0, 16), "hallulu_slice": (0, 36), "en_slice": (0, 26),
         "show_guninthalu": True, "show_ottulu": True, "show_blending": True, "show_grammar": True,
+        "show_classical_ref": True,
     }
 
 
@@ -645,8 +647,8 @@ _CLASS_RHYMES_SPECS: Dict[str, List[Dict[str, Any]]] = {
          "lines": [("Sun warms ocean water into rising mist", "Cool sky clouds form high where winds persist"), ("Rain falls softly back to hill and stream", "Nature's water cycle is a living team")]},
     ],
     "Class 5": [
-        {"title": "అప్పగింతల కంటే అక్షరం గొప్పది (Sumathi)", "lang": "Telugu", "cat": "Telugu Padyalu", "bpm": 84, "obj": "Sumathi Satakam meter",
-         "lines": [("ఎప్పుడు సంపద కలిగిన అప్పుడు బంధువులు వత్తురు", "True character stands steady in all times"), ("అనువుగాని చోట అధికులం అనరాదు", "Wisdom values humility everywhere")]},
+        {"title": "ఎప్పుడు సంపద కలిగిన (Sumathi Satakam)", "lang": "Telugu", "cat": "Telugu Padyalu", "bpm": 84, "obj": "Authentic Sumathi Satakam verse & meaning",
+         "lines": [("ఎప్పుడు సంపద కలిగిన అప్పుడు బంధువులు వత్తురు అది యెట్లన్నన్", "When wealth arrives, relatives gather around—just like"), ("తెప్పలుగ చెరువు నిండిన కప్పలు పదివేలు చేరు గదరా సుమతీ!", "When a pond fills to the brim, ten thousand frogs gather, O Sumathi!")]},
         {"title": "పల్లె సీమ అందాలు (Village Melody)", "lang": "Telugu", "cat": "Nature Song", "bpm": 94, "obj": "Descriptive Telugu vocabulary",
          "lines": [("పచ్చని పైరులు పారేటి ఏరులు", "Green fields beside flowing streams"), ("పక్షుల కిలకిల పల్లెల్లో వెలుగులు", "Birdsong fills the village morning")]},
         {"title": "Symphony of Courage", "lang": "English", "cat": "Inspirational Verse", "bpm": 94, "obj": "Expressive poetry pacing",
@@ -1254,14 +1256,38 @@ def _build_class_stories_all(cls: str) -> tuple:
         title = f"{en_pfx} {t_base}"
         bg, border = palettes[(4 + i) % len(palettes)]
         if cls_idx <= 3:
-            p1 = f"In {cls}, little {hero} walked happily outside. One day, {hero} {deed}."
-            p2 = f"Everyone smiled brightly. {moral}"
+            p1 = (
+                f"One sunny morning in {cls}, little {hero} stepped outside with a bright smile. "
+                f"The birds were singing in the garden, and {hero} noticed a small challenge nearby. "
+                f"Without waiting to be asked, {hero} {deed}. "
+                f"At first it took patience and careful steps, so {hero} tried slowly and stayed cheerful."
+            )
+            p2 = (
+                f"Soon, friends and elders gathered around and saw the wonderful effort. "
+                f"Everyone smiled brightly and clapped for {hero}. "
+                f"That happy day taught the whole class a warm lesson to remember: {moral}"
+            )
         elif cls_idx <= 8:
-            p1 = f"During a bright morning in {cls}, {hero} noticed a small problem nearby and {deed}."
-            p2 = f"Friends praised the calm effort and learned an important lesson: {moral}"
+            p1 = (
+                f"During a bright morning in {cls}, {hero} was walking near the school courtyard when a thoughtful problem appeared. "
+                f"Instead of walking past, {hero} paused, observed carefully, and {deed}. "
+                f"A couple of classmates stopped to watch, wondering if the task would be too difficult to finish before the bell."
+            )
+            p2 = (
+                f"Step by step, {hero} stayed calm, worked neatly, and encouraged others to lend a hand. "
+                f"When the work was complete, the teacher and friends praised the steady teamwork and kindness. "
+                f"Everyone carried home an important life lesson: {moral}"
+            )
         else:
-            p1 = f"In this {cls} narrative, {hero} demonstrated thoughtful initiative when they {deed}."
-            p2 = f"Reflection reveals why steady character shapes community trust: {moral}"
+            p1 = (
+                f"In this {cls} narrative, {hero} encountered a real-world situation that tested both observation and empathy. "
+                f"Rather than choosing the easiest shortcut, {hero} thought through the consequences and {deed}. "
+                f"Although unexpected hurdles slowed progress midway, disciplined focus kept the effort on track."
+            )
+            p2 = (
+                f"By the end of the day, peers recognized how one person's integrity can inspire an entire group. "
+                f"Reflection reveals why steady character shapes community trust and lasting respect: {moral}"
+            )
         out.append({
             "id": f"st_{cls.lower().replace(' ', '_')}_{len(out)+1}",
             "title": title,
@@ -1281,20 +1307,47 @@ def _build_class_stories_all(cls: str) -> tuple:
         })
 
     # +48 Telugu stories -> 50 Telugu total per class (100 total stories/class)
+    _te_cls_map = {
+        "Pre-Primary": "పూర్వ ప్రాథమిక", "Nursery": "నర్సరీ", "LKG": "ఎల్.కె.జి", "UKG": "యు.కె.జి",
+        "Class 1": "1వ తరగతి", "Class 2": "2వ తరగతి", "Class 3": "3వ తరగతి", "Class 4": "4వ తరగతి",
+        "Class 5": "5వ తరగతి", "Class 6": "6వ తరగతి", "Class 7": "7వ తరగతి", "Class 8": "8వ తరగతి",
+        "Class 9": "9వ తరగతి", "Class 10": "10వ తరగతి",
+    }
+    te_cls_label = _te_cls_map.get(cls, cls)
     for i in range(48):
         th = _TE_STORY_THEMES[(i + cls_idx * 7) % 48]
         t_base, emoji, hero, deed, moral, vocab, q_t, q_o = th
         title = f"{te_pfx} {t_base}"
         bg, border = palettes[(4 + i) % len(palettes)]
         if cls_idx <= 3:
-            p1 = f"{cls} లో చిన్నారి {hero} ఎంతో ఉత్సాహంగా {deed}."
-            p2 = f"అందరూ ఎంతో సంతోషించారు. {moral}"
+            p1 = (
+                f"ఒక చక్కని ఉదయం {te_cls_label} లోని చిన్నారి {hero} ఎంతో ఉత్సాహంగా తోటలోకి వెళ్ళింది. "
+                f"అక్కడ చుట్టుపక్కల పక్షులు కిలకిలమంటుండగా, {hero} ఒక చిన్న అవసరాన్ని గమనించి {deed}. "
+                f"నెమ్మదిగా, ఓపికతో ప్రయత్నించి ఆ పనిని ఎంతో అందంగా పూర్తి చేసింది."
+            )
+            p2 = (
+                f"అది చూసి తోటి పిల్లలందరూ ఎంతో సంతోషించారు మరియు చప్పట్లు కొట్టారు. "
+                f"ఆ రోజు అందరూ నేర్చుకున్న చక్కని మంచి మాట: {moral}"
+            )
         elif cls_idx <= 8:
-            p1 = f"ఒక చక్కని రోజు {cls} విద్యార్థి {hero} చుట్టుపక్కల అవసరాన్ని గమనించి {deed}."
-            p2 = f"మిత్రులందరూ అభినందించారు. దీని ద్వారా తెలిసిన నీతి: {moral}"
+            p1 = (
+                f"ఒక ప్రశాంతమైన రోజున {te_cls_label} విద్యార్థి {hero} పాఠశాల ఆవరణలో ఒక సమస్యను గమనించింది. "
+                f"వెంటనే ఆలోచించి, బాధ్యతతో ముందుకు వచ్చి {deed}. "
+                f"మధ్యలో చిన్న ఆటంకాలు ఎదురైనా ధైర్యం కోల్పోకుండా ప్రశాంతంగా కృషి చేసింది."
+            )
+            p2 = (
+                f"మిత్రులందరూ మరియు ఉపాధ్యాయులు {hero} ప్రయత్నాన్ని ఎంతో అభినందించారు. "
+                f"ఈ కథ ద్వారా మనందరికీ తెలిసిన విలువైన నీతి: {moral}"
+            )
         else:
-            p1 = f"{cls} స్థాయిలో {hero} చూపిన బాధ్యతాయుత ప్రవర్తన ఎంతో ఆదర్శనీయంగా నిలిచింది — {deed}."
-            p2 = f"ఈ కథలోని ప్రధాన సందేశం సమాజానికి చక్కని మార్గదర్శనం: {moral}"
+            p1 = (
+                f"{te_cls_label} స్థాయిలో {hero} చూపిన బాధ్యతాయుత ప్రవర్తన అందరికీ ఆదర్శనీయంగా నిలిచింది — {deed}. "
+                f"సులభమైన దారిని ఎంచుకోకుండా, సరైన విలువలకు కట్టుబడి ముందుకు సాగడం వల్లే నిజమైన విజయం లభించింది."
+            )
+            p2 = (
+                f"సమాజంలో నమ్మకం, సహకారం పెరగడానికి ఇలాంటి వ్యక్తిత్వం ఎంతగానో తోడ్పడుతుంది. "
+                f"ఈ కథలోని ప్రధాన సందేశం: {moral}"
+            )
         out.append({
             "id": f"st_{cls.lower().replace(' ', '_')}_{len(out)+1}",
             "title": title,
@@ -1354,6 +1407,15 @@ def _build_class_rhymes_all(cls: str) -> tuple:
         t_base, cat, bpm, obj, a1, a2, b1, b2 = _EN_RHYME_THEMES[(i + cls_idx * 5) % 48]
         title = f"{en_pfx} {t_base}"
         mel = _SCALES[(i + cls_idx) % len(_SCALES)]
+        if stage == "early_years":
+            c1 = f"Clap and sing in {cls} today,"
+            c2 = f"Learning '{t_base}' in a joyful way!"
+        elif stage == "primary":
+            c1 = f"Read with rhythm in {cls} bright,"
+            c2 = f"'{obj}' shines clear and right!"
+        else:
+            c1 = f"Reflect on {t_base} in {cls} verse,"
+            c2 = f"Where {obj.lower()} ideas gently immerse."
         out.append({
             "id": f"rh_{cls.lower().replace(' ', '_')}_{len(out)+1}",
             "title": title,
@@ -1364,15 +1426,31 @@ def _build_class_rhymes_all(cls: str) -> tuple:
             "tempo_bpm": max(76, min(116, bpm - cls_idx)),
             "melody_notes": mel,
             "melody_hz": mel,
-            "lyrics": [{"line": a1, "sub": a2}, {"line": b1, "sub": b2}],
+            "lyrics": [{"line": a1, "sub": a2}, {"line": b1, "sub": b2}, {"line": c1, "sub": c2}],
             "learning_objective": f"{cls}: {obj}",
             "shelf_tags": [cls, "English Rhymes", cat, stage.title()],
         })
 
+    _te_cls_map_rh = {
+        "Pre-Primary": "పూర్వ ప్రాథమిక", "Nursery": "నర్సరీ", "LKG": "ఎల్.కె.జి", "UKG": "యు.కె.జి",
+        "Class 1": "1వ తరగతి", "Class 2": "2వ తరగతి", "Class 3": "3వ తరగతి", "Class 4": "4వ తరగతి",
+        "Class 5": "5వ తరగతి", "Class 6": "6వ తరగతి", "Class 7": "7వ తరగతి", "Class 8": "8వ తరగతి",
+        "Class 9": "9వ తరగతి", "Class 10": "10వ తరగతి",
+    }
+    te_cls_rh = _te_cls_map_rh.get(cls, cls)
     for i in range(48):
         t_base, cat, bpm, obj, a1, a2, b1, b2 = _TE_RHYME_THEMES[(i + cls_idx * 7) % 48]
         title = f"{te_pfx} {t_base}"
         mel = _SCALES[(i + cls_idx + 1) % len(_SCALES)]
+        if stage == "early_years":
+            c1 = f"{te_cls_rh} లో చప్పట్లు కొడుతూ పాడుదాం,"
+            c2 = f"{t_base} గేయాన్ని ఆనందంగా నేర్చుకుందాం!"
+        elif stage == "primary":
+            c1 = f"{te_cls_rh} లో లయబద్ధంగా చదువుదాం,"
+            c2 = f"{t_base} భావాన్ని చక్కగా తెలుసుకుందాం!"
+        else:
+            c1 = f"{te_cls_rh} స్థాయిలో '{t_base}' కవితా భావం,"
+            c2 = f"మన తెలుగు భాషకు తెస్తుంది నూతన జీవం."
         out.append({
             "id": f"rh_{cls.lower().replace(' ', '_')}_{len(out)+1}",
             "title": title,
@@ -1383,7 +1461,7 @@ def _build_class_rhymes_all(cls: str) -> tuple:
             "tempo_bpm": max(76, min(112, bpm - cls_idx)),
             "melody_notes": mel,
             "melody_hz": mel,
-            "lyrics": [{"line": a1, "sub": a2}, {"line": b1, "sub": b2}],
+            "lyrics": [{"line": a1, "sub": a2}, {"line": b1, "sub": b2}, {"line": c1, "sub": c2}],
             "learning_objective": f"{cls}: {obj}",
             "shelf_tags": [cls, "Telugu Rhymes", cat, stage.title()],
         })

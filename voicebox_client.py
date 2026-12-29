@@ -48,6 +48,8 @@ PERMANENT_VOICE_PROFILES: Dict[str, str] = {
     "Hema": "h7112026-b84e-4e89-a29d-hemavoice01",
     "Sushma": "s8dz6e36-b84e-4e89-a29d-sushmavoice01",
     "Hema Telugu": "h7112026-b84e-4e89-a29d-hematelugu01",
+    "Manideep Telugu": "m7112026-b84e-4e89-a29d-manideeptelugu01",
+    "Varun Telugu": "v7112026-b84e-4e89-a29d-varuntelugu01",
 }
 
 PERMANENT_VOICE_NAMES_BY_ID: Dict[str, str] = {v: k for k, v in PERMANENT_VOICE_PROFILES.items()}
@@ -58,6 +60,8 @@ PERMANENT_VOICE_DESCRIPTIONS: Dict[str, str] = {
     "Hema": "Warm, gentle, expressive female storyteller",
     "Sushma": "Polished, articulate female Aksharamala & phonics teacher",
     "Hema Telugu": "Native Telugu & Tenglish expressive female voice (Chatterbox-Telugu)",
+    "Manideep Telugu": "Native Telugu & Tenglish calm male reading coach (Chatterbox-Telugu)",
+    "Varun Telugu": "Native Telugu & Tenglish clear male narrator & rhymes guide (Chatterbox-Telugu)",
 }
 
 

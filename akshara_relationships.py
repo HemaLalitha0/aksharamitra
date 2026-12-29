@@ -245,22 +245,43 @@ def is_verified_teacher(teacher_user_id: str) -> bool:
     return any(r["role"] == "teacher" and int(r.get("verified") or 0) == 1 for r in roles)
 
 
+def _resolve_expected_teacher_code() -> str:
+    """Resolve server-configured educator verification code without hardcoded production defaults."""
+    env_code = os.environ.get("AKSHARA_TEACHER_VERIFY_CODE", "").strip()
+    if env_code:
+        return env_code
+    try:
+        from llm_client import get_secret
+        sec = (get_secret("AKSHARA_TEACHER_VERIFY_CODE") or "").strip()
+        if sec:
+            return sec
+    except Exception:
+        pass
+    return ""
+
+
 def verify_teacher_account(
     teacher_user_id: str,
     school_name: str,
     board: str = "NCERT",
     city: str = "",
-    educator_code: str = "SHR-TEACHER-2026",
+    educator_code: str = "",
 ) -> Dict[str, Any]:
     """
     Verify an educator before unlocking teacher enrollment, analytics & assignment creation.
-    Also creates/links their school record cleanly.
+    Requires an explicitly configured server verification code (never uses hardcoded fallbacks).
     """
     rl_key = f"teacher_verify:{teacher_user_id}"
     if not _check_rate_limit(rl_key):
         return {"ok": False, "message": "Verification temporarily locked after too many failed attempts."}
-    valid_codes = {"SHR-TEACHER-2026", "TEACHER-VERIFIED", os.environ.get("AKSHARA_TEACHER_VERIFY_CODE", "SHR-TEACHER-2026")}
-    if educator_code.strip() not in valid_codes or len(school_name.strip()) < 2:
+    expected_code = _resolve_expected_teacher_code()
+    if not expected_code:
+        return {
+            "ok": False,
+            "message": "Educator verification is not configured on this server. Contact the school administrator.",
+        }
+    provided = str(educator_code or "").strip()
+    if not provided or not hmac.compare_digest(provided, expected_code) or len(school_name.strip()) < 2:
         _record_rate_limit_outcome(rl_key, False)
         return {"ok": False, "message": "Invalid educator verification code or school name."}
 
@@ -724,6 +745,26 @@ def authorize_student_access(actor_user_id: str, target_student_id: str, role: s
 
 def get_authorized_teacher_analytics(teacher_user_id: str, class_id: str = "") -> Dict[str, Any]:
     """Strictly scoped classroom analytics for ONLY students enrolled under this verified teacher."""
+    if not is_verified_teacher(teacher_user_id):
+        return {
+            "enrolled_students": 0,
+            "assessed_students": 0,
+            "unassessed_students": 0,
+            "total_assessments": 0,
+            "avg_accuracy": 0.0,
+            "benchmark_attainment_pct": 0.0,
+            "proficient_students": 0,
+            "telugu_avg_accuracy": 0.0,
+            "telugu_avg_wpm": 0,
+            "telugu_avg_fluency": 0.0,
+            "english_avg_accuracy": 0.0,
+            "english_avg_wpm": 0,
+            "english_avg_fluency": 0.0,
+            "music_plays": 0,
+            "music_activities_completed": 0,
+            "enrolled_student_ids": [],
+            "rows": [],
+        }
     enrolled_ids = get_authorized_student_ids_for_teacher(teacher_user_id, class_id=class_id)
     if not enrolled_ids:
         return {
@@ -732,11 +773,17 @@ def get_authorized_teacher_analytics(teacher_user_id: str, class_id: str = "") -
             "unassessed_students": 0,
             "total_assessments": 0,
             "avg_accuracy": 0.0,
+            "benchmark_attainment_pct": 0.0,
             "proficient_students": 0,
             "telugu_avg_accuracy": 0.0,
+            "telugu_avg_wpm": 0,
+            "telugu_avg_fluency": 0.0,
             "english_avg_accuracy": 0.0,
+            "english_avg_wpm": 0,
+            "english_avg_fluency": 0.0,
             "music_plays": 0,
             "music_activities_completed": 0,
+            "enrolled_student_ids": [],
             "rows": [],
         }
 
@@ -771,17 +818,24 @@ def get_authorized_teacher_analytics(teacher_user_id: str, class_id: str = "") -
 
     te = [r for r in rows if str(r.get("language") or "").lower() == "telugu"]
     en = [r for r in rows if str(r.get("language") or "").lower() == "english"]
+    bench_pct = round((len(proficient_set) / len(assessed_set)) * 100.0, 1) if assessed_set else 0.0
     return {
         "enrolled_students": len(enrolled_ids),
         "assessed_students": len(assessed_set),
         "unassessed_students": max(0, len(enrolled_ids) - len(assessed_set)),
         "total_assessments": len(rows),
         "avg_accuracy": round(sum(float(r.get("accuracy_pct") or 0.0) for r in rows) / len(rows), 1) if rows else 0.0,
+        "benchmark_attainment_pct": bench_pct,
         "proficient_students": len(proficient_set),
         "telugu_avg_accuracy": round(sum(float(r.get("accuracy_pct") or 0.0) for r in te) / len(te), 1) if te else 0.0,
+        "telugu_avg_wpm": int(round(sum(int(r.get("wpm") or 0) for r in te) / len(te))) if te else 0,
+        "telugu_avg_fluency": round(sum(float(r.get("fluency_score") or 0.0) for r in te) / len(te), 1) if te else 0.0,
         "english_avg_accuracy": round(sum(float(r.get("accuracy_pct") or 0.0) for r in en) / len(en), 1) if en else 0.0,
+        "english_avg_wpm": int(round(sum(int(r.get("wpm") or 0) for r in en) / len(en))) if en else 0,
+        "english_avg_fluency": round(sum(float(r.get("fluency_score") or 0.0) for r in en) / len(en), 1) if en else 0.0,
         "music_plays": int(m_plays["cnt"] or 0) if m_plays else 0,
         "music_activities_completed": int(m_acts["cnt"] or 0) if m_acts else 0,
+        "enrolled_student_ids": enrolled_ids,
         "rows": rows,
     }
 

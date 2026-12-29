@@ -78,6 +78,12 @@ PROFILES: Dict[str, Dict[str, str]] = {
         "language": "te",
         "wav": r"E:\AI-ML\Downloads\SHR_AI_NEWS\voice_profiles\Hema_Telugu\s7112026-c10a-4298-b31c-hematelugus1.wav",
     },
+    "m7112026-b84e-4e89-a29d-manideeptelugu01": {
+        "id": "m7112026-b84e-4e89-a29d-manideeptelugu01",
+        "name": "Manideep Telugu",
+        "language": "te",
+        "wav": r"E:\AI-ML\Downloads\SHR_AI_NEWS\voice_profiles\Manideep_Telugu\s7112026-c10a-4298-b31c-manideeptelugus1.wav",
+    },
 }
 
 EN_CKPT = Path(
@@ -150,15 +156,20 @@ def _synthesize_wav(profile_id: str, text: str, language: str) -> bytes:
     with _MODEL_LOCK:
         has_telugu = any("\u0c00" <= c <= "\u0c7f" for c in text)
         use_te = (
-            profile_id == "h7112026-b84e-4e89-a29d-hematelugu01"
+            profile_id in ("h7112026-b84e-4e89-a29d-hematelugu01", "m7112026-b84e-4e89-a29d-manideeptelugu01")
             or has_telugu
             or str(language).lower().startswith("te")
         )
         if use_te:
             eng = _get_te_engine()
+            te_vid = (
+                profile_id
+                if profile_id in ("h7112026-b84e-4e89-a29d-hematelugu01", "m7112026-b84e-4e89-a29d-manideeptelugu01")
+                else "h7112026-b84e-4e89-a29d-hematelugu01"
+            )
             return eng.synthesize_bytes(
                 text=text,
-                voice_id="h7112026-b84e-4e89-a29d-hematelugu01",
+                voice_id=te_vid,
                 language="te",
                 n_cfm_timesteps=15,
             )
@@ -230,6 +241,8 @@ class VoiceboxHandler(BaseHTTPRequestHandler):
     def _resolve_speak_voice(self, section: str, text: str, language: str) -> tuple[str, str]:
         has_te = any("\u0c00" <= c <= "\u0c7f" for c in text)
         if has_te or str(language).lower().startswith("te"):
+            if section == "reading_assessment":
+                return ("Manideep Telugu", "m7112026-b84e-4e89-a29d-manideeptelugu01")
             return ("Hema Telugu", "h7112026-b84e-4e89-a29d-hematelugu01")
         return SECTION_MAP.get(section, ("Manideep", "m7112026-b84e-4e89-a29d-manideepvoice01"))
 
