@@ -761,12 +761,64 @@ def _build_passage_text(class_level: str, language: str, title: str, concept: st
 
 
 @lru_cache(maxsize=32)
+def _load_curated_class_json(cls: str, lang: str) -> Optional[List[Dict[str, Any]]]:
+    """Load curated non-boilerplate passages from data/reading_topics_c1_c3/ when available."""
+    import json
+    import os
+    fn_map = {
+        ("Class 1", "English"): "c1_en_100.json",
+        ("Class 1", "Telugu"): "c1_te_100.json",
+        ("Class 2", "English"): "c2_en_100.json",
+        ("Class 2", "Telugu"): "c2_te_100.json",
+        ("Class 3", "English"): "c3_en_100.json",
+        ("Class 3", "Telugu"): "c3_te_100.json",
+    }
+    fname = fn_map.get((cls, lang))
+    if not fname:
+        return None
+    fpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "reading_topics_c1_c3", fname)
+    if not os.path.exists(fpath):
+        return None
+    try:
+        with open(fpath, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) and len(data) == 100 else None
+    except Exception:
+        return None
+
+
+@lru_cache(maxsize=32)
 def _cached_class_topics(cls: str, lang: str) -> Tuple[Dict[str, Any], ...]:
     cls_idx = ALL_CLASSES.index(cls)
     wpm = _target_wpm_for(cls, lang)
     band = _class_band(cls)
     en_prefix, te_prefix = _CLASS_ANGLE[cls]
     rmode = _reading_mode_for(cls)
+
+    curated_rows = _load_curated_class_json(cls, lang)
+    if curated_rows is not None:
+        out: List[Dict[str, Any]] = []
+        for idx, row in enumerate(curated_rows):
+            c_name = row.get("concept", "Lessons (పాఠాలు)")
+            out.append(
+                {
+                    "topic_id": row.get("topic_id") or f"{cls.lower().replace(' ', '_')}_{lang.lower()}_{idx+1:03d}",
+                    "topic_num": int(row.get("topic_num") or (idx + 1)),
+                    "title": row.get("title", ""),
+                    "subtitle": row.get("theme_category") or f"{cls} ({lang})",
+                    "concept": c_name,
+                    "icon": CONCEPT_ICONS.get(c_name, "📘"),
+                    "difficulty_level": row.get("difficulty_level", _difficulty_for_class_and_idx(band, idx)),
+                    "class_level": cls,
+                    "language": lang,
+                    "reading_mode": rmode,
+                    "target_wpm": wpm,
+                    "reference_text": row.get("reference_text", ""),
+                    "comprehension_question": row.get("comprehension_question", ""),
+                    "source": row.get("source_reference") or "AksharaMitra Curated Library",
+                }
+            )
+        return tuple(out)
 
     items: List[Dict[str, Any]] = []
     n_bank = len(_THEME_BANK)

@@ -612,7 +612,7 @@ _CLASS_RHYMES_SPECS: Dict[str, List[Dict[str, Any]]] = {
         {"title": "గుణింతాల గానం (Guninthalu Song)", "lang": "Telugu", "cat": "Alphabet Song", "bpm": 98, "obj": "Sing క కా కి కీ కు కూ",
          "lines": [("క కా కి కీ కు కూ కె కే కై", "Master Guninthalu matra sounds"), ("కొ కో కౌ కం కః చక్కగా పలకాలి", "Say every vowel sign clearly")]},
         {"title": "Digraph Sound Beat (Sh-Ch-Th)", "lang": "English", "cat": "Phonics Song", "bpm": 104, "obj": "Blend consonant digraphs",
-         "lines": [("Sh says shhh in ship and shell", "Ch says chuh in chair and bell"), ("Th in thumb and wh in whale", "Blend the sounds and never fail")]},
+         "lines": [("Sh says shhh in ship and shell", "Ch says chuh in chair and chin"), ("Th in thumb and wh in whale", "Blend the sounds and never fail")]},
         {"title": "Ten Busy Bees Counting", "lang": "English", "cat": "Numbers Song", "bpm": 106, "obj": "Count 1–10 with verbs",
          "lines": [("One two three bees sip flower dew", "Four five six fly in the blue"), ("Seven eight nine bring honey home", "Ten bees rest inside the comb")]},
     ],
