@@ -1577,92 +1577,102 @@ def render_learning_games_arcade(student: Dict[str, Any]) -> None:
             if st.button("🗑️ Reset", key=f"wb_reset_{wb_idx}", use_container_width=True):
                 st.session_state[wb_key] = ""
                 st.rerun()
-        st.info(f"**Your Built Word:** `{st.session_state[wb_key] or '(tap tiles above)'}`")
+        wb_att_key = f"wb_att_{active_cls}_{g_lang}_{w_idx}"
+        if wb_att_key not in st.session_state:
+            st.session_state[wb_att_key] = 0
+        st.info(f"**Your Built Word:** `{st.session_state[wb_key] or '(tap tiles above)'}`  |  **Attempts:** {st.session_state[wb_att_key]}")
         if st.button("✅ Check Built Word", key="btn_g_build", type="primary"):
+            st.session_state[wb_att_key] += 1
+            att = st.session_state[wb_att_key]
             is_ok = st.session_state[wb_key].strip().upper() == item["target"].upper()
-            res = learn_engine.record_learning_activity(
-                student_id=student["student_id"], module_name="Games", activity_type="Word Builder",
-                language=g_lang, difficulty=g_diff, score_pct=100.0 if is_ok else 40.0,
-                weak_items=[] if is_ok else [item["target"]],
-                student_name=student["name"], grade=student["grade"], user_email=student["email"],
-            )
+            wb_pct = max(60.0, round(100.0 - (att - 1) * 12.0, 1)) if is_ok else 0.0
             if is_ok:
-                _celebrate_reward(res, f"Word Builder: {item['target']}")
+                res = learn_engine.record_learning_activity(
+                    student_id=student["student_id"], module_name="Games", activity_type="Word Builder",
+                    language=g_lang, difficulty=g_diff, score_pct=wb_pct,
+                    weak_items=[] if att == 1 else [item["target"]],
+                    student_name=student["name"], grade=student["grade"], user_email=student["email"],
+                )
+                _celebrate_reward(res, f"Word Builder: {item['target']} ({wb_pct:.0f}% · {att} try)")
                 st.session_state[wb_key] = ""
+                st.session_state[wb_att_key] = 0
             else:
-                st.warning(f"Try again! Target word is **{item['target']}**.")
+                st.warning(f"Try again! Check the letters for **{item['target']}** (Attempt {att}).")
 
     with t_mem:
         mem_pairs = catalog["memory_match"][:6]
-        mem_cards = []
-        for idx_p, item in enumerate(mem_pairs):
-            mem_cards.append({"pair": idx_p, "text": item["word"], "kind": "Word"})
-            mem_cards.append({"pair": idx_p, "text": str(item["answer"])[:28], "kind": "Meaning"})
-        mem_cards_json = json.dumps(mem_cards, ensure_ascii=False)
-        components.html(
-            f"""
-            <div style="font-family:'Plus Jakarta Sans','Noto Sans Telugu',sans-serif; background:linear-gradient(135deg,#eff6ff 0%,#fdf2f8 100%); border:2px solid #93c5fd; border-radius:18px; padding:14px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <span style="font-weight:800; color:#1e3a8a; font-size:0.95rem;">🧠 Flip Cards & Match Word ↔ Meaning (6 Pairs)</span>
-                <span id="mem-stats" style="font-weight:800; color:#047857; font-size:0.86rem;">Moves: 0 | Matched: 0/6</span>
-              </div>
-              <div id="mem-grid" style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;"></div>
-            </div>
-            <script>
-              const raw = {mem_cards_json};
-              for (let i = raw.length - 1; i > 0; i--) {{
-                const j = Math.floor(Math.random() * (i + 1));
-                [raw[i], raw[j]] = [raw[j], raw[i]];
-              }}
-              let flipped = [], matched = 0, moves = 0, lock = false;
-              const grid = document.getElementById("mem-grid");
-              const stats = document.getElementById("mem-stats");
-              raw.forEach((c, idx) => {{
-                const btn = document.createElement("button");
-                btn.innerText = "★";
-                btn.style.cssText = "height:66px; border-radius:12px; border:2px solid #bfdbfe; background:#ffffff; font-weight:800; font-size:0.84rem; color:#1e3a8a; cursor:pointer; transition:transform 0.2s; padding:4px; word-break:break-word;";
-                btn.onclick = () => {{
-                  if (lock || btn.dataset.done === "1" || flipped.some(f => f.idx === idx)) return;
-                  btn.innerText = c.text;
-                  btn.style.background = c.kind === "Word" ? "#fef3c7" : "#e0f2fe";
-                  btn.style.transform = "scale(1.03)";
-                  flipped.push({{ idx, c, btn }});
-                  if (flipped.length === 2) {{
-                    moves++;
-                    const [a, b] = flipped;
-                    if (a.c.pair === b.c.pair && a.c.kind !== b.c.kind) {{
-                      a.btn.dataset.done = b.btn.dataset.done = "1";
-                      a.btn.style.background = b.btn.style.background = "#dcfce7";
-                      a.btn.style.borderColor = b.btn.style.borderColor = "#10b981";
-                      matched++;
-                      flipped = [];
-                      stats.innerText = matched === 6 ? "🎉 All 6 Pairs Matched in " + moves + " moves!" : ("Moves: " + moves + " | Matched: " + matched + "/6");
-                    }} else {{
-                      lock = true;
-                      stats.innerText = "Moves: " + moves + " | Matched: " + matched + "/6";
-                      setTimeout(() => {{
-                        a.btn.innerText = b.btn.innerText = "★";
-                        a.btn.style.background = b.btn.style.background = "#ffffff";
-                        a.btn.style.transform = b.btn.style.transform = "scale(1)";
-                        flipped = [];
-                        lock = false;
-                      }}, 700);
-                    }}
-                  }}
-                }};
-                grid.appendChild(btn);
-              }});
-            </script>
-            """,
-            height=300,
-        )
-        if st.button("✅ Claim Memory Match Stars", key="btn_g_mem_claim", type="primary"):
-            res = learn_engine.record_learning_activity(
-                student_id=student["student_id"], module_name="Games", activity_type="Memory Match",
-                language=g_lang, difficulty=g_diff, score_pct=100.0,
-                student_name=student["name"], grade=student["grade"], user_email=student["email"],
-            )
-            _celebrate_reward(res, "Memory Match (6/6 Pairs)")
+        mem_state_key = f"mem_game_{active_cls}_{g_lang}"
+        if mem_state_key not in st.session_state:
+            import random as _rand_mem
+            cards_init = []
+            for idx_p, item in enumerate(mem_pairs):
+                cards_init.append({"pair": idx_p, "text": item["word"], "kind": "Word"})
+                cards_init.append({"pair": idx_p, "text": str(item["answer"])[:26], "kind": "Meaning"})
+            _rand_mem.Random(f"{student['student_id']}_{active_cls}_{g_lang}_{len(mem_pairs)}").shuffle(cards_init)
+            st.session_state[mem_state_key] = {
+                "cards": cards_init,
+                "open": [],
+                "matched": [],
+                "moves": 0,
+                "wrong": 0,
+                "claimed": False,
+            }
+        ms = st.session_state[mem_state_key]
+        m_top1, m_top2 = st.columns([3, 1])
+        with m_top1:
+            acc_now = round((len(ms["matched"]) / max(1, ms["moves"])) * 100.0, 1) if ms["moves"] > 0 else 100.0
+            st.markdown(f"**🧠 Match Word ↔ Meaning (6 Pairs)** — Moves: **{ms['moves']}** | Wrong: **{ms['wrong']}** | Matched: **{len(ms['matched'])}/6** | Accuracy: **{acc_now:.1f}%**")
+        with m_top2:
+            if st.button("🔄 New Game", key="btn_g_mem_reset", use_container_width=True):
+                del st.session_state[mem_state_key]
+                st.rerun()
+
+        # Resolve any 2-card mismatch on next interaction or show mismatch notice
+        if len(ms["open"]) == 2:
+            i1, i2 = ms["open"]
+            c1, c2 = ms["cards"][i1], ms["cards"][i2]
+            if not (c1["pair"] == c2["pair"] and c1["kind"] != c2["kind"]):
+                st.warning(f"Not a match: `{c1['text']}` ≠ `{c2['text']}` — click any next card to continue.")
+
+        for row_i in range(3):
+            r_cols = st.columns(4)
+            for col_j in range(4):
+                c_idx = row_i * 4 + col_j
+                card = ms["cards"][c_idx]
+                is_matched = card["pair"] in ms["matched"]
+                is_open = c_idx in ms["open"]
+                lbl = f"✅ {card['text']}" if is_matched else (f"📖 {card['text']}" if is_open else f"★ Card {c_idx+1}")
+                with r_cols[col_j]:
+                    if st.button(lbl, key=f"mem_btn_{active_cls}_{g_lang}_{c_idx}", disabled=is_matched, use_container_width=True):
+                        if len(ms["open"]) == 2:
+                            ms["open"] = []
+                        if c_idx not in ms["open"]:
+                            ms["open"].append(c_idx)
+                        if len(ms["open"]) == 2:
+                            ms["moves"] += 1
+                            a_i, b_i = ms["open"]
+                            ca, cb = ms["cards"][a_i], ms["cards"][b_i]
+                            if ca["pair"] == cb["pair"] and ca["kind"] != cb["kind"]:
+                                ms["matched"].append(ca["pair"])
+                                ms["open"] = []
+                            else:
+                                ms["wrong"] += 1
+                        st.rerun()
+
+        if len(ms["matched"]) < 6:
+            st.info(f"Match all **6 pairs** first to earn stars ({len(ms['matched'])}/6 matched so far). Fewer wrong flips = higher accuracy & more stars!")
+        elif not ms["claimed"]:
+            final_acc = min(100.0, round((6.0 / max(6, ms["moves"])) * 100.0, 1))
+            if st.button(f"✅ Claim Memory Match Stars ({final_acc:.1f}% Accuracy)", key="btn_g_mem_claim", type="primary"):
+                ms["claimed"] = True
+                res = learn_engine.record_learning_activity(
+                    student_id=student["student_id"], module_name="Games", activity_type="Memory Match",
+                    language=g_lang, difficulty=g_diff, score_pct=final_acc,
+                    student_name=student["name"], grade=student["grade"], user_email=student["email"],
+                )
+                _celebrate_reward(res, f"Memory Match (6/6 Pairs · {ms['moves']} moves, {ms['wrong']} wrong)")
+        else:
+            st.success("🎉 Memory Match completed! Click **New Game** above to play again.")
 
     with t_sent:
         s_items = catalog["sentence_order"]
@@ -1682,19 +1692,26 @@ def render_learning_games_arcade(student: Dict[str, Any]) -> None:
             if st.button("🗑️ Reset", key=f"sent_reset_{s_idx}", use_container_width=True):
                 st.session_state[sent_key] = []
                 st.rerun()
-        st.info(f"**Your Sentence:** `{' '.join(st.session_state[sent_key]) or '(tap words above in order)'}`")
+        sent_att_key = f"sent_att_{active_cls}_{g_lang}_{s_idx}"
+        if sent_att_key not in st.session_state:
+            st.session_state[sent_att_key] = 0
+        st.info(f"**Your Sentence:** `{' '.join(st.session_state[sent_key]) or '(tap words above in order)'}`  |  **Attempts:** {st.session_state[sent_att_key]}")
         if st.button("✅ Check Sentence Order", key="btn_g_sent_check", type="primary"):
+            st.session_state[sent_att_key] += 1
+            att = st.session_state[sent_att_key]
             is_ok = st.session_state[sent_key] == s_item["target_words"]
-            res = learn_engine.record_learning_activity(
-                student_id=student["student_id"], module_name="Games", activity_type="Sentence Arrangement",
-                language=g_lang, difficulty=g_diff, score_pct=100.0 if is_ok else 45.0,
-                student_name=student["name"], grade=student["grade"], user_email=student["email"],
-            )
+            sent_pct = max(60.0, round(100.0 - (att - 1) * 12.0, 1)) if is_ok else 0.0
             if is_ok:
-                _celebrate_reward(res, "Sentence Arrangement")
+                res = learn_engine.record_learning_activity(
+                    student_id=student["student_id"], module_name="Games", activity_type="Sentence Arrangement",
+                    language=g_lang, difficulty=g_diff, score_pct=sent_pct,
+                    student_name=student["name"], grade=student["grade"], user_email=student["email"],
+                )
+                _celebrate_reward(res, f"Sentence Arrangement ({sent_pct:.0f}% · {att} try)")
                 st.session_state[sent_key] = []
+                st.session_state[sent_att_key] = 0
             else:
-                st.warning(f"Almost! Correct order: **{' '.join(s_item['target_words'])}**")
+                st.warning(f"Almost! Correct order: **{' '.join(s_item['target_words'])}** (Attempt {att})")
 
     with t_vocab:
         pool = _pick_page(catalog["vocab_puzzle"], "voc")
