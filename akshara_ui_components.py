@@ -1577,7 +1577,7 @@ def render_learning_games_arcade(student: Dict[str, Any]) -> None:
             if st.button("🗑️ Reset", key=f"wb_reset_{wb_idx}", use_container_width=True):
                 st.session_state[wb_key] = ""
                 st.rerun()
-        wb_att_key = f"wb_att_{active_cls}_{g_lang}_{w_idx}"
+        wb_att_key = f"wb_att_{active_cls}_{g_lang}_{wb_idx}"
         if wb_att_key not in st.session_state:
             st.session_state[wb_att_key] = 0
         st.info(f"**Your Built Word:** `{st.session_state[wb_key] or '(tap tiles above)'}`  |  **Attempts:** {st.session_state[wb_att_key]}")
