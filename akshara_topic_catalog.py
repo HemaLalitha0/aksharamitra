@@ -431,35 +431,152 @@ _PP_TE_WORDS = [
     ("దీపం", "ఇల్లు"), ("తలుపు", "ఇల్లు"), ("కిటికీ", "ఇల్లు"), ("కుర్చీ", "ఇల్లు"), ("నవ్వు", "భావం"),
 ]
 
-_ADJECTIVES_EN = ["Red", "Blue", "Big", "Small", "Happy", "Bright", "Warm", "Cool", "Soft", "Sweet"]
-_ADJECTIVES_TE = ["ఎర్ర", "నీలి", "పెద్ద", "చిన్న", "మంచి", "తెల్ల", "పచ్చ", "తియ్యని", "చల్లని", "అందమైన"]
-
-_LKG_EN_NOUNS = [
-    "cat", "dog", "sun", "hat", "cup", "pen", "bat", "mat", "bus", "car",
-    "bed", "red", "box", "fox", "pig", "hen", "egg", "ant", "bee", "cow",
-    "rat", "fan", "map", "net", "pot", "top", "van", "web", "jar", "key",
-    "boy", "girl", "toy", "bag", "cap", "lip", "leg", "arm", "ear", "eye",
-    "sky", "fly", "owl", "duck", "frog", "fish", "tree", "leaf", "rose", "star",
+_NURSERY_EN = [
+    "Red Ball", "Big Cat", "My Mother", "Blue Sky", "Warm Milk",
+    "Green Tree", "Little Bird", "Sweet Mango", "Clean Hands", "Bright Sun",
+    "Soft Pillow", "New Book", "Good Morning", "Happy Baby", "Tall Giraffe",
+    "Small Ant", "White Duck", "Yellow Banana", "Fresh Water", "Cold Ice",
+    "Round Moon", "Shiny Star", "Tiny Seed", "Cute Puppy", "Fast Train",
+    "Red Apple", "Brown Bear", "Pink Flower", "Loud Drum", "Open Door",
+    "My Father", "Dear Sister", "Kind Teacher", "School Bag", "Pencil Box",
+    "Water Bottle", "Lunch Box", "School Swing", "Paper Boat", "Flying Kite",
+    "Rainy Day", "Sunny Morning", "Cool Breeze", "Green Leaf", "Soft Grass",
+    "Busy Bee", "Little Fish", "Baby Elephant", "Wise Owl", "Hopping Frog",
+    "Sweet Honey", "Hot Soup", "Crisp Biscuit", "Ripe Orange", "Juicy Grapes",
+    "Wooden Chair", "Clean Desk", "Sharp Pencil", "Blue Crayon", "Story Book",
+    "Night Lamp", "Warm Blanket", "Bedtime Story", "Early Bird", "Morning Dew",
+    "Blue Ocean", "High Hill", "Sandy Beach", "Mud Pot", "Clay Toy",
+    "Silver Spoon", "Glass Cup", "Steel Plate", "Cotton Shirt", "Woolen Cap",
+    "Brown Shoes", "White Socks", "School Bus", "Toy Car", "Red Bicycle",
+    "Magic Wand", "Golden Bell", "Happy Smile", "Gentle Touch", "Helping Hand",
+    "True Friend", "Quiet Room", "Neat Bed", "Fresh Air", "Clear Sky",
+    "Spring Garden", "Lotus Pond", "Banyan Tree", "Coconut Palm", "Mango Grove",
+    "Little Star", "Full Moon", "Soft Cloud", "Gentle Rain", "Rainbow Arch",
 ]
-_LKG_EN_VERBS = ["runs", "sits", "hops", "plays", "shines", "sleeps", "jumps", "smiles", "sings", "flies"]
 
-_LKG_TE_PAIRS = [
-    "కల పలక", "అర గడప", "ఊయల ఆట", "చిన్న పిల్లి", "తెల్ల ఆవు", "మంచి బడి", "ఎర్ర బంతి", "పచ్చ ఆకు", "చిన్ని చేప", "పెద్ద ఏనుగు",
-    "పసుపు పువ్వు", "తీపి పండు", "వేడి పాలు", "చల్లని గాలి", "మెరిసే తార", "ఎగిరే పక్షి", "నడిచే నక్క", "ఆడే బాబు", "నవ్వే పాప", "చదివే పాఠం",
+_NURSERY_TE = [
+    "ఎర్ర బంతి", "పెద్ద ఇల్లు", "మంచి పండు", "తెల్ల ఆవు", "చిన్న పిల్లి",
+    "పచ్చ ఆకు", "చల్లని నీరు", "కొత్త బడి", "నీలి ఆకాశం", "తీపి మామిడి",
+    "అమ్మ ప్రేమ", "నాన్న చేయి", "తాతయ్య కథ", "అమ్మమ్మ పాట", "చిన్న పాప",
+    "వేడి పాలు", "మెత్తని దిండు", "అందమైన పువ్వు", "పెద్ద ఏనుగు", "చిన్ని చేప",
+    "ఎగిరే పక్షి", "పసుపు అరటి", "గుండ్రని చందమామ", "మెరిసే నక్షత్రం", "ఉదయపు సూర్యుడు",
+    "చల్లని గాలి", "వాన చినుకు", "పచ్చని గడ్డి", "మర్రి చెట్టు", "కమలం పువ్వు",
+    "కొత్త పుస్తకం", "నల్ల పలక", "బలపం ముక్క", "బడి సంచి", "నీళ్ళ సీసా",
+    "రంగుల పెన్సిల్", "చిన్న గడియారం", "తెల్ల కాగితం", "కాగితపు పడవ", "గాలి పటం",
+    "బంగారు గంట", "మట్టి కుండ", "వెండి గిన్నె", "పట్టు వస్త్రం", "కొత్త బట్టలు",
+    "తియ్యని తేనె", "తాజా పెరుగు", "వేడి అన్నం", "మంచి నెయ్యి", "తాజా కాయ",
+    "తెలివైన కాకి", "అందమైన నెమలి", "పచ్చని చిలుక", "చిన్న పిచుక", "తెల్ల పావురం",
+    "పొడవైన నది", "ఎత్తైన కొండ", "విశాల సముద్రం", "పచ్చని తోట", "మామిడి తోట",
+    "శుభ్రమైన చేతులు", "మంచి అలవాటు", "నిజాయితీ మాట", "నవ్వు ముఖం", "స్నేహ హస్తం",
+    "ఉదయ ప్రార్థన", "రాత్రి వెన్నెల", "తెల్లని మేఘం", "ఇంద్రధనుస్సు రంగులు", "పండుగ దీపం",
+    "రంగుల ముగ్గు", "పూల దండ", "తీపి లడ్డు", "కొబ్బరి కాయ", "తాజా దానిమ్మ",
+    "అరటి ఆకు", "వేప చెట్టు", "తులసి మొక్క", "మల్లె పువ్వు", "గులాబీ మొగ్గ",
+    "చిన్న కుందేలు", "వేగపు గుర్రం", "బలమైన సింహం", "అడవి జింక", "తేనె టీగ",
+    "కంటి చూపు", "మధుర స్వరం", "సంగీత తబలా", "చిరు నవ్వు", "శుభోదయం మిత్రమా",
+    "ఆట మైదానం", "ఊయల ఆట", "సరదా పాట", "కమ్మని కథ", "తెలుగు అక్షరం",
+    "మంచి పాఠం", "గురువు మాట", "ఇంటి తోట", "వెలుగు దీపం", "పసుపు పూలు",
 ]
 
-_UKG_EN_SENTENCES = [
-    "I see a red ball.", "The sun is bright.", "My cat likes milk.", "Birds fly in sky.", "We go to school.",
-    "This is my book.", "The dog can run.", "I like sweet mango.", "Look at the moon.", "Rain falls on leaves.",
-    "She has a blue bag.", "He plays with kite.", "Fish swim in water.", "A frog hops fast.", "Trees give cool shade.",
-    "Wash your hands well.", "Brush your teeth daily.", "Speak kind words always.", "Share toys with friends.", "Read one page daily.",
+_LKG_EN = [
+    "The red ball", "A big tree", "My little bag", "Two happy birds", "In the park",
+    "A warm cup", "On the mat", "The bright sun", "A cute puppy", "My green book",
+    "Under the tree", "A sweet mango", "Clean your hands", "Brush your teeth", "Drink pure water",
+    "The blue sky", "A white duck", "Five yellow stars", "A tall giraffe", "My kind mother",
+    "With my father", "At the school", "On a chair", "In a basket", "A paper boat",
+    "The flying kite", "A gentle breeze", "Cool morning air", "Soft green grass", "A busy bee",
+    "Little fish swim", "Birds build nests", "Frogs hop fast", "Cows eat grass", "Cats drink milk",
+    "Open the door", "Close the window", "Read a book", "Sing a song", "Draw a flower",
+    "A round moon", "In the night", "Rain on leaves", "A rainbow arch", "Bright morning light",
+    "My red pencil", "A new eraser", "In my box", "On the table", "Near the gate",
+    "A small ant", "The wise owl", "A brown bear", "Ten little fingers", "Two bright eyes",
+    "Walk in line", "Share your toys", "Speak the truth", "Help your friend", "Love your family",
+    "Fresh ripe fruits", "Hot rice bowl", "Sweet honey drop", "Cold ice cube", "Warm woolen cap",
+    "My toy train", "A fast bus", "Red bicycle bell", "Blue ocean waves", "High green hill",
+    "In the garden", "A pink rose", "White lotus bloom", "Tall coconut palm", "Shady banyan tree",
+    "A clay pot", "The silver spoon", "Clean cotton shirt", "Pair of shoes", "A golden bell",
+    "Before the meal", "After the game", "Every single day", "With a smile", "In the morning",
+    "Look at stars", "Listen to music", "Count to ten", "Write your name", "Turn the page",
+    "A happy child", "Safe at home", "Kind to animals", "Plant a seed", "Save clean water",
+    "Play with friends", "Respect your elders", "Keep room neat", "Sleep on time", "Wake up early",
 ]
 
-_UKG_TE_SENTENCES = [
-    "రాము బడికి వెళ్ళాడు.", "ఆవు పచ్చని గడ్డి తింటుంది.", "చందమామ రాత్రి వెలుగుతుంది.", "చిలుక పండు తింటుంది.", "అమ్మ నాకు పాలు ఇచ్చింది.",
-    "నాన్న కొత్త పుస్తకం తెచ్చారు.", "పిల్లి పాలు తాగుతుంది.", "తోటలో ఎర్రని గులాబీ పూసింది.", "పిల్లలు బంతితో ఆడుతున్నారు.", "సూర్యుడు తూర్పున ఉదయిస్తాడు.",
-    "వాన చినుకులు చల్లగా పడుతున్నాయి.", "చెట్లు మనకు నీడను ఇస్తాయి.", "రోజూ శుభ్రంగా చేతులు కడుక్కోవాలి.", "పెద్దలకు గౌరవం ఇవ్వాలి.", "స్నేహితులతో కలిసి ఆడుకుందాం.",
-    "మంచి మాటలు అందరికీ ఇష్టం.", "చిన్న పక్షులు ఆకాశంలో ఎగురుతాయి.", "నదిలో నీరు స్వచ్ఛంగా ఉంది.", "పాప హాయిగా నవ్వుతోంది.", "మనం రోజూ తెలుగు చదువుదాం.",
+_LKG_TE = [
+    "ఎర్ర బంతి ఆట", "పెద్ద మర్రి చెట్టు", "నా కొత్త పుస్తకం", "రెండు చిన్న పక్షులు", "తోటలో పూల చెట్లు",
+    "వేడి పాల గిన్నె", "చాప మీద పాప", "ప్రకాశించే ఉదయ సూర్యుడు", "ముద్దుల కుక్క పిల్ల", "నా పచ్చని సంచి",
+    "చెట్టు నీడ కింద", "తియ్యని మామిడి పండు", "శుభ్రంగా చేతులు కడుగు", "రోజూ పళ్ళు తోముకో", "స్వచ్ఛమైన నీరు తాగు",
+    "నీలి రంగు ఆకాశం", "తెల్లని అందమైన బాతు", "మెరిసే ఐదు నక్షత్రాలు", "పొడవైన జిరాఫీ మెడ", "నా ప్రియమైన అమ్మ",
+    "నాన్నతో కలిసి నడక", "మా అందమైన బడి", "కుర్చీ మీద కూర్చో", "బుట్టలో తాజా పండ్లు", "నీటిలో కాగితపు పడవ",
+    "ఎగురుతున్న గాలి పటం", "చల్లని ఉదయపు గాలి", "మెత్తని పచ్చ గడ్డి", "పని చేసే తేనెటీగ", "చిన్న చేపల ఈత",
+    "పక్షుల గూడు నిర్మాణం", "కప్పల గెంతుల ఆట", "ఆవు పచ్చని గడ్డి", "పిల్లి తాగే పాలు", "తలుపు మెల్లగా తీయి",
+    "కిటికీ పక్కన కూర్చో", "మంచి కథ చదువు", "సరదా పాట పాడు", "అందమైన బొమ్మ గీయి", "రాత్రి వెన్నెల చందమామ",
+    "ఆకులపై వాన చినుకులు", "ఏడు రంగుల ఇంద్రధనుస్సు", "ఉదయపు బంగారు కిరణాలు", "నా ఎర్రని పెన్సిల్", "కొత్త రబ్బరు ముక్క",
+    "పెట్టెలో రంగు పెన్సిళ్ళు", "బల్ల మీద పుస్తకం", "ఇంటి ముందు గేటు", "చిన్న చీమల వరుస", "తెలివైన గుడ్లగూబ చూపు",
+    "రెండు కళ్ళతో చూడు", "వరుసలో నిదానంగా నడువు", "మిత్రులతో ఆడుకో", "నిజం మాత్రమే చెప్పు", "పెద్దలకు సహాయం చేయి",
+    "కుటుంబంతో సంతోషంగా ఉండు", "తాజా పండ్ల రసం", "వేడి అన్నం ముద్ద", "తియ్యని తేనె చుక్క", "చల్లని మట్టి కుండ",
+    "నా ఆట రైలు", "వేగంగా వెళ్ళే బస్సు", "సైకిల్ గంట మోగింది", "సముద్రపు నీలి అలలు", "ఎత్తైన పచ్చని కొండ",
+    "వాకిట్లో అందమైన ముగ్గు", "ఎర్రని గులాబీ పువ్వు", "తెల్లని కమలం విరిసింది", "పొడవైన కొబ్బరి చెట్టు", "తులసి మొక్క పూజ",
+    "వెండి స్పూను గిన్నె", "శుభ్రమైన నూలు చొక్కా", "బంగారు గంట శబ్దం", "చేతులు శుభ్రంగా కడుగు", "ఆట తర్వాత విశ్రాంతి",
+    "ప్రతి రోజు ఉదయం", "చిరునవ్వుతో పలుకరించు", "ఆకాశంలో తారలు చూడు", "మధురమైన సంగీతం విను", "పది వరకు లెక్కించు",
+    "నీ పేరు రాయి", "పుస్తకం పేజీ తిప్పు", "సంతోషంగా ఉన్న పాప", "సురక్షితమైన మన ఇల్లు", "జంతువులపై దయ చూపు",
+    "చిన్న విత్తనం నాటు", "నీటిని వృథా చేయకు", "స్నేహితులతో కలిసి ఉండు", "గురువులకు నమస్కారం చేయి", "గదిని శుభ్రంగా ఉంచు",
+    "సమయానికి నిద్ర పో", "ఉదయాన్నే త్వరగా లే", "అమ్మ చేసిన లడ్డు", "తాతయ్య చెప్పిన నీతి", "తెలుగు పలక బలపం",
+    "పాలు తాగే పాప", "ఆట పాటల బడి", "నీలి రంగు గొడుగు", "చల్లని మజ్జిగ గ్లాసు", "మంచి మిత్రుల స్నేహం",
+]
+
+_UKG_EN = [
+    "The sun is bright.", "I play with my friends.", "My cat drinks warm milk.", "Birds fly in the sky.",
+    "We go to school daily.", "This is my new book.", "The brown dog can run.", "I like sweet yellow mangoes.",
+    "Look at the round moon.", "Rain falls on green leaves.", "She has a blue bag.", "He flies a paper kite.",
+    "Little fish swim in water.", "A green frog hops fast.", "Trees give us cool shade.", "Wash your hands before meals.",
+    "Brush your teeth every morning.", "Always speak kind words.", "Share your toys with friends.", "I read one page daily.",
+    "My mother cooks healthy food.", "My father reads the newspaper.", "Grandmother tells a nice story.", "Grandfather walks in the park.",
+    "The cow gives fresh milk.", "A hen lays white eggs.", "Bees make sweet golden honey.", "Ants walk in a line.",
+    "We drink clean pure water.", "Plants need sunlight and water.", "The rose smells very sweet.", "Stars twinkle in the night.",
+    "I pack my school bag.", "My teacher helps me learn.", "We sit neatly in class.", "I write with a pencil.",
+    "The bell rings at nine.", "We sing our morning prayer.", "I love my small garden.", "Red tomatoes grow on plants.",
+    "A rabbit has long ears.", "The elephant has a trunk.", "A duck swims in ponds.", "Owls stay awake at night.",
+    "Peacocks dance in the rain.", "Clouds float across the sky.", "A rainbow has seven colors.", "We wear coats in winter.",
+    "Cotton clothes keep us cool.", "Umbrellas protect us from rain.", "Look both ways before crossing.", "Red light says to stop.",
+    "Green light says to go.", "Keep your room very clean.", "Put waste in the bin.", "Turn off the water tap.",
+    "Save electricity every single day.", "I help elders at home.", "Say please and thank you.", "A smile makes everyone happy.",
+    "We count from one to ten.", "Two plus two is four.", "A square has four sides.", "A triangle has three sides.",
+    "Circles are round like wheels.", "Monday comes after Sunday.", "There are seven days weekly.", "January is the first month.",
+    "We celebrate festivals with joy.", "Lights glow brightly on Diwali.", "Farmers grow food for us.", "Doctors care for sick people.",
+    "Postmen bring letters to homes.", "Buses carry people across towns.", "Trains run on iron tracks.", "Boats sail on wide rivers.",
+    "Airplanes fly high above clouds.", "I eat fresh fruits daily.", "Spinach keeps our body strong.", "Sleep early to wake fresh.",
+    "Exercise keeps us fit daily.", "I draw pictures with crayons.", "Music makes our hearts glad.", "We listen quietly to stories.",
+    "Books are our best friends.", "Learning new words is fun.", "I can spell my name.", "The little puppy wags tails.",
+    "Butterflies sit on bright flowers.", "Squirrels climb up tall trees.", "A spider spins a web.", "Turtles carry shells on backs.",
+    "The wind blows softly today.", "Snow falls on high mountains.", "Rivers flow down to seas.", "Every child can read well.",
+    "Bees buzz near bright flowers.", "We keep our classroom tidy.", "The little bird sings sweetly.", "I love reading story books.",
+]
+
+_UKG_TE = [
+    "సూర్యుడు ప్రకాశిస్తాడు.", "నేను బడికి వెళ్తాను.", "పిల్లి పాలు తాగుతుంది.", "పక్షులు ఆకాశంలో ఎగురుతాయి.",
+    "రాము పుస్తకం చదువుతున్నాడు.", "ఆవు పచ్చని గడ్డి తింటుంది.", "చందమామ రాత్రి వెలుగుతుంది.", "చిలుక తియ్యని పండు తింటుంది.",
+    "అమ్మ నాకు పాలు ఇచ్చింది.", "నాన్న కొత్త బంతి తెచ్చారు.", "తోటలో ఎర్రని గులాబీ పూసింది.", "పిల్లలు మైదానంలో ఆడుతున్నారు.",
+    "వాన చినుకులు చల్లగా పడుతున్నాయి.", "చెట్లు మనకు చల్లని నీడనిస్తాయి.", "రోజూ శుభ్రంగా చేతులు కడుక్కోవాలి.", "పెద్దలకు ఎప్పుడూ గౌరవం ఇవ్వాలి.",
+    "స్నేహితులతో కలిసి ఆడుకుందాం.", "మంచి మాటలు అందరికీ ఇష్టం.", "నదిలో నీరు స్వచ్ఛంగా ఉంది.", "పాప హాయిగా నవ్వుతోంది.",
+    "మనం రోజూ తెలుగు చదువుదాం.", "ఉదయాన్నే పళ్ళు తోముకోవాలి.", "నా బడి సంచి నీలి రంగులో ఉంది.", "గురువుగారు మాకు పాఠం చెప్పారు.",
+    "నెమలి వర్షంలో నాట్యం చేస్తుంది.", "తేనెటీగ పూల నుండి తేనె తెస్తుంది.", "చీమలు వరుసగా నడుస్తాయి.", "కప్ప నీటిలో ఈదుతుంది.",
+    "కుందేలు వేగంగా గెంతుతుంది.", "ఏనుగుకు పొడవైన తొండం ఉంది.", "బాతు చెరువులో ఈదుతుంది.", "కాకి నల్లగా ఉంటుంది.",
+    "మొక్కకు నీరు పోయాలి.", "సూర్యరశ్మి వల్ల మొక్కలు పెరుగుతాయి.", "విత్తనం నుండి మొక్క వస్తుంది.", "ఇంద్రధనుస్సులో ఏడు రంగులు ఉంటాయి.",
+    "మేఘాలు ఆకాశంలో తేలుతాయి.", "రాత్రి వేళ నక్షత్రాలు మెరుస్తాయి.", "చల్లని గాలి హాయిగా వీస్తోంది.", "రహదారిపై జాగ్రత్తగా నడవాలి.",
+    "ఎరుపు దీపం ఆగమని చెబుతుంది.", "ఆకుపచ్చ దీపం వెళ్ళమని చెబుతుంది.", "చెత్తను చెత్తబుట్టలో వేయాలి.", "నీటి కొళాయిని కట్టేయాలి.",
+    "గదిని ఎప్పుడూ శుభ్రంగా ఉంచాలి.", "పుస్తకాలను జాగ్రత్తగా సర్దాలి.", "నేను పెన్సిల్‌తో రాస్తాను.", "పలక మీద అక్షరాలు దిద్దాను.",
+    "అమ్మ చేసిన అన్నం రుచిగా ఉంది.", "తాజా పండ్లు ఆరోగ్యానికి మంచివి.", "రోజూ ఒక గ్లాసు పాలు తాగాలి.", "సమయానికి నిద్రపోవడం మంచి అలవాటు.",
+    "ఉదయం త్వరగా నిద్ర లేవాలి.", "తాతయ్య రోజూ ఉదయం నడుస్తారు.", "అమ్మమ్మ మంచి నీతి కథ చెప్పింది.", "చెల్లి బొమ్మలతో ఆడుతోంది.",
+    "అన్నయ్య సైకిల్ తొక్కుతున్నాడు.", "మా ఇంటి ముందు తులసి మొక్క ఉంది.", "పండుగ రోజు దీపాలు వెలిగిస్తాం.", "వాకిట్లో రంగురంగుల ముగ్గు వేశాము.",
+    "రైతు పొలంలో పంట పండిస్తాడు.", "వైద్యుడు రోగులకు చికిత్స చేస్తాడు.", "బస్సులో ప్రయాణం సరదాగా ఉంటుంది.", "రైలు పట్టాలపై వేగంగా వెళ్తుంది.",
+    "పడవ నదిపై తేలియాడుతుంది.", "విమానం మేఘాలపై ఎగురుతుంది.", "సముద్రపు అలలు ఒడ్డుకు వస్తాయి.", "కొండలపై నుండి జలపాతం దూకుతుంది.",
+    "శీతాకాలంలో చలిగా ఉంటుంది.", "వేసవిలో ఎండ ఎక్కువగా ఉంటుంది.", "వర్షాకాలంలో గొడుగు వాడతాం.", "నూలు బట్టలు చల్లదనాన్ని ఇస్తాయి.",
+    "ఆటలు ఆడటం వల్ల బలం వస్తుంది.", "సంగీతం వినడం మనసుకు హాయినిస్తుంది.", "బొమ్మలకు రంగులు వేయడం నాకు ఇష్టం.", "చిరునవ్వుతో అందరినీ పలకరించాలి.",
+    "నిజం చెప్పడం గొప్ప గుణం.", "తోటివారికి సహాయం చేయాలి.", "జంతువులను ప్రేమతో చూడాలి.", "పక్షులకు గింజలు వేయాలి.",
+    "వారానికి ఏడు రోజులు ఉంటాయి.", "ఆదివారం తర్వాత సోమవారం వస్తుంది.", "ఒక చేతికి ఐదు వేళ్ళు ఉంటాయి.", "త్రిభుజానికి మూడు భుజాలు ఉంటాయి.",
+    "చతురస్రానికి నాలుగు భుజాలు ఉంటాయి.", "చక్రం గుండ్రంగా తిరుగుతుంది.", "నా పేరు స్పష్టంగా రాయగలను.", "కొత్త పదాలు నేర్చుకోవడం సరదాగా ఉంది.",
+    "పుస్తకాలు మనకు మంచి మిత్రులు.", "రోజూ బిగ్గరగా చదవడం సాధన చేద్దాం.", "మంచి అలవాట్లు మనల్ని గొప్పవారిని చేస్తాయి.", "శుభ్రమైన పరిసరాలు ఆరోగ్యాన్ని ఇస్తాయి.",
+    "చదువుతో పాటు ఆటలు కూడా ముఖ్యం.", "తెలుగు భాష ఎంతో మధురమైనది.", "అందరం కలిసి ఆనందంగా నేర్చుకుందాం.", "ప్రతి రోజూ కొత్త విషయం తెలుసుకుందాం.",
+    "అమ్మ వండిన పాయసం చాలా రుచిగా ఉంది.", "చిన్న మొక్కలు పెద్ద చెట్లుగా పెరుగుతాయి.", "మంచి పుస్తకాలు మనకు విజ్ఞానాన్ని ఇస్తాయి.", "రోజూ సమయానికి బడికి వెళ్ళడం మంచిది.",
 ]
 
 
@@ -489,11 +606,10 @@ def _build_rich_passage(
     """
     Build class-appropriate reading text aligned to NCF-FS 2022 & SCERT progression:
       - Pre-Primary (word_card): 1-2 words
-      - Nursery (word_pair): 2-3 words
-      - LKG (phrase): 2-4 word short phrase
-      - UKG (sentence): 4-8 word single sentence
-      - Class 1 (15-30w), Class 2 (30-55w), Class 3 (55-95w),
-        Class 4-5 (85-145w), Class 6-8 (135-205w), Class 9-10 (195-285w)
+      - Nursery (word_pair): 2-word curated combinations
+      - LKG (phrase): 2-4 word curated short phrases
+      - UKG (sentence): curated simple 1-line sentences
+      - Class 1-10: graded passages
     """
     idx_n = max(0, topic_num - 1)
     if class_level == "Pre-Primary":
@@ -502,32 +618,19 @@ def _build_rich_passage(
         return _PP_EN_WORDS[idx_n % len(_PP_EN_WORDS)][0]
 
     if class_level == "Nursery":
-        adj_i = (idx_n // 20) % 10
-        item_i = idx_n % len(_PP_EN_WORDS)
         if language == "Telugu":
-            w, cat = _PP_TE_WORDS[item_i]
-            return f"{_ADJECTIVES_TE[adj_i]} {w}"
-        w, cat = _PP_EN_WORDS[item_i]
-        return f"{_ADJECTIVES_EN[adj_i]} {w}"
+            return _NURSERY_TE[idx_n % len(_NURSERY_TE)]
+        return _NURSERY_EN[idx_n % len(_NURSERY_EN)]
 
     if class_level == "LKG":
         if language == "Telugu":
-            base_p = _LKG_TE_PAIRS[idx_n % len(_LKG_TE_PAIRS)]
-            adj = _ADJECTIVES_TE[(idx_n // len(_LKG_TE_PAIRS)) % len(_ADJECTIVES_TE)]
-            return f"{adj} {base_p}".strip()
-        noun = _LKG_EN_NOUNS[idx_n % len(_LKG_EN_NOUNS)]
-        adj = _ADJECTIVES_EN[(idx_n // len(_LKG_EN_NOUNS)) % len(_ADJECTIVES_EN)].lower()
-        verb = _LKG_EN_VERBS[(idx_n // 10) % len(_LKG_EN_VERBS)]
-        return f"The {adj} {noun} {verb}"
+            return _LKG_TE[idx_n % len(_LKG_TE)]
+        return _LKG_EN[idx_n % len(_LKG_EN)]
 
     if class_level == "UKG":
         if language == "Telugu":
-            s = _UKG_TE_SENTENCES[idx_n % len(_UKG_TE_SENTENCES)]
-            adj = _ADJECTIVES_TE[(idx_n // 20) % len(_ADJECTIVES_TE)]
-            return s if idx_n < 20 else f"{adj} {s}"
-        s = _UKG_EN_SENTENCES[idx_n % len(_UKG_EN_SENTENCES)]
-        prefix_tags = ["Today:", "Look:", "Read:", "Now:", "Yes!"]
-        return s if idx_n < 20 else f"{prefix_tags[(idx_n // 20) % len(prefix_tags)]} {s}"
+            return _UKG_TE[idx_n % len(_UKG_TE)]
+        return _UKG_EN[idx_n % len(_UKG_EN)]
 
     cls_idx = ALL_CLASSES.index(class_level) if class_level in ALL_CLASSES else 4
     if language == "Telugu":
