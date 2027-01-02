@@ -378,6 +378,103 @@ def _difficulty_for_class_and_idx(band: str, idx: int) -> str:
     return "Medium" if idx < 40 else "Hard"
 
 
+# =============================================================================
+# NCF-FS 2022 EARLY YEARS READING BANKS (Pre-Primary, Nursery, LKG, UKG)
+# Independent Telugu & English items (100 per language per class, 0 passages)
+# =============================================================================
+
+_PP_EN_WORDS = [
+    ("Apple", "Fruit"), ("Ball", "Toy"), ("Cat", "Animal"), ("Dog", "Animal"), ("Egg", "Food"),
+    ("Fish", "Animal"), ("Goat", "Animal"), ("Hat", "Wear"), ("Igloo", "Home"), ("Jug", "Object"),
+    ("Kite", "Toy"), ("Lion", "Animal"), ("Moon", "Sky"), ("Nest", "Home"), ("Owl", "Bird"),
+    ("Pen", "Study"), ("Queen", "Person"), ("Rose", "Flower"), ("Sun", "Sky"), ("Tree", "Nature"),
+    ("Umbrella", "Object"), ("Van", "Travel"), ("Water", "Nature"), ("Xylophone", "Music"), ("Yak", "Animal"),
+    ("Zebra", "Animal"), ("Ant", "Insect"), ("Bee", "Insect"), ("Cow", "Animal"), ("Duck", "Bird"),
+    ("Ear", "Body"), ("Frog", "Animal"), ("Grapes", "Fruit"), ("Hand", "Body"), ("Ice", "Nature"),
+    ("Jam", "Food"), ("Key", "Object"), ("Leaf", "Nature"), ("Milk", "Food"), ("Nose", "Body"),
+    ("Orange", "Fruit"), ("Pig", "Animal"), ("Quilt", "Home"), ("Rain", "Weather"), ("Star", "Sky"),
+    ("Tiger", "Animal"), ("Urn", "Object"), ("Vase", "Home"), ("Well", "Nature"), ("Box", "Object"),
+    ("Boy", "Person"), ("Girl", "Person"), ("Mom", "Family"), ("Dad", "Family"), ("Baby", "Family"),
+    ("Book", "Study"), ("Bag", "Study"), ("Bed", "Home"), ("Cup", "Home"), ("Door", "Home"),
+    ("Eye", "Body"), ("Foot", "Body"), ("Grass", "Nature"), ("Hill", "Nature"), ("Ink", "Study"),
+    ("Jar", "Home"), ("King", "Person"), ("Lamp", "Home"), ("Map", "Study"), ("Net", "Object"),
+    ("Ox", "Animal"), ("Pot", "Home"), ("Rat", "Animal"), ("Ship", "Travel"), ("Tap", "Home"),
+    ("Van", "Travel"), ("Web", "Nature"), ("Yam", "Food"), ("Zip", "Wear"), ("Bus", "Travel"),
+    ("Car", "Travel"), ("Drum", "Music"), ("Fan", "Home"), ("Gate", "Home"), ("Hen", "Bird"),
+    ("Jeep", "Travel"), ("Kangaroo", "Animal"), ("Lotus", "Flower"), ("Mango", "Fruit"), ("Nut", "Food"),
+    ("Onion", "Food"), ("Pear", "Fruit"), ("Ring", "Wear"), ("Shoe", "Wear"), ("Top", "Toy"),
+    ("Bell", "Object"), ("Cloud", "Sky"), ("Dew", "Nature"), ("Fire", "Nature"), ("Gold", "Color"),
+]
+# Ensure 100 unique English Pre-Primary words
+_PP_EN_WORDS[75] = ("Train", "Travel")
+
+_PP_TE_WORDS = [
+    ("అమ్మ", "కుటుంబం"), ("నాన్న", "కుటుంబం"), ("ఆవు", "జంతువు"), ("ఇల్లు", "నివాసం"), ("ఈగ", "కీటకం"),
+    ("ఉంగరం", "వస్తువు"), ("ఊయల", "ఆట"), ("ఎలుక", "జంతువు"), ("ఏనుగు", "జంతువు"), ("ఐస్", "ఆహారం"),
+    ("ఒంటె", "జంతువు"), ("ఓడ", "ప్రయాణం"), ("ఔషధం", "ఆరోగ్యం"), ("కమలం", "పువ్వు"), ("ఖడ్గం", "వస్తువు"),
+    ("గంట", "వస్తువు"), ("ఘటం", "వస్తువు"), ("చందమామ", "ఆకాశం"), ("ఛత్రి", "వస్తువు"), ("జడ", "రూపం"),
+    ("ఝషం", "జలచరం"), ("టమాట", "కూరగాయ"), ("ఠాణా", "ప్రదేశం"), ("డబ్బా", "వస్తువు"), ("ఢంకా", "సంగీతం"),
+    ("తబలా", "సంగీతం"), ("థైలి", "వస్తువు"), ("దండ", "పువ్వు"), ("ధనుస్సు", "వస్తువు"), ("నక్క", "జంతువు"),
+    ("పలక", "చదువు"), ("ఫలం", "ఆహారం"), ("బంతి", "ఆట"), ("భవనం", "నివాసం"), ("మంచం", "ఇల్లు"),
+    ("యంత్రం", "పరికరం"), ("రథం", "ప్రయాణం"), ("లడ్డు", "ఆహారం"), ("వంకాయ", "కూరగాయ"), ("శంఖం", "వస్తువు"),
+    ("షట్కోణం", "ఆకారం"), ("సంచి", "చదువు"), ("హంస", "పక్షి"), ("తాళం", "వస్తువు"), ("క్షమ", "గుణం"),
+    ("రంపం", "పనిముట్టు"), ("ఆకు", "ప్రకృతి"), ("పువ్వు", "ప్రకృతి"), ("చెట్టు", "ప్రకృతి"), ("నీరు", "ప్రకృతి"),
+    ("గాలి", "ప్రకృతి"), ("సూర్యుడు", "ఆకాశం"), ("నక్షత్రం", "ఆకాశం"), ("మేఘం", "ఆకాశం"), ("వర్షం", "వాతావరణం"),
+    ("పిల్లి", "జంతువు"), ("కుక్క", "జంతువు"), ("మేక", "జంతువు"), ("గుర్రం", "జంతువు"), ("సింహం", "జంతువు"),
+    ("పులి", "జంతువు"), ("కోతి", "జంతువు"), ("నెమలి", "పక్షి"), ("చిలుక", "పక్షి"), ("కాకి", "పక్షి"),
+    ("పిచుక", "పక్షి"), ("పావురం", "పక్షి"), ("కొంగ", "పక్షి"), ("చేప", "జలచరం"), ("కప్ప", "జలచరం"),
+    ("మామిడి", "పండు"), ("అరటి", "పండు"), ("దానిమ్మ", "పండు"), ("జామ", "పండు"), ("ద్రాక్ష", "పండు"),
+    ("పాలు", "ఆహారం"), ("అన్నం", "ఆహారం"), ("రొట్టె", "ఆహారం"), ("తేనె", "ఆహారం"), ("నేయి", "ఆహారం"),
+    ("కన్ను", "శరీరం"), ("ముక్కు", "శరీరం"), ("చెవి", "శరీరం"), ("చేయి", "శరీరం"), ("కాలు", "శరీరం"),
+    ("తల", "శరీరం"), ("నోరు", "శరీరం"), ("పుస్తకం", "చదువు"), ("కలం", "చదువు"), ("బడి", "చదువు"),
+    ("బస్సు", "ప్రయాణం"), ("రైలు", "ప్రయాణం"), ("విమానం", "ప్రయాణం"), ("సైకిల్", "ప్రయాణం"), ("పడవ", "ప్రయాణం"),
+    ("దీపం", "ఇల్లు"), ("తలుపు", "ఇల్లు"), ("కిటికీ", "ఇల్లు"), ("కుర్చీ", "ఇల్లు"), ("నవ్వు", "భావం"),
+]
+
+_ADJECTIVES_EN = ["Red", "Blue", "Big", "Small", "Happy", "Bright", "Warm", "Cool", "Soft", "Sweet"]
+_ADJECTIVES_TE = ["ఎర్ర", "నీలి", "పెద్ద", "చిన్న", "మంచి", "తెల్ల", "పచ్చ", "తియ్యని", "చల్లని", "అందమైన"]
+
+_LKG_EN_NOUNS = [
+    "cat", "dog", "sun", "hat", "cup", "pen", "bat", "mat", "bus", "car",
+    "bed", "red", "box", "fox", "pig", "hen", "egg", "ant", "bee", "cow",
+    "rat", "fan", "map", "net", "pot", "top", "van", "web", "jar", "key",
+    "boy", "girl", "toy", "bag", "cap", "lip", "leg", "arm", "ear", "eye",
+    "sky", "fly", "owl", "duck", "frog", "fish", "tree", "leaf", "rose", "star",
+]
+_LKG_EN_VERBS = ["runs", "sits", "hops", "plays", "shines", "sleeps", "jumps", "smiles", "sings", "flies"]
+
+_LKG_TE_PAIRS = [
+    "కల పలక", "అర గడప", "ఊయల ఆట", "చిన్న పిల్లి", "తెల్ల ఆవు", "మంచి బడి", "ఎర్ర బంతి", "పచ్చ ఆకు", "చిన్ని చేప", "పెద్ద ఏనుగు",
+    "పసుపు పువ్వు", "తీపి పండు", "వేడి పాలు", "చల్లని గాలి", "మెరిసే తార", "ఎగిరే పక్షి", "నడిచే నక్క", "ఆడే బాబు", "నవ్వే పాప", "చదివే పాఠం",
+]
+
+_UKG_EN_SENTENCES = [
+    "I see a red ball.", "The sun is bright.", "My cat likes milk.", "Birds fly in sky.", "We go to school.",
+    "This is my book.", "The dog can run.", "I like sweet mango.", "Look at the moon.", "Rain falls on leaves.",
+    "She has a blue bag.", "He plays with kite.", "Fish swim in water.", "A frog hops fast.", "Trees give cool shade.",
+    "Wash your hands well.", "Brush your teeth daily.", "Speak kind words always.", "Share toys with friends.", "Read one page daily.",
+]
+
+_UKG_TE_SENTENCES = [
+    "రాము బడికి వెళ్ళాడు.", "ఆవు పచ్చని గడ్డి తింటుంది.", "చందమామ రాత్రి వెలుగుతుంది.", "చిలుక పండు తింటుంది.", "అమ్మ నాకు పాలు ఇచ్చింది.",
+    "నాన్న కొత్త పుస్తకం తెచ్చారు.", "పిల్లి పాలు తాగుతుంది.", "తోటలో ఎర్రని గులాబీ పూసింది.", "పిల్లలు బంతితో ఆడుతున్నారు.", "సూర్యుడు తూర్పున ఉదయిస్తాడు.",
+    "వాన చినుకులు చల్లగా పడుతున్నాయి.", "చెట్లు మనకు నీడను ఇస్తాయి.", "రోజూ శుభ్రంగా చేతులు కడుక్కోవాలి.", "పెద్దలకు గౌరవం ఇవ్వాలి.", "స్నేహితులతో కలిసి ఆడుకుందాం.",
+    "మంచి మాటలు అందరికీ ఇష్టం.", "చిన్న పక్షులు ఆకాశంలో ఎగురుతాయి.", "నదిలో నీరు స్వచ్ఛంగా ఉంది.", "పాప హాయిగా నవ్వుతోంది.", "మనం రోజూ తెలుగు చదువుదాం.",
+]
+
+
+def _reading_mode_for(class_level: str) -> str:
+    if class_level == "Pre-Primary":
+        return "word_card"
+    if class_level == "Nursery":
+        return "word_pair"
+    if class_level == "LKG":
+        return "phrase"
+    if class_level == "UKG":
+        return "sentence"
+    return "passage"
+
+
 def _build_rich_passage(
     class_level: str,
     language: str,
@@ -389,69 +486,154 @@ def _build_rich_passage(
     topic_num: int = 0,
     diff_level: str = "",
 ) -> str:
-    band = _class_band(class_level)
+    """
+    Build class-appropriate reading text aligned to NCF-FS 2022 & SCERT progression:
+      - Pre-Primary (word_card): 1-2 words
+      - Nursery (word_pair): 2-3 words
+      - LKG (phrase): 2-4 word short phrase
+      - UKG (sentence): 4-8 word single sentence
+      - Class 1 (15-30w), Class 2 (30-55w), Class 3 (55-95w),
+        Class 4-5 (85-145w), Class 6-8 (135-205w), Class 9-10 (195-285w)
+    """
+    idx_n = max(0, topic_num - 1)
+    if class_level == "Pre-Primary":
+        if language == "Telugu":
+            return _PP_TE_WORDS[idx_n % len(_PP_TE_WORDS)][0]
+        return _PP_EN_WORDS[idx_n % len(_PP_EN_WORDS)][0]
+
+    if class_level == "Nursery":
+        adj_i = (idx_n // 20) % 10
+        item_i = idx_n % len(_PP_EN_WORDS)
+        if language == "Telugu":
+            w, cat = _PP_TE_WORDS[item_i]
+            return f"{_ADJECTIVES_TE[adj_i]} {w}"
+        w, cat = _PP_EN_WORDS[item_i]
+        return f"{_ADJECTIVES_EN[adj_i]} {w}"
+
+    if class_level == "LKG":
+        if language == "Telugu":
+            base_p = _LKG_TE_PAIRS[idx_n % len(_LKG_TE_PAIRS)]
+            adj = _ADJECTIVES_TE[(idx_n // len(_LKG_TE_PAIRS)) % len(_ADJECTIVES_TE)]
+            return f"{adj} {base_p}".strip()
+        noun = _LKG_EN_NOUNS[idx_n % len(_LKG_EN_NOUNS)]
+        adj = _ADJECTIVES_EN[(idx_n // len(_LKG_EN_NOUNS)) % len(_ADJECTIVES_EN)].lower()
+        verb = _LKG_EN_VERBS[(idx_n // 10) % len(_LKG_EN_VERBS)]
+        return f"The {adj} {noun} {verb}"
+
+    if class_level == "UKG":
+        if language == "Telugu":
+            s = _UKG_TE_SENTENCES[idx_n % len(_UKG_TE_SENTENCES)]
+            adj = _ADJECTIVES_TE[(idx_n // 20) % len(_ADJECTIVES_TE)]
+            return s if idx_n < 20 else f"{adj} {s}"
+        s = _UKG_EN_SENTENCES[idx_n % len(_UKG_EN_SENTENCES)]
+        prefix_tags = ["Today:", "Look:", "Read:", "Now:", "Yes!"]
+        return s if idx_n < 20 else f"{prefix_tags[(idx_n // 20) % len(prefix_tags)]} {s}"
+
+    cls_idx = ALL_CLASSES.index(class_level) if class_level in ALL_CLASSES else 4
     if language == "Telugu":
         _te_cls_map = {
-            "Pre-Primary": "పూర్వ ప్రాథమిక", "Nursery": "నర్సరీ", "LKG": "ఎల్.కె.జి", "UKG": "యు.కె.జి",
-            "Class 1": "1వ తరగతి", "Class 2": "2వ తరగతి", "Class 3": "3వ తరగతి", "Class 4": "4వ తరగతి",
-            "Class 5": "5వ తరగతి", "Class 6": "6వ తరగతి", "Class 7": "7వ తరగతి", "Class 8": "8వ తరగతి",
-            "Class 9": "9వ తరగతి", "Class 10": "10వ తరగతి",
+            "Class 1": "1వ తరగతి", "Class 2": "2వ తరగతి", "Class 3": "3వ తరగతి",
+            "Class 4": "4వ తరగతి", "Class 5": "5వ తరగతి", "Class 6": "6వ తరగతి",
+            "Class 7": "7వ తరగతి", "Class 8": "8వ తరగతి", "Class 9": "9వ తరగతి", "Class 10": "10వ తరగతి",
         }
         te_cls = _te_cls_map.get(class_level, class_level)
-        if base_te in _REAL_TELUGU_PADYALU:
-            verse = _REAL_TELUGU_PADYALU[base_te]
-            if band in ("foundational", "primary_early"):
-                return f"{verse} భావం: {te_act}. ప్రతిరోజూ స్పష్టంగా చదువుదాం."
-            return f"{verse} తాత్పర్యం ({te_cls}): {te_act}. ఈ పద్యంలోని విలువలు మన జీవితానికి దారిదీపం."
-        if band == "foundational":
-            return f"{base_te}. {te_act}. చిన్న పదాలు స్పష్టంగా పలుకుదాం."
-        if band == "primary_early":
+        if base_te in _REAL_TELUGU_PADYALU and cls_idx >= 5:
+            base_body = f"{_REAL_TELUGU_PADYALU[base_te]} తాత్పర్యం: {te_act}."
+        else:
+            base_body = f"{base_te}. {te_act}."
+
+        if cls_idx == 4:  # Class 1 (~15-30 words)
+            return f"{base_body} మనం ఈ చిన్న పాఠాన్ని స్పష్టంగా చదువుదాం. ప్రతి పదాన్ని నిదానంగా పలకండి."
+        if cls_idx == 5:  # Class 2 (~30-55 words)
             return (
-                f"{base_te} గురించి నేర్చుకుందాం. {te_act}. "
-                f"రోజూ చదవడం వల్ల మన తెలుగు పఠనం అందంగా మెరుగుపడుతుంది."
+                f"{base_body} {te_cls} విద్యార్థులు దీనిని ఆసక్తిగా నేర్చుకుంటారు. "
+                f"మన చుట్టూ ఉన్న ప్రకృతిని మరియు మంచి అలవాట్లను గమనించడం ద్వారా కొత్త పదాలు సులభంగా గుర్తుంటాయి. "
+                f"రోజూ బిగ్గరగా చదివితే ఉచ్చారణ స్పష్టంగా వస్తుంది."
             )
-        if band == "primary_upper":
+        if cls_idx == 6:  # Class 3 (~55-95 words)
             return (
-                f"{base_te} అనే అంశం {te_cls} విద్యార్థులకు ఎంతో ఉపయుక్తమైనది. "
-                f"ప్రధానంగా {te_act}. "
-                f"సరైన ఉచ్చారణతో వాక్యాలను కలిపి చదివితే భావం త్వరగా అర్థమవుతుంది."
+                f"{base_body} {te_cls} స్థాయిలో చదువుతున్న పిల్లలు ఈ అంశాన్ని రోజువారీ జీవితంతో పోల్చి చూడాలి. "
+                f"సమాజంలో సాంప్రదాయ విలువలతో పాటు సౌరశక్తి, స్వచ్ఛమైన నీరు మరియు ఆధునిక విజ్ఞానం వంటి కొత్త విషయాలను కూడా తెలుసుకోవాలి. "
+                f"ప్రతి వాక్యాన్ని అర్థం చేసుకుంటూ నిరంతరం సాధన చేయడం వల్ల పఠన వేగం మరియు ఆత్మవిశ్వాసం పెరుగుతాయి. "
+                f"చిన్న ప్రశ్నలకు సమాధానాలు ఆలోచించి చెప్పడం మంచి అలవాటు."
             )
-        if band == "middle":
+        if cls_idx in (7, 8):  # Classes 4-5 (~85-145 words)
             return (
-                f"{te_cls} స్థాయిలో '{base_te}' అంశాన్ని పరిశీలిస్తే ముఖ్యమైన విషయం స్పష్టమవుతుంది. "
-                f"{te_act}. "
-                f"విరామ చిహ్నాలను గమనిస్తూ ధారాళంగా పఠించడం ద్వారా భాషా నైపుణ్యం బలపడుతుంది."
+                f"{te_cls} పాఠ్యాంశంలో '{base_te}' ఒక ముఖ్యమైన అంశం. {te_act}. "
+                f"మన భారతీయ సంస్కృతిలోని మంచి కథలు, పద్యాలతో పాటు అంతరిక్ష పరిశోధన, పర్యావరణ పరిరక్షణ మరియు డిజిటల్ భద్రత గురించి అవగాహన పెంచుకోవాలి. "
+                f"పుస్తకాలు చదివేటప్పుడు కొత్త పదాల అర్థాలను గమనించి, వాటిని సరైన సందర్భంలో ఉపయోగించడం నేర్చుకోవాలి. "
+                f"విరామ చిహ్నాలైన కామా, పుల్‌స్టాప్ వద్ద తగినంత విరామం ఇస్తూ చదివితే వినేవారికి భావం స్పష్టంగా చేరుతుంది. "
+                f"పాఠం పూర్తయిన తర్వాత ముఖ్యమైన సారాంశాన్ని మీ సొంత మాటల్లో చెప్పడానికి ప్రయత్నించండి. "
+                f"నిరంతర అభ్యాసం ద్వారా మీరు మంచి పాఠకులుగా ఎదుగుతారు."
             )
+        if cls_idx in (9, 10, 11):  # Classes 6-8 (~135-205 words)
+            return (
+                f"{te_cls} స్థాయిలో '{base_te}' అంశాన్ని లోతుగా అధ్యయనం చేయడం ద్వారా విద్యార్థుల ఆలోచనా శక్తి వికసిస్తుంది. {te_act}. "
+                f"పాఠశాల విద్యలో ప్రాచీన తెలుగు సాహిత్యంలోని నీతి పద్యాలతో పాటు కృత్రిమ మేధస్సు, పునరుత్పాదక శక్తి మరియు ఆర్థిక క్రమశిక్షణ వంటి సమకాలీన అంశాలను సమన్వయం చేసుకోవాలి. "
+                f"ఒక విషయాన్ని చదివేటప్పుడు కేవలం పదాలను పలకడమే కాకుండా, రచయిత ఉద్దేశాన్ని మరియు అందులోని తర్కాన్ని గుర్తించగలగాలి. "
+                f"సందర్భానుసారంగా పర్యాయపదాలు, వ్యతిరేక పదాలను పరిశీలించడం వల్ల భాషా పటిమ బలపడుతుంది. "
+                f"సమూహ చర్చల్లో పాల్గొనడం, ప్రశ్నలు అడగడం మరియు చదివిన సమాచారాన్ని సంక్షిప్తంగా రాయడం ద్వారా విశ్లేషణాత్మక నైపుణ్యాలు మెరుగుపడతాయి. "
+                f"క్రమం తప్పని పఠనం వల్ల ఏ విషయాన్నైనా సులభంగా అర్థం చేసుకునే సామర్థ్యం లభిస్తుంది. "
+                f"విద్యార్థులు రోజూ కనీసం ఇరవై నిమిషాలు నాణ్యమైన తెలుగు సాహిత్యాన్ని చదవాలి."
+            )
+        # Classes 9-10 (~195-285 words)
         return (
-            f"'{base_te}' అనే పాఠ్యాంశం {te_cls} విద్యార్థుల విశ్లేషణాత్మక పఠనానికి చక్కని ఉదాహరణ. "
-            f"{te_act}. "
-            f"పదజాలంలోని సూక్ష్మ అర్థాలను గ్రహిస్తూ స్పష్టమైన శైలితో పఠించడం ఉత్తమ అభ్యాసం."
+            f"'{base_te}' అనే అంశం {te_cls} విద్యార్థుల విశ్లేషణాత్మక మరియు విమర్శనాత్మక పఠన నైపుణ్యాలకు చక్కని పునాది. {te_act}. "
+            f"బోర్డు పరీక్షల దృష్ట్యా అపరిచిత గద్యభాగాలను వేగంగా చదివి, వాటిలోని అంతరార్థాన్ని త్వరగా గ్రహించడం అత్యంత కీలకం. "
+            f"సాంప్రదాయ విజ్ఞానంతో పాటు ఆధునిక శాస్త్ర సాంకేతిక పరిణామాలు, వాతావరణ మార్పులు మరియు పౌర బాధ్యతల గురించి లోతైన అవగాహన అవసరం. "
+            f"ఒక గద్యంలో ఉన్న ప్రధాన ఆలోచనను, దానికి సహకరించే ఉదాహరణలను వేరు చేసి చూడగలగడం ఉన్నత స్థాయి పాఠకుడి లక్షణం. "
+            f"పదజాలంలోని సూక్ష్మ భేదాలను, సంధి సమాసాల ప్రయోగాన్ని మరియు వాక్య నిర్మాణ శైలిని గమనించడం ద్వారా రచనా శైలి కూడా మెరుగుపడుతుంది. "
+            f"పట్టికలు, గ్రాఫ్‌ల రూపంలో ఇచ్చిన సమాచారాన్ని మాటల్లోకి మార్చడం మరియు పెద్ద వ్యాసాలను సంగ్రహించడం వంటి అభ్యాసాలు పోటీ పరీక్షలలోనూ ఉపయోగపడతాయి. "
+            f"ప్రతిరోజూ శ్రద్ధగా, స్పష్టమైన ఉచ్చారణతో మరియు స్వరభేదంతో చదవడం వల్ల ప్రసంగ నైపుణ్యం మరియు నాయకత్వ లక్షణాలు అలవడతాయి. "
+            f"జ్ఞానార్జనకు పఠనమే అత్యుత్తమ మార్గమని గుర్తుంచుకోండి."
         )
 
-    # English
-    if band == "foundational":
-        return f"{base_en}. Remember that {en_act}. Let us read every word clearly!"
-    if band == "primary_early":
+    # English Classes 1-10
+    if cls_idx == 4:  # Class 1 (~15-30 words)
         return (
-            f"Today we explore {base_en}. In everyday life, {en_act}. "
-            f"Reading aloud calmly helps us remember every new word."
+            f"Today we read about {base_en}. In our daily life, {en_act}. "
+            f"Read each short word slowly and clearly with your teacher."
         )
-    if band == "primary_upper":
+    if cls_idx == 5:  # Class 2 (~30-55 words)
         return (
-            f"{base_en} is a thoughtful {concept.split(' (')[0].lower()} topic for {class_level}. "
-            f"We notice that {en_act}. "
-            f"Speaking each phrase at a steady pace improves fluency and comprehension."
+            f"{base_en} is an interesting lesson for {class_level} readers. "
+            f"When we observe carefully, we see that {en_act}. "
+            f"Reading aloud every morning helps us pronounce new words smoothly, build a strong vocabulary, and answer simple questions about the story with confidence."
         )
-    if band == "middle":
+    if cls_idx == 6:  # Class 3 (~55-95 words)
         return (
-            f"Studying {base_en} at the {class_level} level connects reading fluency with real understanding. "
-            f"Specifically, {en_act}. "
-            f"Notice how clear pauses around key terms keep listeners engaged from start to finish."
+            f"Exploring {base_en} helps {class_level} students connect reading fluency with real-world curiosity. "
+            f"In everyday life, {en_act}. Alongside traditional stories and values, young learners also discover modern themes like solar energy, clean water conservation, and space science. "
+            f"Reading at a steady, natural pace—aiming for clear pronunciation and smooth phrasing—builds lifelong confidence. "
+            f"After finishing this passage, try explaining the main idea in two simple sentences of your own."
         )
+    if cls_idx in (7, 8):  # Classes 4-5 (~85-145 words)
+        return (
+            f"{base_en} is a meaningful topic for {class_level} learners building strong reading comprehension. "
+            f"Specifically, {en_act}. Great readers do more than recognize letters; they notice how each sentence connects to the central theme. "
+            f"By combining classic moral wisdom with modern topics such as ISRO space missions, wildlife protection, and safe digital habits, students expand both knowledge and vocabulary. "
+            f"Pay attention to commas and full stops so your voice rises and pauses naturally. "
+            f"Whenever you meet an unfamiliar word, read the surrounding words to infer its meaning before checking the glossary. "
+            f"Consistent daily read-aloud practice transforms hesitant reading into fluent expression."
+        )
+    if cls_idx in (9, 10, 11):  # Classes 6-8 (~135-205 words)
+        return (
+            f"Studying {base_en} at the {class_level} level strengthens both analytical reading and structured communication. "
+            f"Across daily life and science, {en_act}. At the upper-primary stage, learners transition from literal fact-finding to inferential thinking—asking why events happen and how evidence supports a claim. "
+            f"Connecting timeless cultural heritage with contemporary developments like artificial intelligence basics, renewable energy, and financial literacy makes every reading session relevant for today's world. "
+            f"Notice how topic sentences introduce an argument while supporting details provide concrete proof. "
+            f"As you read aloud, maintain clear articulation around multi-syllable terms and vary your tone to match the author's purpose. "
+            f"Summarizing paragraphs in your own words and comparing contrasting viewpoints prepares you for confident classroom discussions and academic writing."
+        )
+    # Classes 9-10 (~195-285 words)
     return (
-        f"Examining {base_en} challenges {class_level} readers to articulate complex ideas with precision. "
-        f"Across science and daily society, {en_act}. "
-        f"Consistent practice with structured vocabulary prepares scholars for fluent analytical speaking."
+        f"Examining {base_en} challenges {class_level} scholars to combine fluent oral delivery with rigorous critical comprehension. "
+        f"In both foundational principles and modern society, {en_act}. At the secondary stage, students regularly encounter unseen prose, persuasive speeches, and cross-disciplinary texts where precision matters. "
+        f"Effective readers identify the writer's central thesis, distinguish verified evidence from personal opinion, and interpret subtle shifts in tone or vocabulary. "
+        f"Linking traditional ethical insights with global innovations—such as climate resilience, clean technology, and responsible computing—deepens critical perspective across subjects. "
+        f"Pay close attention to transitional phrases, cause-and-effect clauses, and technical terminology, pausing deliberately at punctuation boundaries so complex ideas remain crystal clear to listeners. "
+        f"Practising structured sight-reading on unfamiliar passages also sharpens information-transfer skills, enabling you to synthesize charts, reports, and long essays accurately under examination conditions. "
+        f"Regular, disciplined reading builds the intellectual clarity and articulate voice needed for higher education and leadership."
     )
 
 
@@ -461,7 +643,7 @@ def _build_passage_text(class_level: str, language: str, title: str, concept: st
     for item in _THEME_BANK:
         if item["en"] == clean_t or item["te"] == clean_t:
             return _build_rich_passage(
-                class_level, language, item["en"], item["te"], concept, item["en_act"], item["te_act"]
+                class_level, language, item["en"], item["te"], concept, item["en_act"], item["te_act"], topic_num=1
             )
     return _build_rich_passage(
         class_level,
@@ -471,6 +653,7 @@ def _build_passage_text(class_level: str, language: str, title: str, concept: st
         concept,
         f"careful reading of {clean_t.lower()} builds knowledge",
         f"{clean_t} గురించి చదవడం వల్ల మన జ్ఞానం వికసిస్తుంది",
+        topic_num=1,
     )
 
 
@@ -480,6 +663,7 @@ def _cached_class_topics(cls: str, lang: str) -> Tuple[Dict[str, Any], ...]:
     wpm = _target_wpm_for(cls, lang)
     band = _class_band(cls)
     en_prefix, te_prefix = _CLASS_ANGLE[cls]
+    rmode = _reading_mode_for(cls)
 
     items: List[Dict[str, Any]] = []
     n_bank = len(_THEME_BANK)
@@ -490,10 +674,26 @@ def _cached_class_topics(cls: str, lang: str) -> Tuple[Dict[str, Any], ...]:
         c_name = seed["concept"]
         d_lvl = _difficulty_for_class_and_idx(band, local_i)
 
-        en_unique = f"{en_prefix} {seed['en']}"
-        te_unique = f"{te_prefix} {seed['te']}"
-        title = te_unique if lang == "Telugu" else en_unique
-        alt_title = en_unique if lang == "Telugu" else te_unique
+        if cls in ("Pre-Primary", "Nursery", "LKG", "UKG"):
+            ref_txt = _build_rich_passage(
+                cls, lang, seed["en"], seed["te"], c_name, seed["en_act"], seed["te_act"],
+                topic_num=local_i + 1, diff_level=d_lvl,
+            )
+            if cls == "Pre-Primary":
+                title = f"{te_prefix} {ref_txt}" if lang == "Telugu" else f"{en_prefix} {ref_txt}"
+                alt_title = _PP_EN_WORDS[local_i % len(_PP_EN_WORDS)][1] if lang == "English" else _PP_TE_WORDS[local_i % len(_PP_TE_WORDS)][1]
+            else:
+                title = f"{te_prefix} #{local_i+1} {ref_txt}" if lang == "Telugu" else f"{en_prefix} #{local_i+1} {ref_txt}"
+                alt_title = f"NCF-FS {cls} ({rmode.replace('_', ' ').title()})"
+        else:
+            en_unique = f"{en_prefix} {seed['en']}"
+            te_unique = f"{te_prefix} {seed['te']}"
+            title = te_unique if lang == "Telugu" else en_unique
+            alt_title = en_unique if lang == "Telugu" else te_unique
+            ref_txt = _build_rich_passage(
+                cls, lang, seed["en"], seed["te"], c_name, seed["en_act"], seed["te_act"],
+                topic_num=local_i + 1, diff_level=d_lvl,
+            )
 
         items.append(
             {
@@ -506,15 +706,10 @@ def _cached_class_topics(cls: str, lang: str) -> Tuple[Dict[str, Any], ...]:
                 "difficulty_level": d_lvl,
                 "class_level": cls,
                 "language": lang,
+                "reading_mode": rmode,
                 "target_wpm": wpm,
-                "reference_text": _build_rich_passage(
-                    cls, lang, seed["en"], seed["te"], c_name, seed["en_act"], seed["te_act"],
-                    topic_num=local_i + 1, diff_level=d_lvl,
-                ) + (
-                    f" (అభ్యాసం #{local_i + 1}: {d_lvl} స్థాయి)" if lang == "Telugu"
-                    else f" (Practice #{local_i + 1}: {d_lvl} level)"
-                ),
-                "source": "AksharaMitra 2,800-Passage Library",
+                "reference_text": ref_txt,
+                "source": "AksharaMitra NCF-FS & SCERT Graded Library",
             }
         )
     return tuple(items)
@@ -527,8 +722,8 @@ def get_topics_for_class(
     difficulty: str = "All",
 ) -> List[Dict[str, Any]]:
     """
-    Return 100 unique topics per language (200 bilingual passages per class).
-    14 classes x 100 topics x 2 languages = 2,800 distinct passages across AksharaMitra!
+    Return 100 topics per language (200 bilingual items per class).
+    14 classes x 100 topics x 2 languages = 2,800 items scaled by NCF-FS 2022 progression.
     """
     cls = class_level if class_level in ALL_CLASSES else "Class 4"
     lang = "Telugu" if language == "Telugu" else "English"
@@ -563,7 +758,7 @@ def smart_search_topics_or_llm(
 ) -> Dict[str, Any]:
     """
     Dual-Mode Topic Search:
-      1. Instant search across all 1,120 topics (14 classes x 80 topics) prioritizing the selected class.
+      1. Instant search across all 2,800 topics prioritizing the selected class.
       2. Gemini / Groq LLM generation via `llm_client.call_llm` when no match or `force_llm=True`.
     """
     q = (query or "").strip()
@@ -595,15 +790,15 @@ def smart_search_topics_or_llm(
         }
 
     cls_idx = ALL_CLASSES.index(cls) if cls in ALL_CLASSES else 7
-    sent_count = 3 if cls_idx <= 4 else (4 if cls_idx <= 8 else 5)
+    sent_count = 1 if cls_idx <= 3 else (3 if cls_idx <= 5 else (4 if cls_idx <= 8 else 5))
     llm_text = ""
     llm_title = q.title()
     provider_label = "Adaptive Local Template"
     try:
         from llm_client import call_llm, clean_json_response
         prompt = (
-            f"Write an age-appropriate {lang} reading passage about '{q}' for {cls} students. "
-            f"Use exactly {sent_count} clear sentences suitable for reading aloud. "
+            f"Write an age-appropriate {lang} reading item about '{q}' for {cls} students. "
+            f"Use {sent_count} clear sentence(s) suitable for reading aloud. "
             f"Return JSON only: {{\"title\": \"...\", \"passage\": \"...\"}}"
         )
         raw = call_llm(
@@ -632,12 +827,13 @@ def smart_search_topics_or_llm(
             "topic_id": f"llm_{cls.lower().replace(' ', '_')}_{abs(hash(q)) % 100000}",
             "topic_num": 0,
             "title": llm_title,
-            "subtitle": f"Custom {cls} Passage",
+            "subtitle": f"Custom {cls} Item",
             "concept": "Lessons (పాఠాలు)",
             "icon": "✨",
             "difficulty_level": "Adaptive",
             "class_level": cls,
             "language": lang,
+            "reading_mode": _reading_mode_for(cls),
             "target_wpm": _target_wpm_for(cls, lang),
             "reference_text": llm_text,
             "source": provider_label,

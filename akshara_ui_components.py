@@ -3557,21 +3557,35 @@ def render_reading_topics_page(student: Dict[str, Any]) -> None:
                 continue
             t = shown[row_i + col_j]
             pal = ds.get_concept_card_palette(t["concept"], young=young)
-            preview = _html.escape(t["reference_text"][:105] + ("..." if len(t["reference_text"]) > 105 else ""))
+            r_mode = t.get("reading_mode", "passage")
+            mode_badges = {
+                "word_card": ("Word Card", "▶ Practice Word"),
+                "word_pair": ("Word Pair", "▶ Practice Word"),
+                "phrase": ("Short Phrase", "▶ Practice Phrase"),
+                "sentence": ("1-Line Sentence", "▶ Practice Line"),
+            }
+            mode_label, btn_label = mode_badges.get(r_mode, ("", "▶ Read Passage"))
+            mode_tag_html = f" • {mode_label}" if mode_label else ""
+            if r_mode in ("word_card", "word_pair", "phrase", "sentence"):
+                preview = _html.escape(t["reference_text"])
+                preview_style = "font-size:1.25rem; font-weight:800; color:#1e293b; margin-top:8px; line-height:1.45;"
+            else:
+                preview = _html.escape(t["reference_text"][:105] + ("..." if len(t["reference_text"]) > 105 else ""))
+                preview_style = "font-size:0.82rem; color:#475569; margin-top:4px; line-height:1.45;"
             with cols[col_j]:
                 st.markdown(
                     f"""
                     <div style="background:{pal['bg']}; border:1.8px solid {pal['border']}; border-radius:16px; padding:14px 16px; margin-bottom:6px;">
                       <span style="display:inline-block; background:{pal['pill_bg']}; color:{pal['pill_fg']}; padding:2px 10px; border-radius:999px; font-size:0.74rem; font-weight:800;">
-                        {t['icon']} #{t['topic_num']} • {_html.escape(t['class_level'])} • {_html.escape(t['difficulty_level'])}
+                        {t['icon']} #{t['topic_num']} • {_html.escape(t['class_level'])} • {_html.escape(t['difficulty_level'])}{mode_tag_html}
                       </span>
                       <div style="font-weight:800; font-size:1.02rem; color:#0f172a; margin-top:6px;">{_html.escape(t['title'])}</div>
-                      <div style="font-size:0.82rem; color:#475569; margin-top:4px; line-height:1.45;">{preview}</div>
+                      <div style="{preview_style}">{preview}</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
-                if st.button(f"▶ Read Passage", key=f"rt_read_{t['topic_id']}", type="primary", use_container_width=True):
+                if st.button(btn_label, key=f"rt_read_{t['topic_id']}", type="primary", use_container_width=True):
                     _activate_topic_for_reading(t, navigate_to_reader=True)
 
 
