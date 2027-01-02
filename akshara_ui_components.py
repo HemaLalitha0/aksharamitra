@@ -103,12 +103,14 @@ def render_flashcard_carousel(cards: List[Dict[str, str]], tts_lang: str = "te-I
 
 def _celebrate_reward(res: Dict[str, Any], label: str) -> None:
     """Show encouraging educational feedback and badge celebration when earned."""
-    pts = res.get("points_earned", 0)
-    stars = res.get("stars_earned", 0)
+    pts = int(res.get("points_earned", 0) or 0)
+    stars_val = float(res.get("stars_earned", 0) or 0.0)
     unlocked = res.get("unlocked_now", [])
-    star_str = "⭐" * max(1, stars)
-    st.success(f"{star_str} **{label} Completed!** +{pts} XP & +{stars} Stars earned!")
-    if pts > 0 or stars > 0:
+    star_count = max(1, int(round(stars_val))) if stars_val > 0 else 0
+    star_str = ("⭐" * star_count) if star_count > 0 else "📘"
+    stars_disp = f"{stars_val:g}"
+    st.success(f"{star_str} **{label} Completed!** +{pts} XP & +{stars_disp} Stars earned!")
+    if pts > 0 or stars_val > 0:
         voice_cfg.render_celebration_chime_widget()
     if unlocked:
         st.balloons()
