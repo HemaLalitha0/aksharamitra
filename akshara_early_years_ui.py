@@ -80,9 +80,11 @@ def render_early_years_dashboard(student: Dict[str, Any], cls: str) -> None:
     earned_stars = min(5, completed_cnt)
     target_wpm = prof["wpm_te"] if cur_lang == "Telugu" else prof["wpm_en"]
 
-    # Assets (reusing existing verified static/homescreen & animated SVG/WebP scenes)
+    # Assets (reusing existing verified static/homescreen & 3D theme scene)
+    import akshara_design_system as ds
     logo_uri = _get_robot_logo_uri()
-    hero_uri = _anim.get_hero_island_uri()
+    _theme_obj = ds.get_class_visual_theme(cls)
+    hero_uri = _theme_obj.get("img_uri") or _anim.get_hero_island_uri()
     island_uris = _anim.get_island_card_uris()
     act_uris = _anim.get_activity_card_uris()
     trust_uris = [_asset_uri(os.path.join("static", "homescreen", f"trust_{i}.png")) for i in range(1, 5)]
@@ -100,7 +102,7 @@ def render_early_years_dashboard(student: Dict[str, Any], cls: str) -> None:
     # World-specific visual differentiation (Pre-Primary vs Nursery)
     if is_preprimary:
         world_theme_cls = "ey-world-preprimary"
-        world_badge = f"PRE-PRIMARY • {prof['age'].upper()} • BABY MEADOW"
+        world_badge = f"PRE-PRIMARY • {prof['age'].upper()} • RAINBOW SKY THEME"
         hero_blue = f"Hello {safe_name}! Welcome to"
         hero_orange = "Pre-Primary"
         cta_label = "▶ Start First Reading"
@@ -112,7 +114,7 @@ def render_early_years_dashboard(student: Dict[str, Any], cls: str) -> None:
         hero_art_uri = hero_uri or (island_uris[0] if island_uris else "")
     else:
         world_theme_cls = "ey-world-nursery"
-        world_badge = f"NURSERY • {prof['age'].upper()} • BUTTERFLY GARDEN"
+        world_badge = f"NURSERY • {prof['age'].upper()} • RAINBOW SKY THEME"
         hero_blue = f"Hello {safe_name}! Ready for"
         hero_orange = "Nursery"
         cta_label = "▶ Start Reading Now"

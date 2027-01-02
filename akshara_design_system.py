@@ -517,11 +517,68 @@ def _pick_page_visual_theme(title: str, badge_text: str, icon: str) -> Dict[str,
     }
 
 
+@st.cache_data(show_spinner=False)
+def _load_theme_image_uri(filename: str) -> str:
+    """Load an optimized 3D theme scene from static/themes/ as a base64 data URI."""
+    import base64
+    import os
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(base_dir, "static", "themes", filename)
+    if not os.path.exists(path):
+        return ""
+    try:
+        with open(path, "rb") as f:
+            b64 = base64.b64encode(f.read()).decode("ascii")
+        return f"data:image/jpeg;base64,{b64}"
+    except Exception:
+        return ""
+
+
+def get_class_visual_theme(class_level: str) -> Dict[str, str]:
+    """Return the full class-calibrated theme palette + 3D scene illustration URI."""
+    cls = str(class_level or "Class 4")
+    if cls in ("Pre-Primary", "Nursery", "LKG", "UKG"):
+        return {
+            "name": "Rainbow Sky Theme",
+            "page_bg": "linear-gradient(180deg, #fff1f2 0%, #fef9c3 28%, #ecfdf5 60%, #eff6ff 85%, #f5f3ff 100%)",
+            "bg": "linear-gradient(125deg, #ec4899 0%, #f97316 22%, #eab308 44%, #10b981 66%, #0ea5e9 84%, #8b5cf6 100%)",
+            "shadow": "0 14px 34px rgba(236, 72, 153, 0.24)",
+            "border": "4px solid #fde047",
+            "img_uri": _load_theme_image_uri("theme_rainbow_sky.jpg"),
+        }
+    if cls in ("Class 1", "Class 2"):
+        return {
+            "name": "Animal Safari Theme",
+            "page_bg": "linear-gradient(180deg, #ecfdf5 0%, #fefce8 55%, #f0fdf4 100%)",
+            "bg": "linear-gradient(135deg, #047857 0%, #10b981 52%, #f59e0b 100%)",
+            "shadow": "0 14px 34px rgba(5, 150, 105, 0.26)",
+            "border": "4px solid #fbbf24",
+            "img_uri": _load_theme_image_uri("theme_animal_safari.jpg"),
+        }
+    if cls in ("Class 3", "Class 4", "Class 5"):
+        return {
+            "name": "Science & Nature Discovery",
+            "page_bg": "linear-gradient(180deg, #f0f9ff 0%, #ecfeff 55%, #fefce8 100%)",
+            "bg": "linear-gradient(135deg, #0369a1 0%, #0ea5e9 50%, #0d9488 100%)",
+            "shadow": "0 14px 34px rgba(2, 132, 199, 0.26)",
+            "border": "4px solid #38bdf8",
+            "img_uri": _load_theme_image_uri("theme_science_discovery.jpg"),
+        }
+    return {
+        "name": "Space & Robotics Theme",
+        "page_bg": "linear-gradient(180deg, #f8fafc 0%, #eef2ff 55%, #f1f5f9 100%)",
+        "bg": "linear-gradient(135deg, #1e1b4b 0%, #312e81 52%, #0284c7 100%)",
+        "shadow": "0 14px 34px rgba(30, 27, 75, 0.28)",
+        "border": "4px solid #38bdf8",
+        "img_uri": _load_theme_image_uri("theme_space_robotics.jpg"),
+    }
+
+
 def render_module_hero(title: str, subtitle: str, badge_text: str = "AKSHARAMITRA LEARNING UNIVERSE", icon: str = "✨") -> None:
-    """Render a 3D animated, theme-rich age-adaptive hero banner (Rainbow, Animal, Water, Sky) with WCAG AA contrast."""
+    """Render a clean, 3D-illustrated age-adaptive hero banner (Rainbow Sky, Animal Safari, Science Discovery, Space & Robotics)."""
     active_cls = str(st.session_state.get("selected_grade") or "Class 4")
     t = get_age_theme_tokens(active_cls)
-    pt = _pick_page_visual_theme(title, badge_text, icon)
+    pt = get_class_visual_theme(active_cls)
     clean_badge = (
         (badge_text or t["band_label"])
         .replace("CONCEPT 2 ACADEMY • ", "")
@@ -529,52 +586,78 @@ def render_module_hero(title: str, subtitle: str, badge_text: str = "AKSHARAMITR
         .replace("CONCEPT 1 ", "")
         .strip()
     )
+    img_uri = pt.get("img_uri") or ""
+    art_html = (
+        f'<div class="ak-hero-art-box"><img src="{img_uri}" alt="{_html.escape(pt["name"])}" class="ak-hero-art-img" /></div>'
+        if img_uri else ""
+    )
 
     st.markdown(
         f"""
         <style>
-          @keyframes akFloat3D {{
-            0%, 100% {{ transform: translateY(0px) rotate(-2deg) scale(1); }}
-            50% {{ transform: translateY(-7px) rotate(3deg) scale(1.06); }}
+          .stApp {{
+            background: {pt['page_bg']} !important;
+          }}
+          @keyframes akSceneFloat3D {{
+            0%, 100% {{ transform: perspective(900px) rotateY(-4deg) translateY(0px); }}
+            50% {{ transform: perspective(900px) rotateY(2deg) translateY(-6px); }}
           }}
           .ak-hero-3d {{
             position: relative;
             overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 22px;
             transition: transform 0.25s ease, box-shadow 0.25s ease;
           }}
-          .ak-hero-3d:hover {{
-            transform: translateY(-2px);
+          .ak-hero-text-box {{
+            flex: 1.35;
+            min-width: 0;
+            background: rgba(15, 23, 42, 0.34);
+            border-radius: 18px;
+            padding: 16px 20px;
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
           }}
-          .ak-hero-floats {{
-            position: absolute;
-            right: 22px;
-            top: 16px;
-            font-size: 1.85rem;
-            letter-spacing: 6px;
-            animation: akFloat3D 3.6s ease-in-out infinite;
-            filter: drop-shadow(0 6px 10px rgba(15,23,42,0.28));
-            pointer-events: none;
+          .ak-hero-art-box {{
+            flex: 0.9;
+            max-width: 310px;
+            min-width: 210px;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.28);
+            animation: akSceneFloat3D 5s ease-in-out infinite;
           }}
-          @media (max-width: 680px) {{
-            .ak-hero-floats {{ position: static; margin-bottom: 6px; font-size: 1.35rem; }}
+          .ak-hero-art-img {{
+            width: 100%;
+            height: 158px;
+            object-fit: cover;
+            display: block;
+          }}
+          @media (max-width: 780px) {{
+            .ak-hero-3d {{ flex-direction: column; align-items: stretch; }}
+            .ak-hero-art-box {{ max-width: 100%; }}
+            .ak-hero-art-img {{ height: 145px; }}
           }}
           @media (prefers-reduced-motion: reduce) {{
-            .ak-hero-floats {{ animation: none !important; }}
+            .ak-hero-art-box {{ animation: none !important; }}
           }}
         </style>
-        <div class="ak-enter ak-hero-3d" style="background: {pt['bg']}; color: #ffffff; border-radius: 22px; padding: 22px 26px; margin-bottom: 18px; box-shadow: {pt['shadow']}; border-bottom: {pt['border']};">
-            <div class="ak-hero-floats">{pt['floats']}</div>
-            <div style="background: rgba(15, 23, 42, 0.22); border-radius: 16px; padding: 14px 18px; backdrop-filter: blur(4px);">
+        <div class="ak-enter ak-hero-3d" style="background: {pt['bg']}; color: #ffffff; border-radius: 24px; padding: 18px 22px; margin-bottom: 18px; box-shadow: {pt['shadow']}; border-bottom: {pt['border']};">
+            <div class="ak-hero-text-box">
               <span style="background: #ffffff; color: #0f172a; padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.04em; display: inline-block;">
-                  {icon} {_html.escape(clean_badge)} &bull; {_html.escape(active_cls)} &bull; {pt['name']}
+                  {icon} {_html.escape(clean_badge)} &bull; {_html.escape(active_cls)} &bull; {_html.escape(pt['name'])}
               </span>
-              <h2 style="margin: 10px 0 4px 0; font-size: 1.5rem; color: #ffffff; font-family: {t['heading_font']}; text-shadow: 0 2px 6px rgba(15,23,42,0.28);">
+              <h2 style="margin: 10px 0 4px 0; font-size: 1.5rem; color: #ffffff; font-family: {t['heading_font']}; text-shadow: 0 2px 6px rgba(15,23,42,0.32);">
                   {_html.escape(title)}
               </h2>
               <p style="margin: 0; color: #f8fafc; font-size: 0.94rem; line-height: 1.5; font-weight: 600;">
                   {_html.escape(subtitle)}
               </p>
             </div>
+            {art_html}
         </div>
         """,
         unsafe_allow_html=True,

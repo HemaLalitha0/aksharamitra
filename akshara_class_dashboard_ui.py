@@ -79,12 +79,20 @@ def _band_config(cls: str, cur_lang: str) -> Dict[str, Any]:
         return {
             "band": "group_a_early",
             "theme_cls": "cd-band-a",
-            "world_name": w_name,
+            "world_name": f"{w_name} • {'RAINBOW SKY' if cls in ('LKG', 'UKG') else 'ANIMAL SAFARI'}",
             "siblings": siblings,
-            "bg": "linear-gradient(180deg, #fffaf3 0%, #f0f9ff 50%, #fefce8 100%)",
-            "hero_bg": "linear-gradient(135deg, #fff7ed 0%, #ffedd5 45%, #e0f2fe 100%)",
-            "hero_border": "#dd5e07",
-            "hero_ledge": "#c2410c",
+            "bg": (
+                "linear-gradient(180deg, #fff1f2 0%, #fef9c3 32%, #ecfdf5 68%, #eff6ff 100%)"
+                if cls in ("LKG", "UKG")
+                else "linear-gradient(180deg, #ecfdf5 0%, #fefce8 52%, #f0fdf4 100%)"
+            ),
+            "hero_bg": (
+                "linear-gradient(135deg, #fce7f3 0%, #fef9c3 35%, #dcfce7 68%, #e0f2fe 100%)"
+                if cls in ("LKG", "UKG")
+                else "linear-gradient(135deg, #dcfce7 0%, #fef3c7 52%, #e0f2fe 100%)"
+            ),
+            "hero_border": "#ec4899" if cls in ("LKG", "UKG") else "#059669",
+            "hero_ledge": "#be185d" if cls in ("LKG", "UKG") else "#047857",
             "cta_bg": "linear-gradient(180deg, #fb923c 0%, #ea580c 100%)",
             "cta_ledge": "#9a3412",
             "cta_label": "▶ Start Reading Adventure",
@@ -234,7 +242,9 @@ def render_class_dashboard_unified(student: Dict[str, Any], cls: str) -> None:
         "parent": _asset_uri(os.path.join("static", "homescreen", "nav_parent.png")),
         "help": _asset_uri(os.path.join("static", "homescreen", "nav_help.png")),
     }
-    hero_art_uri = island_uris[cfg["island_idx"]] if cfg["island_idx"] < len(island_uris) else ""
+    import akshara_design_system as ds
+    _theme_obj = ds.get_class_visual_theme(cls)
+    hero_art_uri = _theme_obj.get("img_uri") or (island_uris[cfg["island_idx"]] if cfg["island_idx"] < len(island_uris) else "")
 
     # Shared Floating White Pill Navigation
     nav_items = [
