@@ -657,9 +657,9 @@ def render_module_hero(title: str, subtitle: str, badge_text: str = "AKSHARAMITR
               <span style="background: #ffffff; color: #0f172a; padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.04em; display: inline-block;">
                   {icon} {_html.escape(clean_badge)} &bull; {_html.escape(active_cls)} &bull; {_html.escape(pt['name'])}
               </span>
-              <div style="margin: 10px 0 4px 0; font-size: 1.5rem; font-weight: 800; line-height: 1.25; color: #ffffff !important; font-family: {t['heading_font']}; text-shadow: 0 2px 8px rgba(15,23,42,0.45);">
+              <p style="margin: 10px 0 4px 0; font-size: 1.5rem; font-weight: 800; line-height: 1.25; color: #ffffff !important; font-family: {t['heading_font']}; text-shadow: 0 2px 8px rgba(15,23,42,0.45);">
                   {_html.escape(title)}
-              </div>
+              </p>
               <p style="margin: 0; color: #f8fafc; font-size: 0.94rem; line-height: 1.5; font-weight: 600;">
                   {_html.escape(subtitle)}
               </p>
