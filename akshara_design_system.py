@@ -614,11 +614,18 @@ def render_module_hero(title: str, subtitle: str, badge_text: str = "AKSHARAMITR
           .ak-hero-text-box {{
             flex: 1.35;
             min-width: 0;
-            background: rgba(15, 23, 42, 0.34);
+            background: rgba(15, 23, 42, 0.42);
             border-radius: 18px;
             padding: 16px 20px;
             backdrop-filter: blur(6px);
             border: 1px solid rgba(255, 255, 255, 0.25);
+          }}
+          .ak-hero-3d h2, .ak-hero-3d .ak-hero-title {{
+            color: #ffffff !important;
+            text-shadow: 0 2px 8px rgba(15, 23, 42, 0.45) !important;
+          }}
+          .ak-hero-3d p, .ak-hero-3d .ak-hero-sub {{
+            color: #f8fafc !important;
           }}
           .ak-hero-art-box {{
             flex: 0.9;
