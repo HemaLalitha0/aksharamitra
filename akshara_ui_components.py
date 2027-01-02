@@ -3468,6 +3468,37 @@ def render_reading_topics_page(student: Dict[str, Any]) -> None:
     if cls not in catalog.ALL_CLASSES:
         cls = "Class 4"
     cur_lang = st.session_state.get("selected_language", "Telugu")
+    if cur_lang not in ("Telugu", "English"):
+        cur_lang = "Telugu"
+
+    # Sync class/language changes from topbar or Class Island so stale filter state never overrides them
+    if st.session_state.get("_rt_synced_cls") != cls:
+        st.session_state["_rt_synced_cls"] = cls
+        st.session_state["rt_page_num"] = 1
+    if st.session_state.get("_rt_synced_lang") != cur_lang:
+        st.session_state["_rt_synced_lang"] = cur_lang
+        st.session_state["rt_lang"] = cur_lang
+        st.session_state["rt_page_num"] = 1
+
+    stage_subtitles = {
+        "Pre-Primary": "Practice familiar words.",
+        "Nursery": "Practice two-word combinations.",
+        "LKG": "Practice short phrases.",
+        "UKG": "Practice simple sentences.",
+    }
+    stage_subtitle = stage_subtitles.get(cls, "Explore graded reading passages.")
+    action_hints = {
+        "Pre-Primary": ("▶ Practice Word", "word"),
+        "Nursery": ("▶ Practice Word", "word pair"),
+        "LKG": ("▶ Practice Phrase", "phrase"),
+        "UKG": ("▶ Practice Line", "sentence"),
+    }
+    hint_btn, hint_noun = action_hints.get(cls, ("▶ Read Passage", "topic"))
+    hero_subtitle = (
+        f"{stage_subtitle} Browse {cls}'s 100 Telugu and 100 English items."
+        if cls in stage_subtitles
+        else f"{stage_subtitle} Browse this class's 200 unique passages (100 Telugu + 100 English) or explore all 2,800 topics across Pre-Primary to Class 10."
+    )
 
     top_l, top_r = st.columns([1.1, 3])
     with top_l:
@@ -3475,11 +3506,11 @@ def render_reading_topics_page(student: Dict[str, Any]) -> None:
             st.session_state["active_screen"] = "class_dashboard"
             st.rerun()
     with top_r:
-        st.caption(f"Active Class: **{cls}** • Click **▶ Read Passage** on any topic to open it with instant Manideep narration.")
+        st.caption(f"Active Class: **{cls}** • Click **{hint_btn}** on any {hint_noun} to open it with instant Manideep narration.")
 
     ds.render_module_hero(
-        f"📚 Reading Topics Library — {cls} (2,800 Topics)",
-        "Browse this class's 200 unique passages (100 Telugu + 100 English) or explore all 2,800 topics across Pre-Primary to Class 10.",
+        f"📚 Reading Topics Library — {cls}",
+        hero_subtitle,
         badge_text="READ-ALOUD TOPIC BANK • TELUGU & ENGLISH",
         icon="📖",
     )
@@ -3489,9 +3520,15 @@ def render_reading_topics_page(student: Dict[str, Any]) -> None:
         with f1:
             scope = st.radio("Topic Scope:", [f"{cls} Only (100)", "All Classes (1,400)"], horizontal=True, key="rt_scope")
         with f2:
-            sel_lang = st.selectbox("Language:", ["Telugu", "English"], index=(0 if cur_lang == "Telugu" else 1), key="rt_lang")
-            st.session_state["selected_language"] = sel_lang
-            st.session_state["selected_lang"] = sel_lang
+            if "rt_lang" not in st.session_state:
+                st.session_state["rt_lang"] = cur_lang
+            sel_lang = st.selectbox("Language:", ["Telugu", "English"], key="rt_lang")
+            if sel_lang != cur_lang:
+                st.session_state["selected_language"] = sel_lang
+                st.session_state["selected_lang"] = sel_lang
+                st.session_state["_rt_synced_lang"] = sel_lang
+                st.session_state["rt_page_num"] = 1
+                st.rerun()
         with f3:
             sel_concept = st.selectbox("Concept:", catalog.READING_CONCEPTS, key="rt_concept")
         with f4:
